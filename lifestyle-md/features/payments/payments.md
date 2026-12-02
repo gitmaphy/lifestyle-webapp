@@ -6,7 +6,7 @@ status: planned
 milestone: M4
 tags: [feature/payments, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # payments
 
@@ -33,6 +33,11 @@ _Define with `testing-strategy` before building._
 - [[issues#ISS-001]]
 
 ## Sessions
+### Planned session prompts
+- [[session-018-pay-at-club]]
+- [[session-019-online-checkout]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

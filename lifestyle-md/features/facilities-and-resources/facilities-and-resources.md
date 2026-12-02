@@ -6,7 +6,7 @@ status: planned
 milestone: M2
 tags: [feature/facilities-and-resources, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # facilities-and-resources
 
@@ -32,6 +32,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-009-facilities-and-courts]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

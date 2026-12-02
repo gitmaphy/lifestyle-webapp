@@ -6,7 +6,7 @@ status: planned
 milestone: M2
 tags: [feature/pricing-and-hours, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # pricing-and-hours
 
@@ -33,6 +33,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-010-hours-and-price-rules]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

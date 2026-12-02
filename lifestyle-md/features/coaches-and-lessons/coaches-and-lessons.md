@@ -6,7 +6,7 @@ status: planned
 milestone: M5
 tags: [feature/coaches-and-lessons, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # coaches-and-lessons
 
@@ -32,6 +32,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-021-coaches-and-lessons]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

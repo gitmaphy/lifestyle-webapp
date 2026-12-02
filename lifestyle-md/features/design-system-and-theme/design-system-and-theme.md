@@ -6,7 +6,7 @@ status: planned
 milestone: M1
 tags: [feature/design-system-and-theme, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # design-system-and-theme
 
@@ -34,6 +34,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-004-tokens-and-shells]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

@@ -2,7 +2,7 @@
 type: moc
 tags: [moc]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Lifestyle Club SaaS — Brain
 
@@ -16,6 +16,7 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 - [[decisions]] — architecture and product decisions
 - [[schema]] — tables, RPCs, RLS matrix
 - [[roadmap]] — milestones and status
+- [[session-plan]] — numbered build sessions in order (start here to build)
 
 ## Features
 | Feature | Area | Status |

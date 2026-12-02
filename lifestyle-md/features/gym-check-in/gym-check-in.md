@@ -6,7 +6,7 @@ status: planned
 milestone: M4
 tags: [feature/gym-check-in, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # gym-check-in
 
@@ -31,6 +31,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-020-front-desk-check-in]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

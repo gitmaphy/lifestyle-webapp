@@ -6,7 +6,7 @@ status: planned
 milestone: M3
 tags: [feature/court-booking, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # court-booking
 
@@ -43,6 +43,13 @@ _Define with `testing-strategy` before building._
 - [[issues#ISS-004]]
 
 ## Sessions
+### Planned session prompts
+- [[session-011-booking-engine]]
+- [[session-012-member-booking-grid]]
+- [[session-013-checkout-and-my-bookings]]
+- [[session-014-staff-calendar]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

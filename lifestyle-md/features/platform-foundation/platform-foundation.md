@@ -6,7 +6,7 @@ status: planned
 milestone: M1
 tags: [feature/platform-foundation, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # platform-foundation
 
@@ -35,6 +35,11 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-001-repo-scaffold]]
+- [[session-002-tenancy-core-schema]]
+
+### Work sessions
 - [[2026-12-02-brain-setup]]
 
 Back to [[Home]] · [[roadmap]]

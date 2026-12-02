@@ -6,7 +6,7 @@ status: planned
 milestone: M4
 tags: [feature/memberships, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # memberships
 
@@ -33,6 +33,11 @@ _Define with `testing-strategy` before building._
 - [[issues#ISS-006]]
 
 ## Sessions
+### Planned session prompts
+- [[session-016-plans-and-memberships]]
+- [[session-017-member-membership-and-entitlements]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]
