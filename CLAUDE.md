@@ -38,7 +38,7 @@ Platform (Super Admin)
 
 ### 2.1 Super Admin console (`/admin`)
 - **Dashboard** — active companies, members across platform, bookings today, MRR from company subscriptions **[Confirm]**, companies past due.
-- **Companies** — create / edit / suspend / archive a company; set its plan and enabled features (Gym, Tennis, Pickleball…); invite its first owner.
+- **Companies** — create / edit / suspend / archive a company; set its plan, its **enabled features** (Gym, Tennis, Pickleball…) and its **max user limit**; **add users** (owner, staff, coaches, members) to the company. Only the super admin can do these (§2.7).
 - **Platform plans** — what a company pays to use the SaaS (feature limits, number of facilities/courts) **[Confirm pricing model]**.
 - **Feature catalogue** — facility types available on the platform (gym, tennis, pickleball; add new types here).
 - **Support access** — view a company in read-only mode for support. Every support view is written to `audit_log`. No silent impersonation **[Confirm if write-impersonation is ever needed]**.
@@ -54,7 +54,7 @@ Platform (Super Admin)
 - **Classes & Open Plays** — scheduled sessions with capacity (gym classes, pickleball open play, tennis clinics), waitlists.
 - **Feed** — company announcements/posts shown in the member app.
 - **Payments & Reports** — payments, refunds, revenue by feature/resource, utilisation, CSV export, print CSS.
-- **Settings** — branding (logo, primary colour), timezone, currency, booking rules (advance window, cancellation cut-off, max hours per day), staff & roles.
+- **Settings** — branding (logo, primary colour), timezone, currency, booking rules (advance window, cancellation cut-off, max hours per day), staff & roles (read-only list with "users used / max users"; adding users is super-admin only, §2.7).
 
 ### 2.3 Member app (`/c/:orgSlug`) — mobile-first
 - **Book** — court booking following the reference layout in §6.2 (`lifestyle-md/attachments/court-booking-reference.png`).
@@ -69,7 +69,7 @@ Platform (Super Admin)
 ### 2.4 Roles (RBAC)
 Platform role: `super_admin` (stored separately from company roles, never assignable from the app UI).
 Company roles via `org_members(org_id, user_id, role)`: `owner` · `admin` · `staff` (front desk) · `coach` · `member` **[Confirm the list and each role's permissions]**.
-Enforced in the database (RLS), not just the UI. One role per user **per company**.
+Enforced in the database (RLS), not just the UI. One role per user **per company**. `org_members` rows are created only by `super_admin` (§2.7).
 
 ### 2.5 Deployment & tenancy model (decided)
 - **One deployment + one Supabase project for the whole platform** (plus a separate staging project).
@@ -80,6 +80,12 @@ Enforced in the database (RLS), not just the UI. One role per user **per company
 ### 2.6 Company subscription gate
 - `organizations.status` (`active` | `suspended` | `archived`) and `paid_until`, writable only by `super_admin` / service role.
 - Suspended company: members see a neutral "This club is temporarily unavailable" page; RLS helper `org_is_active(org_id)` blocks writes. **Never delete or alter data on suspension** — reactivation restores everything exactly.
+
+### 2.7 Company access controls (decided — `decisions.md` ADR-005)
+1. **Only `super_admin` adds users to a company.** No company role (not even `owner`), no self-signup and no company-side invite can create an `org_members` row. Users are added through the super-admin console via an Edge Function / `security definer` RPC that checks `is_super_admin()`. RLS on `org_members` allows `insert` for `super_admin` only. Role changes and removals are also super-admin only in v1 **[Confirm — ISS-009]**.
+2. **Per-company max user limit.** `organizations.max_users` (integer, `> 0`, nullable = unlimited **[Confirm]**) is set only by `super_admin`. It is **enforced in the database**: a trigger on `org_members` insert / reactivation locks the organization row (`select … for update`) and rejects the write when active users would exceed `max_users`. Lowering the limit below current usage never removes users; it only blocks new ones. Whether members count toward the limit or only staff is **[Confirm — ISS-009]**; default: every active `org_members` row counts.
+3. **Super admin assigns enabled features per company.** `org_features(org_id, facility_type, enabled)` is written only by `super_admin`. Helper `org_feature_enabled(org_id, facility_type)` (security definer, pinned `search_path`). Every feature-owned table (facilities, resources, price rules, bookings, coaches, sessions, check-ins…) gates non-super-admin access in RLS on the feature being enabled, and booking/check-in RPCs re-check it. The UI hides disabled features everywhere (nav, court-type switch, tabs, dashboards). Disabling a feature **hides and blocks; it never deletes data** — re-enabling restores it.
+4. pgTAP covers each rule for allowed and denied access: owner cannot add a user; super_admin can; the (N+1)th user is rejected, including two concurrent inserts at the limit; disabled-feature rows are invisible and unwritable for company users.
 
 ---
 
@@ -171,6 +177,7 @@ lifestyle-md/          # Obsidian brain: memory, build log, features, sessions (
 | Data | super_admin | owner/admin | staff | coach | member |
 |---|---|---|---|---|---|
 | Companies, platform plans | all | own company (read, settings) | — | — | — |
+| Company users (`org_members`), `max_users`, `org_features` | all (write) | own company (read only) | read own company | — | own row only |
 | Facilities, resources, prices, hours | all (support read) | own company (write) | read | read | read (active only) |
 | Bookings | support read | own company | own company | own lessons/sessions | own only (create/cancel per rules); others' bookings shown as anonymous "Booked" |
 | Memberships, members | support read | own company | own company (read, check-in) | own students (read) | own only |
@@ -180,11 +187,12 @@ lifestyle-md/          # Obsidian brain: memory, build log, features, sessions (
 
 ### 5.5 RLS implementation rules
 - RLS on every table, **default deny**. Explicit policy per role per operation.
-- `security definer` helpers with pinned `search_path`: `is_super_admin()`, `org_role(org_id)`, `is_org_member(org_id)`, `has_org_role(org_id, roles[])`, `org_is_active(org_id)`.
+- `security definer` helpers with pinned `search_path`: `is_super_admin()`, `org_role(org_id)`, `is_org_member(org_id)`, `has_org_role(org_id, roles[])`, `org_is_active(org_id)`, `org_feature_enabled(org_id, facility_type)`.
+- `org_members` insert/update/delete: `super_admin` only; `max_users` enforced by trigger (§2.7).
 - Every tenant policy checks `org_id` — never just `auth.uid()`.
 - Availability for members comes from a view/RPC that exposes only `resource_id, during, status` — **never** other members' names.
 - Users cannot change their own role. Invites and role changes only via Edge Functions with explicit checks.
-- Test every policy for allowed **and** denied access, especially: Company A staff cannot read Company B data; member cannot see who booked a slot; member cannot book at a price they chose; two concurrent bookings for the same slot → exactly one succeeds; suspended company blocks writes.
+- Test every policy for allowed **and** denied access, especially: only super_admin can add company users; max user limit holds under concurrency; disabled features are hidden and unwritable; Company A staff cannot read Company B data; member cannot see who booked a slot; member cannot book at a price they chose; two concurrent bookings for the same slot → exactly one succeeds; suspended company blocks writes.
 
 ---
 
@@ -238,7 +246,7 @@ Reference: `lifestyle-md/attachments/court-booking-reference.png`.
 
 ### 7.1 Authentication & sessions
 - Supabase Auth only. Strong passwords. **MFA required for `super_admin` and company owners** **[Confirm owners]**.
-- Members: self-signup into a company only if the company enables it **[Confirm]**; otherwise invite / staff-created. Staff join by invite only.
+- No self-signup into a company and no company-side invites: **only `super_admin` adds users to a company** (§2.7). The added user receives a set-password / magic-link email from Supabase Auth.
 - No manual token storage; rely on the Supabase client.
 - Removing a member/staff from a company revokes access immediately; suspend sessions when a user is banned.
 
@@ -333,11 +341,13 @@ lifestyle-md/
   decisions.md             # dated ADR-style decisions
   schema.md                # tables, views, RPCs, RLS matrix, constraints, cron jobs
   roadmap.md               # features by milestone + status
+  session-plan.md          # ordered build plan: links every session-NNN prompt in build order
   features/
     <feature>/
       <feature>.md         # feature note: scope, routes, tables, status, acceptance criteria
       sessions/
-        YYYY-MM-DD-<slug>.md   # one note per work session on that feature
+        session-NNN-<slug>.md  # numbered, self-contained build prompt (planned work)
+        YYYY-MM-DD-<slug>.md   # one note per work session on that feature (what actually happened)
   templates/               # Obsidian templates: feature, session, build-log entry, issue, decision
   attachments/             # screenshots and references (e.g. court-booking-reference.png)
 ```

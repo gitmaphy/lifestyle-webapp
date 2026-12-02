@@ -2,7 +2,7 @@
 type: issues
 tags: [core, type/issue]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Issues
 > Bugs, risks and open questions. ID format `ISS-###`. Move to Resolved with the fixing commit. Template: [[tpl-issue]].
@@ -32,6 +32,16 @@ updated: 2026-12-02
 ### ISS-008
 - **Type:** question · **Severity:** low · **Feature:** [[notifications]]
 - Email/SMS provider and budget.
+
+### ISS-009
+- **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-03 in [[session-plan]]
+- New rule ([[decisions#ADR-005]]): only super admin adds company users; per-company max users; super admin enables features. To confirm: (a) do members count toward `max_users`, or only staff/coaches? (b) can owners change roles or deactivate users, or is that super-admin only too? (c) is `max_users = null` "unlimited" allowed? Defaults built until answered: everyone counts, super-admin only, null = unlimited.
+
+### ISS-010
+- **Type:** question · **Severity:** low · **Feature:** [[platform-foundation]]
+- **Found:** 2026-12-03 in [[session-plan]]
+- Hosted Supabase projects (staging + production) and the Vercel project are not created yet. Session 001 uses the local Supabase stack only; session 002 onward still runs locally, but deploying needs both projects. No keys go in the repo.
 
 ## In progress
 _none_
