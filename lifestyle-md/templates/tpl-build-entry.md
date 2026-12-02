@@ -1,0 +1,13 @@
+## {{date:YYYY-MM-DD}} {{time:HH:mm}} — <short title>
+- Feature: [[<feature>]] · Session: [[YYYY-MM-DD-<slug>]]
+- Area(s): admin | console | member | shared
+- Type: feat | fix | refactor | chore | security | schema
+- What changed:
+- Files:
+- Schema/RLS:
+- Tests:
+- Skills run:
+- Gatekeeper:
+- Commit: (local — Bryan pushes)
+- Issues:
+- Follow-ups:

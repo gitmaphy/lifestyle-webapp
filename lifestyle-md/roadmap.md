@@ -1,0 +1,21 @@
+---
+type: roadmap
+tags: [core]
+created: 2026-12-02
+updated: 2026-12-02
+---
+# Roadmap
+> Proposed order [Confirm]. Status mirrors each feature note.
+
+## M1 — Foundation
+- [ ] [[platform-foundation]] · [ ] [[auth-and-roles]] · [ ] [[design-system-and-theme]] · [ ] [[audit-log]]
+## M2 — Platform & company setup
+- [ ] [[super-admin-companies]] · [ ] [[company-settings]] · [ ] [[facilities-and-resources]] · [ ] [[pricing-and-hours]]
+## M3 — Booking (core value)
+- [ ] [[court-booking]] (incl. multi-day) · [ ] [[notifications]]
+## M4 — Memberships & gym
+- [ ] [[memberships]] · [ ] [[gym-check-in]] · [ ] [[payments]]
+## M5 — Community
+- [ ] [[coaches-and-lessons]] · [ ] [[classes-and-open-plays]] · [ ] [[feed]]
+## M6 — Insight
+- [ ] [[reports-and-dashboards]]
