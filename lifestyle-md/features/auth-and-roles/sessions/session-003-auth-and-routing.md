@@ -3,10 +3,10 @@ type: session-prompt
 feature: auth-and-roles
 session: "003"
 milestone: M1
-status: planned
+status: done
 branch: feat/auth-and-roles-signin
 depends-on: ["002"]
-tags: [type/session-prompt, feature/auth-and-roles, status/planned]
+tags: [type/session-prompt, feature/auth-and-roles, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -63,6 +63,6 @@ Accessible forms (RHF + Zod), inline errors, generic auth errors (no user enumer
 - MFA for owners too? ([[issues#ISS-002]] / CLAUDE.md §7.1)
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-03-signin-and-routing]] — done, gatekeeper 9/9, commit `736cedd`
 
 ← [[session-002-tenancy-core-schema]] · [[session-plan]] · [[session-004-tokens-and-shells]] →

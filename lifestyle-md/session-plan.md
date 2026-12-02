@@ -19,7 +19,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 |---|---|---|---|---|
 | 001 | [[session-001-repo-scaffold\|Repo scaffold and quality toolchain]] | [[platform-foundation]] | — | done |
 | 002 | [[session-002-tenancy-core-schema\|Tenancy core schema, RLS helpers and company access rules]] | [[platform-foundation]] | 001 | done |
-| 003 | [[session-003-auth-and-routing\|Sign-in, MFA for super admin, role routing and guards]] | [[auth-and-roles]] | 002 | planned |
+| 003 | [[session-003-auth-and-routing\|Sign-in, MFA for super admin, role routing and guards]] | [[auth-and-roles]] | 002 | done |
 | 004 | [[session-004-tokens-and-shells\|Design tokens, theme toggle and app shells]] | [[design-system-and-theme]] | 001 | planned |
 | 005 | [[session-005-audit-log-core\|Append-only audit log]] | [[audit-log]] | 002 | planned |
 
