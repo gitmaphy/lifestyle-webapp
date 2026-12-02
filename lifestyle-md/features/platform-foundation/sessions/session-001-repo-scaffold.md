@@ -3,10 +3,10 @@ type: session-prompt
 feature: platform-foundation
 session: "001"
 milestone: M1
-status: planned
+status: done
 branch: feat/platform-foundation-scaffold
 depends-on: []
-tags: [type/session-prompt, feature/platform-foundation, status/planned]
+tags: [type/session-prompt, feature/platform-foundation, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -71,6 +71,6 @@ Placeholder pages only, but semantic and accessible: one `<main>`, `<h1>` per pa
 - None blocking. Hosted Supabase credentials are **not** needed (local stack). Don't create hosted projects.
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-03-repo-scaffold]] — done, gatekeeper 9/9, commits `a54f26c`, `f32de8b`
 
 [[session-plan]] · [[session-002-tenancy-core-schema]] →

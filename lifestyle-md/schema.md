@@ -2,10 +2,10 @@
 type: schema
 tags: [core]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Schema
-> Update on every migration. Baseline from CLAUDE.md §5 — nothing migrated yet.
+> Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 57321, DB 57322.
 
 ## Platform tables
 - `profiles`, `platform_admins`, `platform_plans`, `facility_types`
@@ -32,4 +32,9 @@ updated: 2026-12-02
 - expire unpaid pending bookings (planned), membership expiry reminders (planned)
 
 ## Migrations
-_none yet_
+- `20261203000000_extensions.sql` — `btree_gist` in schema `extensions` (session 001). pgTAP is created inside each test file's transaction, never by a migration.
+
+## Company access (ADR-005, planned for session 002)
+- `organizations.max_users` (super admin only) + trigger `enforce_org_user_limit` on `org_members`
+- `org_features(org_id, facility_type, enabled)` (super admin only) + helper `org_feature_enabled()`
+- `org_members` insert/update/delete: super admin only
