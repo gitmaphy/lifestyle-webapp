@@ -43,6 +43,11 @@ updated: 2026-12-03
 - **Found:** 2026-12-03 in [[session-plan]]
 - Hosted Supabase projects (staging + production) and the Vercel project are not created yet. Session 001 uses the local Supabase stack only; session 002 onward still runs locally, but deploying needs both projects. No keys go in the repo.
 
+### ISS-011
+- **Type:** tech-debt · **Severity:** low · **Feature:** [[platform-foundation]]
+- **Found:** 2026-12-03 in [[2026-12-03-repo-scaffold]]
+- Older majors pinned for React 18 (React Router 7, ESLint 9, TS 5.9, react-hooks plugin 5). Upgrade to React 19 + Router 8 in one go when Bryan agrees to move off React 18 ([[decisions#ADR-006]]).
+
 ## In progress
 _none_
 

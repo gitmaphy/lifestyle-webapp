@@ -6,7 +6,7 @@ status: planned
 milestone: M5
 tags: [feature/classes-and-open-plays, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # classes-and-open-plays
 
@@ -32,6 +32,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-022-sessions-and-waitlists]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

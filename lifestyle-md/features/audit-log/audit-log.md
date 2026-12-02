@@ -6,7 +6,7 @@ status: planned
 milestone: M1
 tags: [feature/audit-log, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # audit-log
 
@@ -31,6 +31,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-005-audit-log-core]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

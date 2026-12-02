@@ -2,13 +2,13 @@
 type: roadmap
 tags: [core]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Roadmap
-> Proposed order [Confirm]. Status mirrors each feature note.
+> Proposed order [Confirm]. Status mirrors each feature note. Session-by-session build order: [[session-plan]].
 
 ## M1 — Foundation
-- [ ] [[platform-foundation]] · [ ] [[auth-and-roles]] · [ ] [[design-system-and-theme]] · [ ] [[audit-log]]
+- [~] [[platform-foundation]] (session 001 done) · [ ] [[auth-and-roles]] · [ ] [[design-system-and-theme]] · [ ] [[audit-log]]
 ## M2 — Platform & company setup
 - [ ] [[super-admin-companies]] · [ ] [[company-settings]] · [ ] [[facilities-and-resources]] · [ ] [[pricing-and-hours]]
 ## M3 — Booking (core value)

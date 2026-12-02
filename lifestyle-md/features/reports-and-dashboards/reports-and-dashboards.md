@@ -6,7 +6,7 @@ status: planned
 milestone: M6
 tags: [feature/reports-and-dashboards, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # reports-and-dashboards
 
@@ -33,6 +33,11 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-024-company-dashboard-and-reports]]
+- [[session-025-platform-dashboard-and-audit-viewer]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

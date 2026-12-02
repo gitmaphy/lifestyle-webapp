@@ -6,7 +6,7 @@ status: planned
 milestone: M5
 tags: [feature/feed, status/planned]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # feed
 
@@ -31,6 +31,10 @@ _Define with `testing-strategy` before building._
 - none yet
 
 ## Sessions
+### Planned session prompts
+- [[session-023-club-feed]]
+
+### Work sessions
 _none yet_
 
 Back to [[Home]] · [[roadmap]]

@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/*
+ * Baseline tokens only. The full token set, [data-theme] light/dark layers and the
+ * per-company brand layer arrive in session 004 (design-system-and-theme).
+ */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted-foreground: #525252;
+  --border: #e5e5e5;
+  /* Borders that identify a control (WCAG 1.4.11 needs >= 3:1). */
+  --border-strong: #737373;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --ring: #0f766e;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #121212;
+  --foreground: #fafafa;
+  --muted-foreground: #a3a3a3;
+  --border: #2e2e2e;
+  --border-strong: #8a8a8a;
+  --primary: #2dd4bf;
+  --primary-foreground: #042f2e;
+  --ring: #2dd4bf;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -31,3 +31,9 @@ updated: 2026-12-03
 - Context: Bryan sells the platform per company; seat limits and feature access are part of what a company pays for, so clubs must not be able to grow past them on their own.
 - Decision: (1) only `super_admin` creates `org_members` rows (no self-signup, no owner invites); (2) `organizations.max_users` set by `super_admin`, enforced by a DB trigger that locks the org row and rejects inserts/reactivations over the limit; (3) `org_features(org_id, facility_type, enabled)` written by `super_admin` only, checked by `org_feature_enabled()` in RLS and booking/check-in RPCs; disabled features are hidden in the UI and blocked in the DB, never deleted.
 - Consequence: company consoles show users read-only with usage "x / max"; every feature table's RLS carries a feature check; pgTAP must cover owner-cannot-add-user, limit under concurrency, and disabled-feature denial. Open details in [[issues#ISS-009]]. See `CLAUDE.md` §2.7.
+
+## ADR-006
+**2026-12-03 — Toolchain versions and local ports**
+- Context: CLAUDE.md fixes React 18; several current packages need React 19 or cap their peers.
+- Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx.
+- Consequence: plan React 19 + Router 8 as one upgrade later ([[issues#ISS-011]]).
