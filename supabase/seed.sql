@@ -1,0 +1,2 @@
+-- Local development seed data. Test-only values; never real member or company data.
+-- Tenancy seed (Club A / Club B, test users) arrives in session 002.

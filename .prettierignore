@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+package-lock.json
+supabase/.temp
+supabase/.branches
+lifestyle-md
+CLAUDE.md
+README.md
+src/lib/database.types.ts
