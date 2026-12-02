@@ -1,16 +1,19 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 import { parseClientEnv } from './env'
 
-let client: SupabaseClient | undefined
+export type TypedSupabaseClient = SupabaseClient<Database>
+
+let client: TypedSupabaseClient | undefined
 
 /**
- * Lazily creates the single browser Supabase client (anon key only).
- * Session 002 swaps the generic type for the generated `Database` types.
+ * Lazily creates the single browser Supabase client (anon key only), typed from the generated
+ * schema. Regenerate `database.types.ts` after every migration: `npm run db:types`.
  */
-export function getSupabase(): SupabaseClient {
+export function getSupabase(): TypedSupabaseClient {
   if (!client) {
     const env = parseClientEnv(import.meta.env)
-    client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
+    client = createClient<Database>(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     })
   }
