@@ -15,6 +15,7 @@
   --primary: #0f766e;
   --primary-foreground: #ffffff;
   --ring: #0f766e;
+  --danger: #b91c1c;
 }
 
 [data-theme='dark'] {
@@ -27,6 +28,7 @@
   --primary: #2dd4bf;
   --primary-foreground: #042f2e;
   --ring: #2dd4bf;
+  --danger: #f87171;
 }
 
 @theme inline {
@@ -38,6 +40,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
+  --color-danger: var(--danger);
 }
 
 @layer base {
