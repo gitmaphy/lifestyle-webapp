@@ -37,3 +37,9 @@ updated: 2026-12-03
 - Context: CLAUDE.md fixes React 18; several current packages need React 19 or cap their peers.
 - Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx.
 - Consequence: plan React 19 + Router 8 as one upgrade later ([[issues#ISS-011]]).
+
+## ADR-008
+**2026-12-03 — Company row visibility, MFA-gated super admin, private schema**
+- Context: CLAUDE.md §5.4 gives the company record to owner/admin only, but every role needs its company name, role and enabled features for routing and hiding features.
+- Decision: `organizations` and `org_features` tables are readable by owner/admin (+ staff for features) and super admin; everyone else uses `my_orgs()` which returns only safe fields. `is_super_admin()` is true only for an aal2 (MFA) session. `org_is_active` / `org_feature_enabled` answer only for the caller's own companies. Internal helpers live in schema `private`. The user-limit trigger also bumps `seat_version` so the limit holds at any isolation level.
+- Consequence: the frontend reads companies through `my_orgs()`; super admin must enrol TOTP before anything in `/admin` works.

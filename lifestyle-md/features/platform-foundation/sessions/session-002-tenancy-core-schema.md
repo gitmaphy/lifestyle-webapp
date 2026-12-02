@@ -3,10 +3,10 @@ type: session-prompt
 feature: platform-foundation
 session: "002"
 milestone: M1
-status: planned
+status: done
 branch: feat/platform-foundation-tenancy
 depends-on: ["001"]
-tags: [type/session-prompt, feature/platform-foundation, status/planned]
+tags: [type/session-prompt, feature/platform-foundation, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -69,6 +69,6 @@ None.
 - [[issues#ISS-002]] role list
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-03-tenancy-core-schema]] — done, gatekeeper 9/9, commit `820ad64`
 
 ← [[session-001-repo-scaffold]] · [[session-plan]] · [[session-003-auth-and-routing]] →
