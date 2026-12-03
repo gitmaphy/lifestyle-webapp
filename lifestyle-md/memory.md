@@ -30,7 +30,7 @@ Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency p
 RLS default deny, org-scoped helpers, members never see who booked a slot. RA 10173 [Confirm jurisdiction]. MFA for super_admin (+ owners [Confirm]).
 
 ## UI/Theme
-Consoles: Supabase Studio-style (icon rail, contextual sidebar, ⌘K, dense tables), light/dark/system toggle. Member booking follows ![[court-booking-reference.png|250]] — see [[court-booking]].
+Consoles: Supabase Studio-style (icon rail, contextual sidebar, ⌘K, dense tables), light/dark/system toggle. Look: soft analytics dashboards (white rounded cards, KPI trend pills, blue `#2563EB` primary + amber/ink/green chart palette) per ![[ui-ref-dashboard-blue.png|250]]; forms/settings/detail pages copy the Supabase Studio settings pattern ![[ui-ref-settings-form-supabase.png|250]]. Tokens in `CLAUDE.md` §6.6, patterns §6.7–6.8 ([[decisions#ADR-009]]). Member booking follows ![[court-booking-reference.png|250]] — see [[court-booking]].
 
 ## Conventions
 Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regenerate types after each migration.
@@ -47,6 +47,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 - [[decisions#ADR-005]] Super admin controls company users, user limits, enabled features.
 - [[decisions#ADR-006]] Toolchain pinned for React 18; local ports 573xx.
 - [[decisions#ADR-008]] Non-admin roles read companies via `my_orgs()`; super admin needs MFA; private schema for internals.
+- [[decisions#ADR-009]] Dashboard look (white cards, trend pills, blue + amber charts) and Studio settings pattern for forms.
 
 ## Known Issues
 See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later.
@@ -62,3 +63,4 @@ See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not create
 - Premium, mobile-first, accessible UI; subtle transform/opacity animations; respect reduced motion.
 - 2026-12-03: after each session, Claude pushes the branch and sends the PR link; Bryan merges (never Claude).
 - 2026-12-03: only the super admin adds company users, sets each company's max users, and chooses each company's features (ADR-005).
+- 2026-12-03: dashboards follow the three analytics references (colours and card style); forms and settings copy Supabase Studio's settings layout (ADR-009).

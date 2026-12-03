@@ -48,3 +48,17 @@ updated: 2026-12-02
 - Commit: 820ad64 feat(platform-foundation): tenancy core schema, RLS and company access rules · PR: see thread (Bryan merges)
 - Issues: [[issues#ISS-009]] still open (defaults built)
 - Follow-ups: session 003 sign-in and role routing
+
+## 2026-12-03 09:15 — UI guide: dashboard look and Studio settings pattern (docs)
+- Feature: [[design-system-and-theme]] · Session: [[2026-12-03-ui-guide-dashboard-style]]
+- Area(s): shared
+- Type: docs
+- What changed: CLAUDE.md §6.6 design tokens (light/dark colours, chart palette, radius, shadow, type) + §6.7 dashboards + §6.8 forms/settings/detail pattern; §6.1 top bar updated; [[decisions#ADR-009]]; 4 reference images in attachments; session 004 prompt scope extended
+- Files: CLAUDE.md, lifestyle-md/attachments/ui-ref-*.png, lifestyle-md/features/design-system-and-theme/**, decisions.md, memory.md
+- Schema/RLS: none
+- Tests: none (docs); token contrast pairs checked with a WCAG contrast script
+- Skills run: design:design-system (token set), design:accessibility-review (contrast of every token pair)
+- Gatekeeper: not run (docs only, no code changed)
+- Commit: see session note (local)
+- Issues: none
+- Follow-ups: confirm console default theme (light suggested); session 004 implements the tokens and kits
