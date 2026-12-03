@@ -48,6 +48,11 @@ updated: 2026-12-03
 - **Found:** 2026-12-03 in [[2026-12-03-repo-scaffold]]
 - Older majors pinned for React 18 (React Router 7, ESLint 9, TS 5.9, react-hooks plugin 5). Upgrade to React 19 + Router 8 in one go when Bryan agrees to move off React 18 ([[decisions#ADR-006]]).
 
+### ISS-012
+- **Type:** tech-debt · **Severity:** low · **Feature:** [[design-system-and-theme]]
+- **Found:** 2026-12-03 in [[2026-12-03-tokens-and-shells]]
+- Main JS bundle is ~840 KB (251 KB gzipped). Split admin, console and member areas into lazy routes before launch; charts are already split out.
+
 ## In progress
 _none_
 

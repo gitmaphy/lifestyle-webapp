@@ -48,3 +48,45 @@ updated: 2026-12-02
 - Commit: 820ad64 feat(platform-foundation): tenancy core schema, RLS and company access rules · PR: see thread (Bryan merges)
 - Issues: [[issues#ISS-009]] still open (defaults built)
 - Follow-ups: session 003 sign-in and role routing
+
+## 2026-12-03 04:10 — Sign-in, MFA for super admin and role routing (session 003)
+- Feature: [[auth-and-roles]] · Session: [[2026-12-03-signin-and-routing]] · Prompt: [[session-003-auth-and-routing]]
+- Area(s): shared
+- Type: feat + security
+- What changed: sign-in, forgot/reset password, TOTP MFA set-up/verify; AuthProvider, guards and role routing via `my_orgs()`; club picker, no-access and suspended pages; local seed accounts
+- Files: src/features/auth/**, src/components/ui/form-field.tsx, src/components/ui/page-status.tsx, src/app/routes.tsx, supabase/seed.sql, supabase/config.toml, e2e/auth.spec.ts
+- Schema/RLS: none (uses session 002); config: email sign-in on, sign-ups off
+- Tests: 68 unit/component, 24 Playwright incl. real TOTP set-up and axe
+- Skills run: design:ux-copy, code-review (10 fixed), design:accessibility-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (9/9)
+- Commit: 736cedd feat(auth-and-roles): sign-in, MFA for super admin and role routing · PR: see thread (Bryan merges)
+- Issues: none new
+- Follow-ups: session 004 shells (focus on route change)
+
+## 2026-12-03 09:15 — UI guide: dashboard look and Studio settings pattern (docs)
+- Feature: [[design-system-and-theme]] · Session: [[2026-12-03-ui-guide-dashboard-style]]
+- Area(s): shared
+- Type: docs
+- What changed: CLAUDE.md §6.6 design tokens (light/dark colours, chart palette, radius, shadow, type) + §6.7 dashboards + §6.8 forms/settings/detail pattern; §6.1 top bar updated; [[decisions#ADR-009]]; 4 reference images in attachments; session 004 prompt scope extended
+- Files: CLAUDE.md, lifestyle-md/attachments/ui-ref-*.png, lifestyle-md/features/design-system-and-theme/**, decisions.md, memory.md
+- Schema/RLS: none
+- Tests: none (docs); token contrast pairs checked with a WCAG contrast script
+- Skills run: design:design-system (token set), design:accessibility-review (contrast of every token pair)
+- Gatekeeper: not run (docs only, no code changed)
+- Commit: see session note (local)
+- Issues: none
+- Follow-ups: confirm console default theme (light suggested); session 004 implements the tokens and kits
+
+## 2026-12-03 10:30 — Tokens, light/dark theme, console and member shells (session 004)
+- Feature: [[design-system-and-theme]] · Session: [[2026-12-03-tokens-and-shells]] · Prompt: [[session-004-tokens-and-shells]]
+- Area(s): shared, admin, console, member
+- Type: feat
+- What changed: §6.6 tokens + theme provider (light default); console shell (icon rail, ⌘K, club switcher) and member shell (bottom tabs); dashboard + settings + table kit; route-change focus; `/ui-kit` preview in test builds only
+- Files: src/index.css, public/theme-init.js, src/app/shell/**, src/app/theme/**, src/components/ui/**, src/components/layout/**, src/areas/console/settings/**, e2e/shell.spec.ts
+- Schema/RLS: none
+- Tests: 103 unit/component, 35 Playwright (light + dark axe, 360px, theme persistence, ⌘K)
+- Skills run: design:design-system, code-review (10 fixed), design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (lint in a test) → fixed → pass (9/9)
+- Commit: 4f191ca feat(design-system): tokens, light/dark theme, console and member shells; 6d04588 fix: charts respect reduced motion · PR: see thread (Bryan merges)
+- Issues: opened [[issues#ISS-012]]
+- Follow-ups: confirm console default theme; session 005 audit log

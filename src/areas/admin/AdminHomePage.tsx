@@ -1,10 +1,22 @@
-import { PlaceholderPage } from '@/app/PlaceholderPage'
+import { Building2 } from 'lucide-react'
+import { AppPage } from '@/components/layout/page'
+import { Card, CardHeader } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/states'
 
 export function AdminHomePage() {
   return (
-    <PlaceholderPage
+    <AppPage
       title="Super admin console"
-      description="Companies, features and users will be managed here."
-    />
+      subtitle="Companies, features and users across the platform."
+    >
+      <Card>
+        <CardHeader title="Companies" />
+        <EmptyState
+          icon={<Building2 />}
+          title="No company figures yet"
+          description="Company counts, users and bookings across the platform will show here once company management is built."
+        />
+      </Card>
+    </AppPage>
   )
 }

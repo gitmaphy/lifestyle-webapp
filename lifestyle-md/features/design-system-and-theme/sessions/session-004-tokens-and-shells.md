@@ -3,10 +3,10 @@ type: session-prompt
 feature: design-system-and-theme
 session: "004"
 milestone: M1
-status: planned
+status: done
 branch: feat/design-system-shells
 depends-on: ["001"]
-tags: [type/session-prompt, feature/design-system-and-theme, status/planned]
+tags: [type/session-prompt, feature/design-system-and-theme, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -24,9 +24,11 @@ updated: 2026-12-03
 The look and frame of every area: tokens, light/dark/system theme, the Studio-style console shell and the mobile-first member shell.
 
 ## Scope
-- CSS variable tokens (colour, spacing, radius, type) with `[data-theme=light|dark]` layers and a per-company `--color-primary` brand layer
+- CSS variable tokens (colour, spacing, radius, shadow, type, chart palette) with `[data-theme=light|dark]` layers and a per-company `--primary` brand layer — exact values in `CLAUDE.md` §6.6 ([[decisions#ADR-009]]); replace the baseline teal tokens in `src/index.css`
+- Dashboard kit (§6.7): KPI card, trend pill, chart card wrappers on shadcn `chart` (Recharts) reading the chart tokens, progress list
+- Settings kit (§6.8): SettingsLayout (grouped secondary nav + centred 768px column), Section, Panel, PanelRow (label/help left, control right, stacks on phones), CopyField, PanelFooter (Save/Cancel, dirty state), DangerZone
 - Theme provider: light / dark / system, persisted (localStorage now, profile later); consoles default dark, member app light ([Confirm] in CLAUDE.md §6.1)
-- Console shell: collapsible icon rail with tooltips, contextual sidebar, top bar (org switcher slot, breadcrumbs, ⌘K via cmdk, theme toggle, user menu)
+- Console shell: collapsible icon rail with tooltips, contextual sidebar, top bar (org switcher slot, breadcrumbs, search that opens ⌘K via cmdk, notifications bell, theme toggle, avatar + user menu) — look per ![[ui-ref-dashboard-blue.png|300]]
 - Member shell: bottom tab bar on mobile, sidebar on desktop, company logo/brand colour slot
 - Shared states: Skeleton, EmptyState (with CTA), ErrorState (with retry), Toaster
 - Shared DataTable (sticky header, sort, filter, row actions) and SidePanel (sheet) built on shadcn
@@ -60,9 +62,9 @@ Contrast ≥ 4.5:1 in both themes (check tokens with a contrast script); focus v
 - Gatekeeper passes; build-log, session note, feature note, [[issues]], [[memory]] and [[schema]] updated; status here set to `done`
 
 ## Confirm before starting
-- Dark by default in consoles? (CLAUDE.md §6.1)
+- Dark by default in consoles? (CLAUDE.md §6.1) — the approved references are light, so light default is suggested
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-03-tokens-and-shells]] — done, gatekeeper 9/9, commit `4f191ca`
 
 ← [[session-003-auth-and-routing]] · [[session-plan]] · [[session-005-audit-log-core]] →

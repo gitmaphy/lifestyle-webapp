@@ -43,3 +43,15 @@ updated: 2026-12-03
 - Context: CLAUDE.md §5.4 gives the company record to owner/admin only, but every role needs its company name, role and enabled features for routing and hiding features.
 - Decision: `organizations` and `org_features` tables are readable by owner/admin (+ staff for features) and super admin; everyone else uses `my_orgs()` which returns only safe fields. `is_super_admin()` is true only for an aal2 (MFA) session. `org_is_active` / `org_feature_enabled` answer only for the caller's own companies. Internal helpers live in schema `private`. The user-limit trigger also bumps `seat_version` so the limit holds at any isolation level.
 - Consequence: the frontend reads companies through `my_orgs()`; super admin must enrol TOTP before anything in `/admin` works.
+
+## ADR-009
+**2026-12-03 — Dashboard visual language and Studio settings pattern**
+- Context: Bryan chose three analytics dashboards as the look for consoles, and the Supabase Studio settings page as the pattern for forms and detail pages.
+- Decision: soft light canvas + white rounded cards, slim icon rail, top bar with search/bell/avatar, KPI cards with green-up/red-down trend pills, line/bar/donut/progress charts. Default brand `--primary` blue `#2563EB` (dark `#6B93F7`) with a 6-colour chart palette led by blue + amber; per-company brand colour overrides `--primary`/`--chart-1` after a contrast check. Forms, settings and detail pages use grouped secondary nav, centred 768px column, bordered panels with label/help left and control right, Save per panel, Danger zone last. Court-booking layout (§6.2) unchanged.
+- Consequence: session 004 builds the token set, a dashboard kit and a settings kit; all later console screens reuse them. Spec: `CLAUDE.md` §6.6–6.8; references in `attachments/ui-ref-*.png`. Extends [[decisions#ADR-004]].
+
+## ADR-010
+**2026-12-03 — Light theme by default; component preview only in test builds**
+- Context: CLAUDE.md §6.1 left the console default theme open; every approved reference is light. A component preview is needed for visual and accessibility checks without shipping sample data.
+- Decision: light is the default in every area (user can switch to dark or system; saved per device). `/ui-kit` exists only in builds made with `VITE_ENABLE_UI_KIT=true` (Playwright), never in production. Charts are decorative to assistive tech; each has a "View data" table.
+- Consequence: switching the default is one constant (`src/lib/theme.ts`) plus `public/theme-init.js`. Saving the theme to the user profile comes with the profile screen.

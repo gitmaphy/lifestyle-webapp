@@ -22,8 +22,8 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 | Feature | Area | Status |
 |---|---|---|
 | [[platform-foundation]] | shared | in progress |
-| [[auth-and-roles]] | shared | planned |
-| [[design-system-and-theme]] | shared | planned |
+| [[auth-and-roles]] | shared | in progress |
+| [[design-system-and-theme]] | shared | in progress |
 | [[super-admin-companies]] | admin | planned |
 | [[company-settings]] | console | planned |
 | [[facilities-and-resources]] | console | planned |
