@@ -2,9 +2,9 @@
 type: feature
 feature: auth-and-roles
 area: [shared]
-status: planned
+status: in-progress
 milestone: M1
-tags: [feature/auth-and-roles, status/planned]
+tags: [feature/auth-and-roles, status/in-progress]
 created: 2026-12-02
 updated: 2026-12-03
 ---
@@ -14,15 +14,15 @@ updated: 2026-12-03
 Supabase Auth, super_admin vs company roles, org membership, invites via Edge Functions, role-based redirects and guards.
 
 ## Scope
-- [ ] Login / reset password / MFA for super_admin
-- [ ] org_members with role per company
+- [x] Login / reset password / MFA for super_admin
+- [x] org_members with role per company
 - [ ] User creation by super admin only (Edge Function, [[decisions#ADR-005]]); no self-signup
-- [ ] Role redirect: /admin, /app/:orgSlug, /c/:orgSlug
-- [ ] Company switcher for multi-company users
-- [ ] RLS helper functions + pgTAP isolation tests
+- [x] Role redirect: /admin, /app/:orgSlug, /c/:orgSlug
+- [x] Company picker for multi-company users (switcher in the shell: session 004)
+- [x] RLS helper functions + pgTAP isolation tests (session 002)
 
 ## Routes / screens
-_TBD when planned._
+- `/login`, `/forgot-password`, `/reset-password`, `/mfa`, `/start`, `/choose-company`, `/no-access`; guards on `/admin/*`, `/app/:orgSlug/*`, `/c/:orgSlug/*`
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -39,6 +39,6 @@ _Define with `testing-strategy` before building._
 - [[session-003-auth-and-routing]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-03-signin-and-routing]] (session 003)
 
 Back to [[Home]] · [[roadmap]]

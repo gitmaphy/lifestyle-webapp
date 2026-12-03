@@ -7,19 +7,19 @@ select plan(48);
 -- Fixed ids: test-only placeholders.
 -- a..01 super admin · a..02 owner A · a..03 staff A · a..04 member A · a..05 owner B · a..06 / a..07 new users
 insert into auth.users (id, email) values
-  ('a0000000-0000-0000-0000-000000000001', 'super-admin@example.test'),
-  ('a0000000-0000-0000-0000-000000000002', 'owner-a@example.test'),
-  ('a0000000-0000-0000-0000-000000000003', 'staff-a@example.test'),
-  ('a0000000-0000-0000-0000-000000000004', 'member-a@example.test'),
-  ('a0000000-0000-0000-0000-000000000005', 'owner-b@example.test'),
-  ('a0000000-0000-0000-0000-000000000006', 'new-user-1@example.test'),
-  ('a0000000-0000-0000-0000-000000000007', 'new-user-2@example.test');
+  ('a0000000-0000-0000-0000-000000000001', 'pgtap-super-admin@example.test'),
+  ('a0000000-0000-0000-0000-000000000002', 'pgtap-owner-a@example.test'),
+  ('a0000000-0000-0000-0000-000000000003', 'pgtap-staff-a@example.test'),
+  ('a0000000-0000-0000-0000-000000000004', 'pgtap-member-a@example.test'),
+  ('a0000000-0000-0000-0000-000000000005', 'pgtap-owner-b@example.test'),
+  ('a0000000-0000-0000-0000-000000000006', 'pgtap-new-user-1@example.test'),
+  ('a0000000-0000-0000-0000-000000000007', 'pgtap-new-user-2@example.test');
 
 insert into public.platform_admins (user_id) values ('a0000000-0000-0000-0000-000000000001');
 
 insert into public.organizations (id, slug, name, max_users) values
-  ('b0000000-0000-0000-0000-00000000000a', 'club-a', 'Club A', 4),
-  ('b0000000-0000-0000-0000-00000000000b', 'club-b', 'Club B', null);
+  ('b0000000-0000-0000-0000-00000000000a', 'pgtap-club-a', 'Club A', 4),
+  ('b0000000-0000-0000-0000-00000000000b', 'pgtap-club-b', 'Club B', null);
 
 insert into public.org_members (org_id, user_id, role) values
   ('b0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000002', 'owner'),
@@ -143,7 +143,8 @@ reset role;
 ------------------------------------------------------------------ super admin with MFA
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000001');
 select ok(public.is_super_admin(), 'super admin with MFA is recognised');
-select is((select count(*)::int from public.organizations), 2, 'super admin sees every company');
+select is((select count(*)::int from public.organizations where slug like 'pgtap-%'), 2,
+  'super admin sees every company, including ones they are not a member of');
 select lives_ok(
   $$insert into public.org_members (org_id, user_id, role) values
     ('b0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000006', 'member')$$,
@@ -165,7 +166,7 @@ select throws_ok(
     where org_id = 'b0000000-0000-0000-0000-00000000000a' and user_id = 'a0000000-0000-0000-0000-000000000006'$$,
   'P0001', null, 'reactivating a user over the limit is rejected');
 select lives_ok(
-  $$update public.organizations set max_users = 2 where slug = 'club-a'$$,
+  $$update public.organizations set max_users = 2 where slug = 'pgtap-club-a'$$,
   'super admin can lower the limit below current usage');
 select is((select count(*)::int from public.org_members
            where org_id = 'b0000000-0000-0000-0000-00000000000a' and status = 'active'),
@@ -179,10 +180,10 @@ select lives_ok(
     where org_id = 'b0000000-0000-0000-0000-00000000000a' and facility_type = 'tennis'$$,
   'super admin can disable a feature');
 select throws_ok(
-  $$update public.organizations set timezone = 'Asia/Manilla' where slug = 'club-b'$$,
+  $$update public.organizations set timezone = 'Asia/Manilla' where slug = 'pgtap-club-b'$$,
   '22023', null, 'an unknown timezone is rejected');
 select lives_ok(
-  $$update public.organizations set status = 'suspended' where slug = 'club-a'$$,
+  $$update public.organizations set status = 'suspended' where slug = 'pgtap-club-a'$$,
   'super admin can suspend a company');
 reset role;
 
