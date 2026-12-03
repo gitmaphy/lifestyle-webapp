@@ -1,7 +1,13 @@
+import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
+import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
+import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
+import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
+import { ComingSoonPage } from '@/components/layout/coming-soon'
+import { PageLoading } from '@/components/ui/page-status'
 import { RequireAuth, RequireOrgArea, RequireSuperAdmin } from '@/features/auth/guards'
 import { ChooseCompanyPage } from '@/features/auth/pages/ChooseCompanyPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
@@ -14,6 +20,19 @@ import { SignedInLayout } from '@/features/auth/SignedInLayout'
 import { LandingPage } from './pages/LandingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RootLayout } from './RootLayout'
+import { AdminLayout, CenteredLayout, MemberLayout, OrgConsoleLayout } from './shell/layouts'
+
+/** Component preview with sample data: only in builds made with VITE_ENABLE_UI_KIT=true. */
+const UI_KIT_ENABLED = import.meta.env.VITE_ENABLE_UI_KIT === 'true'
+const UiKitPage = UI_KIT_ENABLED
+  ? lazy(() => import('./pages/UiKitPage').then((m) => ({ default: m.UiKitPage })))
+  : null
+
+const soon = 'This part of the app is planned and will be added in a later update.'
+
+function soonPage(title: string) {
+  return <ComingSoonPage title={title} description={soon} />
+}
 
 /**
  * Route table. Guards are UX only; RLS is the security boundary (CLAUDE.md §4.2).
@@ -23,37 +42,102 @@ export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     children: [
-      { path: '/', element: <LandingPage /> },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/reset-password', element: <ResetPasswordPage /> },
+      {
+        element: <CenteredLayout />,
+        children: [
+          { path: '/', element: <LandingPage /> },
+          { path: '/login', element: <LoginPage /> },
+          { path: '/forgot-password', element: <ForgotPasswordPage /> },
+          { path: '/reset-password', element: <ResetPasswordPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      ...(UiKitPage
+        ? [
+            {
+              path: '/ui-kit',
+              element: (
+                <Suspense fallback={<PageLoading label="Loading…" />}>
+                  <UiKitPage />
+                </Suspense>
+              ),
+            },
+          ]
+        : []),
       {
         element: <RequireAuth />,
         children: [
           {
-            element: <SignedInLayout />,
+            element: <CenteredLayout />,
             children: [
-              { path: '/start', element: <StartPage /> },
-              { path: '/mfa', element: <MfaPage /> },
-              { path: '/choose-company', element: <ChooseCompanyPage /> },
-              { path: '/no-access', element: <NoAccessPage /> },
               {
-                element: <RequireSuperAdmin />,
-                children: [{ path: '/admin/*', element: <AdminHomePage /> }],
+                element: <SignedInLayout />,
+                children: [
+                  { path: '/start', element: <StartPage /> },
+                  { path: '/mfa', element: <MfaPage /> },
+                  { path: '/choose-company', element: <ChooseCompanyPage /> },
+                  { path: '/no-access', element: <NoAccessPage /> },
+                ],
               },
+            ],
+          },
+          {
+            element: <RequireSuperAdmin />,
+            children: [
               {
-                element: <RequireOrgArea area="console" />,
-                children: [{ path: '/app/:orgSlug/*', element: <ConsoleHomePage /> }],
+                path: '/admin',
+                element: <AdminLayout />,
+                children: [
+                  { index: true, element: <AdminHomePage /> },
+                  { path: 'companies', element: soonPage('Companies') },
+                  { path: 'audit-log', element: soonPage('Audit log') },
+                  { path: '*', element: soonPage('Page not found') },
+                ],
               },
+            ],
+          },
+          {
+            path: '/app/:orgSlug',
+            element: <RequireOrgArea area="console" />,
+            children: [
               {
-                element: <RequireOrgArea area="member" />,
-                children: [{ path: '/c/:orgSlug/*', element: <MemberHomePage /> }],
+                element: <OrgConsoleLayout />,
+                children: [
+                  { index: true, element: <ConsoleHomePage /> },
+                  { path: 'bookings', element: soonPage('Bookings') },
+                  { path: 'facilities', element: soonPage('Facilities') },
+                  { path: 'members', element: soonPage('Members') },
+                  {
+                    path: 'settings',
+                    element: <ConsoleSettingsLayout />,
+                    children: [
+                      { index: true, element: <GeneralSettingsPage /> },
+                      { path: 'staff', element: <StaffSettingsPage /> },
+                    ],
+                  },
+                  { path: '*', element: soonPage('Page not found') },
+                ],
+              },
+            ],
+          },
+          {
+            path: '/c/:orgSlug',
+            element: <RequireOrgArea area="member" />,
+            children: [
+              {
+                element: <MemberLayout />,
+                children: [
+                  { index: true, element: <MemberHomePage /> },
+                  { path: 'book', element: soonPage('Book a court') },
+                  { path: 'bookings', element: soonPage('My bookings') },
+                  { path: 'profile', element: soonPage('Profile') },
+                  { path: '*', element: soonPage('Page not found') },
+                ],
               },
             ],
           },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]

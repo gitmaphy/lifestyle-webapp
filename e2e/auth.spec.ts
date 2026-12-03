@@ -41,7 +41,8 @@ test('a member lands in their club and can sign out', async ({ page }) => {
   await expect(page).toHaveURL(/\/c\/club-a$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Club A' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
 })
 
@@ -119,5 +120,5 @@ test('the super admin must set up MFA before reaching /admin', async ({ page, is
   await page.getByLabel('6-digit code').fill(totp(secret))
   await page.getByRole('button', { name: 'Verify' }).click()
   await expect(page).toHaveURL(/\/admin\/companies$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Super admin console' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Companies' })).toBeVisible()
 })

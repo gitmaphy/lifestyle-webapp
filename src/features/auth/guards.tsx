@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation, useParams } from 'react-router'
+import { CenteredFrame } from '@/components/layout/centered-frame'
 import { PageError, PageLoading } from '@/components/ui/page-status'
 import { useAuth } from './auth-context'
 import { authCopy } from './copy'
@@ -17,7 +18,11 @@ export function RequireAuth() {
   const location = useLocation()
   switch (auth.status) {
     case 'loading':
-      return <PageLoading label={authCopy.loading} />
+      return (
+        <CenteredFrame>
+          <PageLoading label={authCopy.loading} />
+        </CenteredFrame>
+      )
     case 'signed-out': {
       if (auth.reason === 'ended') return <Navigate to="/login" replace />
       const next = encodeURIComponent(`${location.pathname}${location.search}`)
@@ -33,17 +38,24 @@ export function RequireSuperAdmin() {
   const admin = useIsPlatformAdmin()
   const aal = useAssuranceLevel()
 
-  if (admin.isPending || aal.isPending) return <PageLoading label={authCopy.loading} />
+  if (admin.isPending || aal.isPending)
+    return (
+      <CenteredFrame>
+        <PageLoading label={authCopy.loading} />
+      </CenteredFrame>
+    )
   if (admin.isError || aal.isError) {
     return (
-      <PageError
-        message={authCopy.loadError}
-        retryLabel={authCopy.retry}
-        onRetry={() => {
-          void admin.refetch()
-          void aal.refetch()
-        }}
-      />
+      <CenteredFrame>
+        <PageError
+          message={authCopy.loadError}
+          retryLabel={authCopy.retry}
+          onRetry={() => {
+            void admin.refetch()
+            void aal.refetch()
+          }}
+        />
+      </CenteredFrame>
     )
   }
   if (!admin.data) return <Navigate to="/start" replace />
@@ -58,20 +70,39 @@ export function RequireOrgArea({ area }: { area: 'console' | 'member' }) {
   const { orgSlug } = useParams()
   const orgs = useMyOrgs()
 
-  if (orgs.isPending) return <PageLoading label={authCopy.loading} />
+  if (orgs.isPending)
+    return (
+      <CenteredFrame>
+        <PageLoading label={authCopy.loading} />
+      </CenteredFrame>
+    )
   if (orgs.isError) {
     return (
-      <PageError
-        message={authCopy.loadError}
-        retryLabel={authCopy.retry}
-        onRetry={() => void orgs.refetch()}
-      />
+      <CenteredFrame>
+        <PageError
+          message={authCopy.loadError}
+          retryLabel={authCopy.retry}
+          onRetry={() => void orgs.refetch()}
+        />
+      </CenteredFrame>
     )
   }
 
   const org = orgs.data.find((o) => o.slug === orgSlug)
-  if (!org) return <NotMemberPage />
-  if (org.status !== 'active') return <UnavailablePage />
+  if (!org) {
+    return (
+      <CenteredFrame>
+        <NotMemberPage />
+      </CenteredFrame>
+    )
+  }
+  if (org.status !== 'active') {
+    return (
+      <CenteredFrame>
+        <UnavailablePage />
+      </CenteredFrame>
+    )
+  }
   if (area === 'console' && !isConsoleRole(org.role)) {
     return <Navigate to={`/c/${org.slug}`} replace />
   }

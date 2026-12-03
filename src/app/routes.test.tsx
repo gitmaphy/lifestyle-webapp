@@ -206,7 +206,9 @@ describe('sign out', () => {
       return Promise.resolve()
     })
     const { router } = renderApp('/c/club-a')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Sign out' }))
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
     await screen.findByRole('heading', { level: 1, name: 'Sign in' })
     expect(router.state.location.search).toBe('')
   })
@@ -215,7 +217,45 @@ describe('sign out', () => {
     signedInAs({ orgs: [clubA] })
     mocked.signOut.mockRejectedValue(new Error('offline'))
     renderApp('/c/club-a')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t sign you out')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+    expect(
+      await screen.findByText('We couldn’t sign you out. Check your connection and try again.'),
+    ).toBeInTheDocument()
+  })
+})
+
+function staffLink(): HTMLElement {
+  const [first] = screen.getAllByRole('link', { name: 'Staff & roles' })
+  if (!first) throw new Error('Staff & roles link not found')
+  return first
+}
+
+describe('settings', () => {
+  it('asks before leaving with unsaved changes, and stays when asked', async () => {
+    signedInAs({ orgs: [{ ...clubA, role: 'owner' }] })
+    const { router } = renderApp('/app/club-a/settings')
+    const user = userEvent.setup()
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Theme' }), 'dark')
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+
+    await user.click(staffLink())
+    expect(await screen.findByRole('dialog', { name: 'Leave without saving?' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Stay on page' }))
+    expect(router.state.location.pathname).toBe('/app/club-a/settings')
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(staffLink())
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Staff & roles' }),
+    ).toBeInTheDocument()
+  })
+
+  it('frames guard pages with a main landmark', async () => {
+    signedInAs({ orgs: [{ ...clubA, status: 'suspended' }] })
+    renderApp('/c/club-a')
+    await screen.findByRole('heading', { name: 'This club is temporarily unavailable' })
+    expect(screen.getAllByRole('main')).toHaveLength(1)
   })
 })

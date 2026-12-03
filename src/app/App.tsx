@@ -4,16 +4,19 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { createQueryClient } from './query-client'
 import { routes } from './routes'
+import { ThemeProvider } from './theme/ThemeProvider'
 
 const router = createBrowserRouter(routes)
 
 export function App() {
   const [queryClient] = useState(createQueryClient)
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }

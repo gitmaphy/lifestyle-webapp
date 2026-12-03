@@ -39,7 +39,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(function F
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'min-h-11 rounded-md border border-border-strong bg-background px-3 text-base',
+          'min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base',
           error && 'border-danger',
           className,
         )}

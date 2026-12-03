@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '@/app/routes'
+import { ThemeProvider } from '@/app/theme/ThemeProvider'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 
 /** Minimal fake session for component tests (no real tokens). */
@@ -30,11 +31,13 @@ export function renderApp(path: string) {
   })
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const result = render(
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>,
   )
   return { ...result, router, queryClient }
 }

@@ -5,8 +5,8 @@ import { authCopy } from './copy'
 import { useSignOut } from './hooks'
 
 /**
- * Temporary signed-in frame with a sign-out action. Replaced by the console and member shells
- * in session 004.
+ * Frame for signed-in screens that come before an area (MFA, club picker, no access): a
+ * sign-out action above the page. Areas use the console and member shells instead.
  */
 export function SignedInLayout() {
   const signOut = useSignOut()
@@ -14,7 +14,8 @@ export function SignedInLayout() {
     <>
       <div className="flex flex-col items-end gap-2">
         <Button
-          variant="outline"
+          variant="ghost"
+          size="sm"
           disabled={signOut.isPending}
           onClick={() => {
             signOut.mutate()

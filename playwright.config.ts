@@ -22,5 +22,7 @@ export default defineConfig({
     // Always build and serve fresh so E2E never tests a stale preview.
     reuseExistingServer: false,
     timeout: 120_000,
+    // Test builds include the /ui-kit preview (sample data); production builds never do.
+    env: { VITE_ENABLE_UI_KIT: 'true' },
   },
 })
