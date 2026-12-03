@@ -34,3 +34,17 @@ updated: 2026-12-02
 - Commit: a54f26c docs: session plan + ADR-005; f32de8b feat(platform-foundation): scaffold (local — Bryan pushes)
 - Issues: opened [[issues#ISS-009]], [[issues#ISS-010]], [[issues#ISS-011]]
 - Follow-ups: session 002 tenancy core schema
+
+## 2026-12-03 03:00 — Tenancy core schema and company access rules (session 002)
+- Feature: [[platform-foundation]] · Session: [[2026-12-03-tenancy-core-schema]] · Prompt: [[session-002-tenancy-core-schema]]
+- Area(s): shared
+- Type: schema + security
+- What changed: tenancy tables with RLS; MFA-gated super admin; ADR-005 enforced in the DB (super-admin-only users/features, `max_users` trigger with row lock); `my_orgs()` RPC; typed client
+- Files: supabase/migrations/20261203010000_tenancy_core.sql, supabase/tests/001_tenancy_rls.test.sql, supabase/tests/002_user_limit_concurrency.test.sql, src/lib/database.types.ts, src/lib/supabase.ts
+- Schema/RLS: 6 tables, 7 helpers, 3 triggers, `my_orgs()`; see [[schema]]
+- Tests: pgTAP 48 (RLS/limit/features/suspension) + 4 (concurrent seat race)
+- Skills run: engineering:architecture, engineering:testing-strategy, code-review (8 fixed), pre-push-gatekeeper:pre-push-gatekeeper (PASS)
+- Gatekeeper: pass (9/9)
+- Commit: 820ad64 feat(platform-foundation): tenancy core schema, RLS and company access rules · PR: see thread (Bryan merges)
+- Issues: [[issues#ISS-009]] still open (defaults built)
+- Follow-ups: session 003 sign-in and role routing

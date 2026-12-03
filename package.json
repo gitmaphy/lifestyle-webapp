@@ -21,7 +21,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "pre-push-gatekeeper": "node scripts/pre-push-gatekeeper.mjs"
+    "pre-push-gatekeeper": "node scripts/pre-push-gatekeeper.mjs",
+    "db:types": "supabase gen types typescript --local --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.5.0",

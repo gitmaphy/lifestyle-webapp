@@ -21,7 +21,7 @@ One deployment + one Supabase project (plus staging). `org_id` on every tenant t
 `organizations.status` + `paid_until`; suspended = read-only + neutral page, never data loss. Platform pricing [Confirm].
 
 ## Architecture & Schema (summary)
-See [[schema]]. Bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
+See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
 
 ## Booking & Money Rules
 Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency per company (default PHP [Confirm]). Timezone per company (default Asia/Manila [Confirm]). Payments provider [Confirm].
@@ -37,7 +37,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 **Bryan pushes and opens every PR. Claude commits locally only and hands over PR text.**
 
 ## Features (status)
-[[platform-foundation]] in progress (session 001 done). Everything else planned. Build order: [[session-plan]].
+[[platform-foundation]] in progress (sessions 001 and 002 done). Everything else planned. Build order: [[session-plan]].
 
 ## Decisions (short)
 - [[decisions#ADR-001]] Single multi-tenant deployment with org_id everywhere.
@@ -46,16 +46,19 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 - [[decisions#ADR-004]] Studio-style consoles, light/dark tokens.
 - [[decisions#ADR-005]] Super admin controls company users, user limits, enabled features.
 - [[decisions#ADR-006]] Toolchain pinned for React 18; local ports 573xx.
+- [[decisions#ADR-008]] Non-admin roles read companies via `my_orgs()`; super admin needs MFA; private schema for internals.
 
 ## Known Issues
 See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later.
 
 ## Next Steps
-1. Bryan pushes `feat/platform-foundation-scaffold` and opens the PR.
-2. Answer [[issues#ISS-009]] (or accept defaults), then run [[session-002-tenancy-core-schema]].
-3. Answer the other open [Confirm] items in [[issues]].
+1. Bryan merges the session 001 and 002 PRs (002 builds on 001).
+2. Bryan signs in the GitHub CLI (`gh auth login`) so Claude can open PRs; approve the CLAUDE.md PR-rule edits.
+3. Answer [[issues#ISS-009]] (members count toward max users?), then run [[session-003-auth-and-routing]].
+4. Answer the other open [Confirm] items in [[issues]].
 
 ## My Preferences & Corrections
 - Bryan pushes and creates the PR on each build.
 - Premium, mobile-first, accessible UI; subtle transform/opacity animations; respect reduced motion.
+- 2026-12-03: after each session, Claude pushes the branch and sends the PR link; Bryan merges (never Claude).
 - 2026-12-03: only the super admin adds company users, sets each company's max users, and chooses each company's features (ADR-005).
