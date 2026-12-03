@@ -62,3 +62,17 @@ updated: 2026-12-02
 - Commit: 736cedd feat(auth-and-roles): sign-in, MFA for super admin and role routing · PR: see thread (Bryan merges)
 - Issues: none new
 - Follow-ups: session 004 shells (focus on route change)
+
+## 2026-12-03 09:15 — UI guide: dashboard look and Studio settings pattern (docs)
+- Feature: [[design-system-and-theme]] · Session: [[2026-12-03-ui-guide-dashboard-style]]
+- Area(s): shared
+- Type: docs
+- What changed: CLAUDE.md §6.6 design tokens (light/dark colours, chart palette, radius, shadow, type) + §6.7 dashboards + §6.8 forms/settings/detail pattern; §6.1 top bar updated; [[decisions#ADR-009]]; 4 reference images in attachments; session 004 prompt scope extended
+- Files: CLAUDE.md, lifestyle-md/attachments/ui-ref-*.png, lifestyle-md/features/design-system-and-theme/**, decisions.md, memory.md
+- Schema/RLS: none
+- Tests: none (docs); token contrast pairs checked with a WCAG contrast script
+- Skills run: design:design-system (token set), design:accessibility-review (contrast of every token pair)
+- Gatekeeper: not run (docs only, no code changed)
+- Commit: see session note (local)
+- Issues: none
+- Follow-ups: confirm console default theme (light suggested); session 004 implements the tokens and kits

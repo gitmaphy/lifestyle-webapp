@@ -200,10 +200,11 @@ lifestyle-md/          # Obsidian brain: memory, build log, features, sessions (
 
 ### 6.1 Admin + Company console — Supabase Studio-style
 - Narrow, collapsible left icon rail with tooltips + secondary contextual sidebar per section.
-- Top bar: org switcher, breadcrumbs, ⌘K palette, theme toggle, user menu.
-- **Light and dark themes** with a toggle (light / dark / system), persisted per user; dark by default in consoles **[Confirm]**. Neutral grays; brand colour via `--color-primary` token per company (never hard-coded hex in components).
+- Top bar: org switcher, breadcrumbs, search (opens ⌘K palette), notifications bell, theme toggle, avatar + user menu. Visual details in §6.6–6.7.
+- **Light and dark themes** with a toggle (light / dark / system), persisted per user; dark by default in consoles **[Confirm]**. The approved reference look is light (soft canvas, white cards — §6.6). Neutral cool grays; brand colour via the `--primary` token per company (never hard-coded hex in components). Tokens: §6.6.
 - Dense "Table Editor"-style grids: sticky headers, sorting, filters, row selection, inline row actions.
 - Slide-over side panels for create/edit; modals only for confirmations.
+- Dashboards follow §6.7; settings, forms and detail pages follow the Supabase Studio settings pattern in §6.8.
 - Bookings calendar uses the same resource × time grid component as §6.2, in a denser staff variant (drag to move **[Confirm]**, click empty cell to create, member name visible to staff).
 - Dashboard, bookings and check-in must work well on a 360px phone (front desk on a phone/tablet).
 
@@ -226,7 +227,7 @@ Reference: `lifestyle-md/attachments/court-booking-reference.png`.
 - Plain wording, no jargon.
 
 ### 6.4 Shared
-- Design tokens (CSS variables) for colour, spacing, radius, typography; `[data-theme]` light/dark layers + per-company brand layer.
+- Design tokens (CSS variables) for colour, spacing, radius, typography; `[data-theme]` light/dark layers + per-company brand layer. Values in §6.6.
 - Skeleton loaders; empty states with a clear CTA; human-readable errors with retry.
 - Toasts for success/failure; confirmation for destructive or financial actions (cancel booking, refund, suspend company).
 - Optimistic updates only where safe and reversible — **never** for bookings, payments or entitlements.
@@ -239,6 +240,88 @@ Reference: `lifestyle-md/attachments/court-booking-reference.png`.
 - Full keyboard navigation (booking grid uses arrow keys with roving tabindex), visible focus, focus trapped in dialogs and returned on close.
 - Semantic HTML first; ARIA only when needed; each grid cell has an accessible name ("Court 2, 9:00 to 10:00 AM, ₱265, available").
 - Contrast ≥ 4.5:1 in **both** themes; never convey state by colour alone.
+
+### 6.6 Visual language & design tokens (dashboard look — decided 2026-12-03, ADR-009)
+References (light theme look and feel; copy the style, not the data or branding):
+- `lifestyle-md/attachments/ui-ref-dashboard-blue.png` — primary reference: blue accent, CRM-style KPI row, line + bar overview, donut, progress lists.
+- `lifestyle-md/attachments/ui-ref-dashboard-green.png` — same layout with a green/ink/amber chart palette (shows how a company brand colour re-skins the console).
+- `lifestyle-md/attachments/ui-ref-dashboard-blue-orange.png` — softer, airy cards; blue + orange donut and paired bar chart.
+
+**Look & feel**
+- Soft, cool off-white app canvas; content sits on **white cards** (`--radius-card` 16px, 1px hairline border, very soft shadow). Cards never sit on cards; group inside a card with dividers instead.
+- Generous spacing: 24px card padding (16px on phones), 24px gap between cards (16px on phones). One clear focal number per KPI card.
+- Typography: Inter (or the system UI stack), tabular numbers (`font-variant-numeric: tabular-nums`) for every figure. Scale: page title 24/32 semibold · card title 16/24 medium · KPI value 28–32/36 semibold · body 14/20 · caption 12/16 muted. One `<h1>` per page (the page title); card titles are `<h2>`.
+- Icons: one outline icon set (lucide, 1.5px stroke, 20px). No emoji in UI chrome.
+- Elevation: `--shadow-card` at rest; `--shadow-card-hover` + `translateY(-2px)` only on cards that are links. Dropdowns and popovers use `--shadow-pop`.
+- Dark theme keeps the same layout: near-black canvas, slightly lighter card surface, hairline borders instead of shadows.
+
+**Colour tokens** (defined once in `src/index.css` as CSS variables under `:root` / `[data-theme='dark']`, mapped to Tailwind with `@theme inline`; components use Tailwind names like `bg-surface`, `text-muted-foreground`, never raw hex). Contrast values below were checked (WCAG 2.2: text ≥ 4.5:1, UI parts and chart marks ≥ 3:1).
+
+| Token | Light | Dark | Use / contrast |
+|---|---|---|---|
+| `--background` | `#F4F6FA` | `#0B0F17` | App canvas |
+| `--surface` | `#FFFFFF` | `#131A24` | Cards, panels, top bar |
+| `--surface-muted` | `#F8F9FC` | `#1A2230` | Table headers, hovered rows, input wells |
+| `--foreground` | `#0F172A` | `#E6EAF2` | Body text (16.5:1 / 15.9:1) |
+| `--muted-foreground` | `#5B6475` | `#9AA4B5` | Labels, captions (5.5:1 on canvas / 6.9:1 on surface) |
+| `--border` | `#E6E9F0` | `#263042` | Card hairlines, dividers (decorative) |
+| `--border-strong` | `#8A93A6` | `#5F6B80` | Input and control borders (3.1:1 / 3.3:1) |
+| `--primary` | `#2563EB` | `#6B93F7` | Primary buttons, active nav, links, focus ring (5.2:1 / 6.0:1) |
+| `--primary-foreground` | `#FFFFFF` | `#0B0F17` | Text on primary (5.2:1 / 6.5:1) |
+| `--primary-soft` | `#EAF0FE` | `#1B2A4A` | Active nav pill, selected row tint |
+| `--ring` | `= --primary` | `= --primary` | 2px focus outline, 2px offset |
+| `--success` / `--success-soft` | `#166534` / `#E8F6EC` | `#4ADE80` / `#12291C` | "Up" trend pill, paid, active |
+| `--danger` / `--danger-soft` | `#B42318` / `#FDECEC` | `#F87171` / `#2D1517` | "Down" trend pill, errors, destructive (5.8:1 / 6.2:1) |
+| `--warning` / `--warning-soft` | `#B45309` / `#FEF3E2` | `#FBBF24` / `#2B2110` | Pending, expiring soon (4.6:1 / 9.5:1) |
+
+**Chart palette** (use in this order; every series also gets a legend label, and charts have a text/table alternative):
+
+| Token | Light | Dark | Notes |
+|---|---|---|---|
+| `--chart-1` | `#2563EB` blue | `#6B93F7` | Main series (follows the company brand colour when set) |
+| `--chart-2` | `#D97706` amber | `#F5A524` | Comparison / target series (3.2:1 on white) |
+| `--chart-3` | `#0F172A` ink | `#CBD5E1` | Third series, donut "rest" |
+| `--chart-4` | `#16A34A` green | `#34D399` | Positive/extra category (3.3:1) |
+| `--chart-5` | `#0284C7` sky | `#38BDF8` | Extra category |
+| `--chart-6` | `#7C3AED` violet | `#A78BFA` | Extra category |
+| `--chart-grid` | `#E6E9F0` | `#263042` | Grid lines (dashed), track of progress bars and donuts |
+| `--chart-area` | `--chart-1` at 12% | `--chart-1` at 18% | Gradient fill under the main line |
+
+- **Per-company brand layer:** a company may set its own `--primary` (e.g. the green look in `ui-ref-dashboard-green.png`). The brand colour is validated on save (≥ 4.5:1 against `--surface` and against its foreground in both themes); if it fails, we auto-darken (light) / lighten (dark) it and show the adjusted swatch. `--chart-1` and `--primary-soft` derive from it.
+**Shape & depth tokens:** `--radius-control: 8px` (inputs, buttons) · `--radius-panel: 12px` (settings panels, dropdowns) · `--radius-card: 16px` (dashboard cards) · pills `9999px`; `--shadow-card: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px rgb(15 23 42 / .05)` · `--shadow-card-hover: 0 2px 4px rgb(15 23 42 / .06), 0 12px 32px rgb(15 23 42 / .08)` · `--shadow-pop: 0 8px 24px rgb(15 23 42 / .12)`; in dark theme shadows are `none` and cards rely on `--border`.
+
+- Max 6 categories per chart; group the rest as "Other" in `--chart-3`.
+
+### 6.7 Dashboards & analytics (console home, reports)
+- **Shell:** slim icon rail (64px, logo on top, settings/help/theme toggle pinned at the bottom, active item = `--primary-soft` rounded square + `--primary` icon, tooltip labels) + top bar on `--surface` with page title (left), search field ("Search…", opens ⌘K), notifications bell with unread dot, divider, avatar + name + chevron menu (right). Org switcher and breadcrumbs stay at the left of the top bar when the page is inside a company.
+- **Page header row:** greeting or page title (h1) on the left; date-range picker (calendar icon + range) and one primary action ("Export report") on the right. Wraps under the title on phones.
+- **KPI cards** (top row, 4 across desktop / 2 tablet / 1–2 phone): small muted label with icon + `…` overflow menu, big value, footer "Last 30 days" + **trend pill**. Optional sparkline (area line) on the widest card.
+- **Trend pill:** rounded-full, 12px medium text, soft background + strong text + arrow icon: up = `--success-soft`/`--success` with ↗, down = `--danger-soft`/`--danger` with ↙, flat = muted with →. Always text ("↗ 32.8%") plus an accessible label ("Up 32.8% versus previous 30 days"); never colour alone. Whether "up" is good is decided per metric (e.g. cancellations up = danger).
+- **Chart cards:** title (h2) left; period select ("This month") + `…` menu right; legend as dot + label, above the chart or beside a donut; dashed horizontal grid, no vertical grid, muted 12px axis labels; tooltip = dark rounded box with values (keyboard-focusable points, values also in an accessible table via "View data").
+  - Line/area: revenue, bookings over time (current vs target/previous = `--chart-1` vs `--chart-2`).
+  - Bars: paired bars for compare (e.g. court hours booked vs available), rounded top 4px.
+  - Donut: share by category (facility type, membership plan) with the total in the centre and a legend list showing % and count.
+  - Progress-bar lists: utilisation per court/coach, revenue by facility (label + value + thin rounded bar on `--chart-grid` track).
+  - Ranked list with trend pills: top plans, top coaches.
+- **Layout:** 12-column grid; KPI row, then a 2/3 + 1/3 split (overview chart + donut/list), then equal cards. Content max width 1440px. On phones everything stacks in priority order (KPIs → main chart → lists); charts keep a fixed aspect ratio (no layout shift) and are lazy-rendered below the fold.
+- **States:** skeleton cards with the same size as the loaded card; empty chart = muted icon + one sentence + CTA ("No bookings yet — add your first court"); errors inline in the card with Retry.
+- **Charts library:** Recharts via shadcn `chart` component, reading colours from the tokens above (no hard-coded colours).
+- **Motion:** cards fade/slide 8px in on first view (IntersectionObserver, 200–250ms, ease-out, staggered 40ms); chart lines draw once; no looping animation; all disabled under `prefers-reduced-motion`.
+
+### 6.8 Forms, settings & detail pages — Supabase Studio settings pattern
+Reference: `lifestyle-md/attachments/ui-ref-settings-form-supabase.png` (Supabase Studio → Project Settings → General).
+- **Secondary nav** (left, 240px, inside the console shell next to the icon rail): section title ("Settings"), then **grouped links** under small uppercase muted group labels (e.g. CONFIGURATION · General, Facilities, Pricing & hours, Opening hours; PEOPLE · Members, Staff & coaches; BILLING · Subscription, Usage). Active link = `--surface-muted` pill + foreground text; external links show ↗. On phones the secondary nav becomes a select/sheet at the top of the page.
+- **Content column:** centred, `max-width: 768px` (`max-w-3xl`), 48px top padding (24px on phones). Page title (h1, 24px) + one-line muted subtitle ("General configuration, branding, hours and lifecycle").
+- **Sections:** section heading (h2, 18px) with an optional muted one-line description, 40px between sections.
+- **Panels:** each section's fields sit in one bordered panel (`--surface`, 1px `--border`, `--radius-panel` 12px, no heavy shadow). Rows are separated by 1px dividers. Each **row = label (medium) + help text (muted, 1 line) on the left; control on the right** (input, select, switch, copy-field, button) in a 2-column grid (~45/55). On phones the row stacks: label, help, then full-width control.
+- **Read-only values** (IDs, slugs, region): read-only input with a **Copy** button inside the field; copying shows a toast.
+- **Panel footer:** last row of the panel, right-aligned **Save changes** (primary, small) — disabled until the panel is dirty, shows a spinner while saving, and a **Cancel** ghost button appears when dirty. Each panel saves independently (its own React Hook Form + Zod schema). Leaving the page with unsaved changes asks to confirm.
+- **Tables inside panels** (e.g. members list): a header row with uppercase 12px muted column labels, then rows; a panel-level action ("Manage members") sits top-right of the panel header row.
+- **Action rows** (restart, pause, export): label + description left, secondary button right (with an optional split-button chevron for variants).
+- **Danger zone:** its own last section ("Danger zone") in a panel with a `--danger` border tint. Destructive actions (suspend company, delete facility, cancel membership) use a danger button and open a confirmation dialog that names the item and, for irreversible actions, asks the user to type its name.
+- **Validation & feedback:** inline errors under the control (`--danger` text + icon, `aria-describedby`), never only a toast; success = toast "Changes saved". Labels are real `<label>`s; help text is linked with `aria-describedby`.
+- **Detail pages** (a member, a booking, a company) follow the same column: header with title, status badge and primary actions, then panels (Overview, Membership, Bookings, Payments, Notes), then Danger zone. Create/edit of list items still uses the slide-over side panel (§6.1) with the same row layout.
+- Use this pattern for: super admin → company settings (users, max users, features), company settings, facility/court settings, pricing & hours, membership plans, profile & account, notification preferences.
 
 ---
 
