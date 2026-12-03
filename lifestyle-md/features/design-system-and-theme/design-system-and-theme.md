@@ -2,9 +2,9 @@
 type: feature
 feature: design-system-and-theme
 area: [shared]
-status: planned
+status: in-progress
 milestone: M1
-tags: [feature/design-system-and-theme, status/planned]
+tags: [feature/design-system-and-theme, status/in-progress]
 created: 2026-12-02
 updated: 2026-12-03
 ---
@@ -39,18 +39,18 @@ All text pairs ≥ 4.5:1, control borders and chart marks ≥ 3:1 (checked 2026-
 - **Settings / forms / detail:** grouped secondary nav → centred 768px column → title + subtitle → section headings → bordered panels with label + help left, control right → Save per panel bottom-right → Danger zone last. See `CLAUDE.md` §6.8.
 
 ## Scope
-- [ ] CSS tokens with [data-theme] light/dark (values in `CLAUDE.md` §6.6; replaces the baseline teal in `src/index.css`)
-- [ ] Brand colour validation + auto-adjust for contrast
-- [ ] Dashboard kit: KPI card, trend pill, chart card (line/area, bars, donut), progress list (shadcn chart + Recharts)
-- [ ] Settings kit: secondary nav, settings page column, section, panel, panel row, copy field, panel save footer, danger zone
-- [ ] Theme toggle persisted per user
-- [ ] Console shell: icon rail, contextual sidebar, top bar, ⌘K
-- [ ] Member shell: bottom tabs (mobile), sidebar (desktop)
-- [ ] Data table, side panel, empty/skeleton/error states
-- [ ] Motion: transform/opacity only, reduced-motion
+- [x] CSS tokens with [data-theme] light/dark (values in `CLAUDE.md` §6.6; replaces the baseline teal in `src/index.css`)
+- [x] Brand colour validation + auto-adjust for contrast
+- [x] Dashboard kit: KPI card, trend pill, chart card (line/area, bars, donut), progress list (shadcn chart + Recharts)
+- [x] Settings kit: secondary nav, settings page column, section, panel, panel row, copy field, panel save footer, danger zone
+- [x] Theme toggle persisted per user
+- [x] Console shell: icon rail, contextual sidebar, top bar, ⌘K
+- [x] Member shell: bottom tabs (mobile), sidebar (desktop)
+- [x] Data table, side panel, empty/skeleton/error states
+- [x] Motion: transform/opacity only, reduced-motion
 
 ## Routes / screens
-_TBD when planned._
+- Shells for `/admin/*`, `/app/:orgSlug/*`, `/c/:orgSlug/*`; club settings `/app/:orgSlug/settings` (+ `/staff`); `/ui-kit` in test builds only
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -66,6 +66,7 @@ _Define with `testing-strategy` before building._
 - [[session-004-tokens-and-shells]]
 
 ### Work sessions
+- [[2026-12-03-tokens-and-shells]] (session 004)
 - [[2026-12-03-ui-guide-dashboard-style]] — UI guide updated to the dashboard + settings references (docs only)
 
 Back to [[Home]] · [[roadmap]]

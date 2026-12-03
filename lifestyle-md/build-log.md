@@ -76,3 +76,17 @@ updated: 2026-12-02
 - Commit: see session note (local)
 - Issues: none
 - Follow-ups: confirm console default theme (light suggested); session 004 implements the tokens and kits
+
+## 2026-12-03 10:30 — Tokens, light/dark theme, console and member shells (session 004)
+- Feature: [[design-system-and-theme]] · Session: [[2026-12-03-tokens-and-shells]] · Prompt: [[session-004-tokens-and-shells]]
+- Area(s): shared, admin, console, member
+- Type: feat
+- What changed: §6.6 tokens + theme provider (light default); console shell (icon rail, ⌘K, club switcher) and member shell (bottom tabs); dashboard + settings + table kit; route-change focus; `/ui-kit` preview in test builds only
+- Files: src/index.css, public/theme-init.js, src/app/shell/**, src/app/theme/**, src/components/ui/**, src/components/layout/**, src/areas/console/settings/**, e2e/shell.spec.ts
+- Schema/RLS: none
+- Tests: 103 unit/component, 35 Playwright (light + dark axe, 360px, theme persistence, ⌘K)
+- Skills run: design:design-system, code-review (10 fixed), design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (lint in a test) → fixed → pass (9/9)
+- Commit: 4f191ca feat(design-system): tokens, light/dark theme, console and member shells · PR: see thread (Bryan merges)
+- Issues: opened [[issues#ISS-012]]
+- Follow-ups: confirm console default theme; session 005 audit log

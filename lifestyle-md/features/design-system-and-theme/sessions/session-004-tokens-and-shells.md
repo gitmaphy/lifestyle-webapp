@@ -3,10 +3,10 @@ type: session-prompt
 feature: design-system-and-theme
 session: "004"
 milestone: M1
-status: planned
+status: done
 branch: feat/design-system-shells
 depends-on: ["001"]
-tags: [type/session-prompt, feature/design-system-and-theme, status/planned]
+tags: [type/session-prompt, feature/design-system-and-theme, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -65,6 +65,6 @@ Contrast ≥ 4.5:1 in both themes (check tokens with a contrast script); focus v
 - Dark by default in consoles? (CLAUDE.md §6.1) — the approved references are light, so light default is suggested
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-03-tokens-and-shells]] — done, gatekeeper 9/9, commit `4f191ca`
 
 ← [[session-003-auth-and-routing]] · [[session-plan]] · [[session-005-audit-log-core]] →
