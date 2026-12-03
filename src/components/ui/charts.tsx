@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { Button } from './button'
 import { CHART_COLORS } from './chart-colors'
 import { Card, CardHeader } from './card'
@@ -159,6 +160,7 @@ export function TrendAreaChart({
   categoryKey: string
   series: ChartSeries[]
 }) {
+  const animate = !usePrefersReducedMotion()
   const gradientId = useId().replace(/:/g, '')
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -179,6 +181,7 @@ export function TrendAreaChart({
         <Tooltip {...tooltipProps} />
         {series.map((s, i) => (
           <Area
+            isAnimationActive={animate}
             key={s.key}
             type="monotone"
             dataKey={s.key}
@@ -204,6 +207,7 @@ export function PairedBarChart({
   categoryKey: string
   series: ChartSeries[]
 }) {
+  const animate = !usePrefersReducedMotion()
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart
@@ -216,7 +220,14 @@ export function PairedBarChart({
         <YAxis {...axisProps} />
         <Tooltip {...tooltipProps} cursor={{ fill: 'var(--surface-muted)' }} />
         {series.map((s, i) => (
-          <Bar key={s.key} dataKey={s.key} name={s.label} fill={colorAt(i)} radius={[4, 4, 0, 0]} />
+          <Bar
+            isAnimationActive={animate}
+            key={s.key}
+            dataKey={s.key}
+            name={s.label}
+            fill={colorAt(i)}
+            radius={[4, 4, 0, 0]}
+          />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -237,11 +248,13 @@ export function DonutChart({
   centerLabel: string
   centerValue: string
 }) {
+  const animate = !usePrefersReducedMotion()
   return (
     <div className="relative h-full w-full">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart accessibilityLayer={false}>
           <Pie
+            isAnimationActive={animate}
             data={rows.map((row, i) => ({ ...row, fill: colorAt(i) }))}
             dataKey={valueKey}
             nameKey={categoryKey}

@@ -32,7 +32,7 @@ export function KpiCard({
           {icon}
           {label}
         </h2>
-        {actions}
+        {actions ? <div className="-my-2">{actions}</div> : null}
       </div>
       <p className="tabular text-3xl leading-9 font-semibold">{value}</p>
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
