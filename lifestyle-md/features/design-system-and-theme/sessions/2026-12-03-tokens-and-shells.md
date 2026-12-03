@@ -46,7 +46,7 @@ tags: [type/session, feature/design-system-and-theme, area/shared]
 - pre-push-gatekeeper skill: PASS (only low: bundle size).
 
 ## Commits
-- `d335047` merge UI guide into the branch · `4f191ca` feat(design-system): tokens, light/dark theme, console and member shells
+- `d335047` merge UI guide into the branch · `4f191ca` feat(design-system): tokens, light/dark theme, console and member shells · `6d04588` fix: charts respect reduced motion (found while taking screenshots), KPI header alignment
 
 ## Next step
 - [[session-005-audit-log-core]].

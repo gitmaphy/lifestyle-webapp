@@ -87,6 +87,6 @@ updated: 2026-12-02
 - Tests: 103 unit/component, 35 Playwright (light + dark axe, 360px, theme persistence, ⌘K)
 - Skills run: design:design-system, code-review (10 fixed), design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
 - Gatekeeper: fail (lint in a test) → fixed → pass (9/9)
-- Commit: 4f191ca feat(design-system): tokens, light/dark theme, console and member shells · PR: see thread (Bryan merges)
+- Commit: 4f191ca feat(design-system): tokens, light/dark theme, console and member shells; 6d04588 fix: charts respect reduced motion · PR: see thread (Bryan merges)
 - Issues: opened [[issues#ISS-012]]
 - Follow-ups: confirm console default theme; session 005 audit log
