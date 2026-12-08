@@ -37,7 +37,7 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 | [[payments]] | shared | planned |
 | [[notifications]] | shared | planned |
 | [[reports-and-dashboards]] | admin + console | planned |
-| [[audit-log]] | shared | planned |
+| [[audit-log]] | shared | in progress |
 
 ## How this vault works
 - Each feature has a folder: `features/<feature>/<feature>.md` + `sessions/` with one note per work session.

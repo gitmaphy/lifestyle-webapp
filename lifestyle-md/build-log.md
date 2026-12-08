@@ -90,3 +90,17 @@ updated: 2026-12-02
 - Commit: 4f191ca feat(design-system): tokens, light/dark theme, console and member shells; 6d04588 fix: charts respect reduced motion · PR: see thread (Bryan merges)
 - Issues: opened [[issues#ISS-012]]
 - Follow-ups: confirm console default theme; session 005 audit log
+
+## 2026-12-09 17:30 — Append-only audit log (session 005)
+- Feature: [[audit-log]] · Session: [[2026-12-09-audit-log-core]] · Prompt: [[session-005-audit-log-core]]
+- Area(s): shared
+- Type: schema + security
+- What changed: `audit_log` with generic audit trigger on companies, users, features, platform admins and the feature catalogue; append-only enforcement; `log_support_view()`; service-role actor attribution; membership moves blocked
+- Files: supabase/migrations/20261203020000_audit_log.sql, supabase/tests/003_audit_log.test.sql, src/lib/database.types.ts
+- Schema/RLS: 1 table, 1 RPC, 6 private functions, audit + no-truncate triggers; see [[schema]]
+- Tests: pgTAP 32 new (88 total)
+- Skills run: engineering:testing-strategy, code-review (8 of 9 fixed, 1 tracked), pre-push-gatekeeper:pre-push-gatekeeper (pass with warnings)
+- Gatekeeper: pass (9/9)
+- Commit: ee2cc07 feat(audit-log): append-only audit log (local — Bryan pushes)
+- Issues: opened [[issues#ISS-013]], [[issues#ISS-014]]
+- Follow-ups: session 006 companies console; ISS-014 in session 007

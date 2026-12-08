@@ -51,3 +51,12 @@ updated: 2026-12-03
 - Triggers: `on_auth_user_created` (profile row), `organizations_validate_timezone`, `*_set_updated_at`.
 - Helpers (definer, `search_path = ''`): `is_super_admin()` requires aal2 (MFA); `org_is_active` and `org_feature_enabled` answer only for the caller's own companies (super admin: any).
 - Schema `private` is not exposed through the API.
+
+## audit_log (session 005)
+- `audit_log(id, org_id, actor_id, action insert|update|delete|support_view, entity, entity_id, changed_fields, before, after, created_at)` — ids only, no FKs.
+- Trigger `private.audit_row_change(keys, redact)` on organizations, org_members, org_features, platform_admins, facility_types (skips updated_at/seat_version-only updates). Attach it to every new tenant table that holds privileged or money data.
+- Append-only: `audit_log_no_update_delete`, `audit_log_no_truncate`; insert/update/delete revoked from anon, authenticated, service_role. Audited tables have `*_no_truncate` triggers.
+- Actor: `auth.uid()`, else `app.actor_id` set with `set_config('app.actor_id', uuid, true)` by server code.
+- `org_members` org_id/user_id cannot change (`org_members_org_id_fixed`).
+- RPC `log_support_view(org_id, reason?)`: super admin + aal2; deduped per 5 minutes.
+- Read: super admin all; owner/admin own company.

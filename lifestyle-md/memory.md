@@ -21,7 +21,7 @@ One deployment + one Supabase project (plus staging). `org_id` on every tenant t
 `organizations.status` + `paid_until`; suspended = read-only + neutral page, never data loss. Platform pricing [Confirm].
 
 ## Architecture & Schema (summary)
-See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
+See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Session 005: append-only `audit_log` + `log_support_view()` (attach `private.audit_row_change` to new privileged tables; server code sets `app.actor_id`). Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
 
 ## Booking & Money Rules
 Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency per company (default PHP [Confirm]). Timezone per company (default Asia/Manila [Confirm]). Payments provider [Confirm].
@@ -37,7 +37,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 **Bryan pushes and opens every PR. Claude commits locally only and hands over PR text.**
 
 ## Features (status)
-[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). Everything else planned. Build order: [[session-plan]].
+[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). [[audit-log]] core done (session 005; viewer in 025). Everything else planned. Build order: [[session-plan]].
 
 ## Decisions (short)
 - [[decisions#ADR-001]] Single multi-tenant deployment with org_id everywhere.
@@ -51,12 +51,12 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 - [[decisions#ADR-010]] Light theme by default; `/ui-kit` preview only in test builds.
 
 ## Known Issues
-See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later; ISS-012 bundle split later.
+See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later; ISS-012 bundle split later; ISS-013 audit retention [Confirm]; ISS-014 support views not DB-enforced (session 007).
 
 ## Next Steps
-1. Sessions 001–002 merged. Bryan merges session 003 (`feat/auth-and-roles-signin`) and session 004 (`feat/design-system-shells`, which includes 003 and the UI guide).
-2. Confirm: light or dark as the console default ([[decisions#ADR-010]]), ISS-009 (members count toward max users?), owner MFA.
-3. Next build: [[session-005-audit-log-core]].
+1. Sessions 001–004 merged (PR #4). Bryan pushes `feat/audit-log-core` (session 005) and opens the PR.
+2. Confirm: console default theme ([[decisions#ADR-010]]), ISS-009 (members count toward max users?), owner MFA, ISS-013 audit retention.
+3. Next build: [[session-006-companies-console]].
 
 ## My Preferences & Corrections
 - Bryan pushes and creates the PR on each build.

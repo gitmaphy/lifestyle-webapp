@@ -9,6 +9,45 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after: Json | null
+          before: Json | null
+          changed_fields: string[]
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: number
+          org_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          changed_fields?: string[]
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: never
+          org_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          changed_fields?: string[]
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: never
+          org_id?: string | null
+        }
+        Relationships: []
+      }
       facility_types: {
         Row: {
           active: boolean
@@ -208,6 +247,10 @@ export type Database = {
       }
       is_org_member: { Args: { p_org_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
+      log_support_view: {
+        Args: { p_org_id: string; p_reason?: string }
+        Returns: undefined
+      }
       my_orgs: {
         Args: never
         Returns: {

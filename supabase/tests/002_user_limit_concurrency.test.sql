@@ -2,6 +2,8 @@
 -- Two real connections (dblink) insert into the same company at the same time. The trigger locks
 -- the company row, so the second insert must wait for the first and is then rejected.
 -- dblink sessions commit, so this test creates and removes its own uniquely named data.
+-- Its inserts and deletes are audited (session 005) and those audit rows stay in the local
+-- database, because audit_log is append-only; no test counts audit rows globally.
 -- The connection string uses the local stack's default dev password (local only, not a secret).
 begin;
 create extension if not exists pgtap with schema extensions;
