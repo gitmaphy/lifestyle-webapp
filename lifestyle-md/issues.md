@@ -53,6 +53,16 @@ updated: 2026-12-03
 - **Found:** 2026-12-03 in [[2026-12-03-tokens-and-shells]]
 - Main JS bundle is ~840 KB (251 KB gzipped). Split admin, console and member areas into lazy routes before launch; charts are already split out.
 
+### ISS-013
+- **Type:** question · **Severity:** medium · **Feature:** [[audit-log]]
+- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
+- How long to keep audit rows (RA 10173)? Today they are kept forever; any deletion would need a reviewed migration.
+
+### ISS-014
+- **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
+- Support views are logged only when the admin console calls `log_support_view()`; RLS still lets the super admin read company tables directly. Fix in session 007: serve support reads through definer RPCs that log, or limit super-admin reads to companies with a recent support_view row.
+
 ## In progress
 _none_
 

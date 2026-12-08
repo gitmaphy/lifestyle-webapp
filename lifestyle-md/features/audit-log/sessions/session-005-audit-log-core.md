@@ -3,10 +3,10 @@ type: session-prompt
 feature: audit-log
 session: "005"
 milestone: M1
-status: planned
+status: done
 branch: feat/audit-log-core
 depends-on: ["002"]
-tags: [type/session-prompt, feature/audit-log, status/planned]
+tags: [type/session-prompt, feature/audit-log, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -56,6 +56,6 @@ None.
 - Retention period for audit rows (RA 10173)
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-audit-log-core]] — done, gatekeeper 9/9, commit `ee2cc07`
 
 ← [[session-004-tokens-and-shells]] · [[session-plan]] · [[session-006-companies-console]] →
