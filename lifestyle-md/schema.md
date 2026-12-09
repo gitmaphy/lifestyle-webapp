@@ -114,3 +114,6 @@ updated: 2026-12-09
 - RLS: select own (active member) or owner/admin/staff with the facility readable, or support visit. No insert/update/delete grants. Audited.
 - Trigger `resource_blocks_check_free`: a block can't be added or moved over active bookings (locks the court row).
 - RPCs: `create_booking_group(org_id, items jsonb, user_id default null) → uuid` ([[decisions#ADR-015]]); `get_availability(org_id, facility_type, date) → (resource_id, during, status)`; `cancel_booking(id)`. Private `expire_pending_bookings()`; cron `expire-pending-bookings` every minute.
+
+## Booking grid (session 012)
+- Migration `20261209070000_booking_day.sql`. RPC `get_booking_day(org_id, facility_type, date) → (resource_id, resource_name, facility_id, facility_name, starts_at, ends_at, price, state)`; state in available / booked / blocked / past / unavailable; member of the club and feature on, else 42501 ([[decisions#ADR-016]]).

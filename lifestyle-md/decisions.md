@@ -87,3 +87,9 @@ updated: 2026-12-03
 - Context: session 011. Bookings must never overlap, prices must come from the database, and a multi-day reservation must not half-succeed.
 - Decision: bookings only via `create_booking_group` (security definer). Each group is all or nothing [Confirm [[issues#ISS-004]]]. Concurrency: a per-person advisory lock serialises one person's bookings (daily limit), court rows are locked in id order (resource_blocks inserts lock them too), and `bookings_no_overlap` refuses any overlap that still slips through. Until online payment exists bookings are `confirmed` at once (pay at the club); `pending` holds with `hold_expires_at` and a pg_cron expiry job are ready for session 018. Members cancel their own booking before the cut-off; staff any time; no refunds yet.
 - Consequence: the grid needs a batch quote (session 012). Payment work only switches new bookings to `pending`.
+
+## ADR-016
+**2026-12-09 — The booking grid comes from one database call**
+- Context: session 012. A day has up to ~24 slots × N courts; one price call per cell is slow and would let the client assemble prices.
+- Decision: `get_booking_day(org, type, date)` builds slots from opening hours and slot length in the club time zone, prices each with `quote_price` for the caller, and returns a state per cell (available, booked, blocked, past, unavailable). No names. The client only groups and displays; prices are display-only and recomputed by `create_booking_group`.
+- Consequence: grid and booking agree on slots and prices. Live updates: refetch every minute and on focus now; Realtime later.

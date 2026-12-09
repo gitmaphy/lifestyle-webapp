@@ -3,12 +3,12 @@ type: session-prompt
 feature: court-booking
 session: "012"
 milestone: M3
-status: planned
+status: done
 branch: feat/court-booking-grid
 depends-on: ["011", "004"]
-tags: [type/session-prompt, feature/court-booking, status/planned]
+tags: [type/session-prompt, feature/court-booking, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 012 — Member booking screen (reference layout)
 
@@ -61,6 +61,6 @@ Follow reference exactly; skeleton while loading; empty state when no courts.
 - none
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-member-booking-grid]]
 
 ← [[session-011-booking-engine]] · [[session-plan]] · [[session-013-checkout-and-my-bookings]] →

@@ -202,3 +202,17 @@ updated: 2026-12-02
 - Commit: 3c42b23 feat(court-booking): booking engine (local — Bryan pushes)
 - Issues: [[issues#ISS-004]] defaults built, waiting for Bryan
 - Follow-ups: batch quote for the grid (012)
+
+## 2026-12-09 23:40 — Member booking screen (session 012)
+- Feature: [[court-booking]] · Session: [[2026-12-09-member-booking-grid]] · Prompt: [[session-012-member-booking-grid]]
+- Area(s): member
+- Type: feat + schema
+- What changed: `get_booking_day` (grid in one call, [[decisions#ADR-016]]); member Book tab per the reference: date bar, court-type switch, time × court grid by part of day, cell states, keyboard navigation, selection summary
+- Files: supabase/migrations/20261209070000_booking_day.sql, supabase/tests/012_booking_day.test.sql, src/features/booking/**, src/areas/member/book/**, src/lib/slots.ts, src/lib/money.ts, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 RPC; see [[schema]]
+- Tests: pgTAP 10 new (323 total), Vitest 10 new (221 total), E2E member flow desktop + 360px with axe
+- Skills run: design:design-system, design:ux-copy, code-review, design:accessibility-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 435a9e7 feat(court-booking): member Book tab (pushed at Bryan's request; Bryan opens the PR)
+- Issues: none new
+- Follow-ups: checkout (013); Realtime availability
