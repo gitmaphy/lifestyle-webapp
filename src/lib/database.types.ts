@@ -48,6 +48,113 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_groups: {
+        Row: {
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          org_id: string
+          total: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          currency: string
+          id?: string
+          org_id: string
+          total: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          org_id?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_groups_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          booking_group_id: string
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string
+          currency: string
+          during: unknown
+          hold_expires_at: string | null
+          id: string
+          org_id: string
+          price: number
+          resource_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_group_id: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by: string
+          currency: string
+          during: unknown
+          hold_expires_at?: string | null
+          id?: string
+          org_id: string
+          price: number
+          resource_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_group_id?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string
+          during?: unknown
+          hold_expires_at?: string | null
+          id?: string
+          org_id?: string
+          price?: number
+          resource_id?: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_booking_group_id_org_id_fkey"
+            columns: ["booking_group_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "bookings_resource_id_org_id_fkey"
+            columns: ["resource_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       facilities: {
         Row: {
           active: boolean
@@ -595,6 +702,11 @@ export type Database = {
         Returns: string
       }
       can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
+      cancel_booking: { Args: { p_booking_id: string }; Returns: undefined }
+      create_booking_group: {
+        Args: { p_items: Json; p_org_id: string; p_user_id?: string }
+        Returns: string
+      }
       facility_manageable: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: boolean
@@ -605,6 +717,14 @@ export type Database = {
       }
       facility_readable: { Args: { p_facility_id: string }; Returns: boolean }
       facility_type_config_valid: { Args: { p_config: Json }; Returns: boolean }
+      get_availability: {
+        Args: { p_date: string; p_facility_type: string; p_org_id: string }
+        Returns: {
+          during: unknown
+          resource_id: string
+          status: string
+        }[]
+      }
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number
@@ -709,6 +829,7 @@ export type Database = {
       }
     }
     Enums: {
+      booking_status: "pending" | "confirmed" | "cancelled" | "expired"
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
@@ -840,6 +961,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      booking_status: ["pending", "confirmed", "cancelled", "expired"],
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],
       org_status: ["active", "suspended", "archived"],
