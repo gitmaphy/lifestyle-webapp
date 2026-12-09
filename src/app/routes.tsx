@@ -10,6 +10,7 @@ import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesS
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
+import { BookPage } from '@/areas/member/book/BookPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
 import { ComingSoonPage } from '@/components/layout/coming-soon'
 import { PageLoading } from '@/components/ui/page-status'
@@ -163,7 +164,7 @@ export const routes: RouteObject[] = [
                 element: <MemberLayout />,
                 children: [
                   { index: true, element: <MemberHomePage /> },
-                  { path: 'book', element: soonPage('Book a court') },
+                  { path: 'book', element: <BookPage /> },
                   { path: 'bookings', element: soonPage('My bookings') },
                   { path: 'profile', element: soonPage('Profile') },
                   { path: '*', element: soonPage('Page not found') },

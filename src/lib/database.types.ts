@@ -725,6 +725,19 @@ export type Database = {
           status: string
         }[]
       }
+      get_booking_day: {
+        Args: { p_date: string; p_facility_type: string; p_org_id: string }
+        Returns: {
+          ends_at: string
+          facility_id: string
+          facility_name: string
+          price: number
+          resource_id: string
+          resource_name: string
+          starts_at: string
+          state: string
+        }[]
+      }
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number

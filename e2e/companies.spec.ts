@@ -227,6 +227,8 @@ test.describe('super admin companies', () => {
     page,
     browser,
   }) => {
+    // Owner set-up plus the member Book tab: longer than the default timeout.
+    test.slow()
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })
 
@@ -337,8 +339,38 @@ test.describe('super admin companies', () => {
     await expectNoAxeViolations(owner)
     await owner.getByRole('link', { name: 'All Pickleball facilities' }).click()
     await expect(owner.getByText('From ₱265.00 an hour.', { exact: false })).toBeVisible()
-
     await owner.context().close()
+
+    // Session 012: a member opens the Book tab (desktop, then a 360px phone).
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await member.getByRole('link', { name: 'Book a court' }).first().click()
+    await expect(member.getByRole('heading', { level: 1, name: 'Book a court' })).toBeVisible()
+    await expect(member.getByText('Today')).toBeVisible()
+    await member.getByRole('button', { name: 'Next day' }).click()
+    await expect(member.getByText('Today')).toBeHidden()
+    await expect(member.getByText('No courts open this day')).toBeVisible()
+    await member.locator('label').filter({ hasText: 'Pickleball Court' }).click()
+    await expect(member.getByRole('radio', { name: /Pickleball Court/ })).toBeChecked()
+    const grid = member.getByRole('table')
+    await expect(grid.getByRole('columnheader', { name: /Court 4/ })).toBeVisible()
+    await expect(grid.getByRole('columnheader', { name: 'Evening' })).toBeVisible()
+    const nine = grid.getByRole('button', { name: /^Court 2, 9:00 to 10:00 AM, ₱265/ })
+    await nine.click()
+    await expect(nine).toHaveAttribute('aria-pressed', 'true')
+    await nine.press('ArrowRight')
+    await member.keyboard.press('Enter')
+    await expect(member.getByRole('status').filter({ hasText: '2 slots' })).toContainText('₱530.00')
+    await expectNoAxeViolations(member)
+    await member.setViewportSize({ width: 360, height: 740 })
+    await member.getByLabel('Show').selectOption({ label: 'Court 3' })
+    await expect(grid.getByRole('columnheader', { name: /Court/ })).toHaveCount(1)
+    await expect(grid.getByRole('button', { name: /Court 3, 9:00 to 10:00 AM/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expectNoAxeViolations(member)
+    await member.context().close()
   })
 
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
