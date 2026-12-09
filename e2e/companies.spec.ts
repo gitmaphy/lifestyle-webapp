@@ -306,6 +306,38 @@ test.describe('super admin companies', () => {
     await expect(courts.getByRole('row')).toHaveCount(5)
     await expect(blocks).toContainText('Resurfacing')
 
+    // Session 010: opening hours and a price; the price comes from the database.
+    for (const day of [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ]) {
+      await owner.getByRole('checkbox', { name: `Open on ${day}` }).check()
+    }
+    await expect(owner.getByText('16 slots')).toHaveCount(7)
+    await owner.getByRole('button', { name: 'Save hours' }).click()
+    await expect(owner.getByText('Opening hours saved')).toBeVisible()
+    await expect(
+      owner.getByText('Some open times have no price, so they can’t be booked'),
+    ).toBeVisible()
+    await owner.getByRole('button', { name: 'Add price' }).first().click()
+    const pricePanel = owner.getByRole('dialog', { name: 'Add a price' })
+    await pricePanel.getByLabel('Until').fill('22:00')
+    await pricePanel.getByLabel(/Price per hour/).fill('265')
+    await pricePanel.getByLabel('Name (optional)').fill('All day')
+    await expectNoAxeViolations(owner)
+    await pricePanel.getByRole('button', { name: 'Add price' }).click()
+    const prices = owner.getByRole('table', { name: 'Prices in Pickleball Hall' })
+    await expect(prices).toContainText('₱265.00')
+    await expect(prices).toContainText('Every day')
+    await expectNoAxeViolations(owner)
+    await owner.getByRole('link', { name: 'All Pickleball facilities' }).click()
+    await expect(owner.getByText('From ₱265.00 an hour.', { exact: false })).toBeVisible()
+
     await owner.context().close()
   })
 

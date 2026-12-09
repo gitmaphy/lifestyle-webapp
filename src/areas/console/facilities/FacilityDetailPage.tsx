@@ -37,6 +37,8 @@ import {
 } from '@/features/facility-types/hooks'
 import { useConsoleBasePath } from '@/features/support/support-context'
 import { formatClubRange } from '@/lib/zoned-time'
+import { HoursCard } from '@/features/pricing/components/HoursCard'
+import { PricesCard } from '@/features/pricing/components/PricesCard'
 import { FeatureUnavailable } from './FeatureUnavailable'
 
 type Dialog =
@@ -350,6 +352,15 @@ function FacilityContent({
           />
         )}
       </Card>
+
+      <HoursCard facility={facility} canEdit={canEdit} timeZone={org.timezone} />
+      <PricesCard
+        facility={facility}
+        resources={resources.data ?? []}
+        noun={noun}
+        currency={org.currency}
+        canEdit={canEdit}
+      />
 
       <Card aria-labelledby="blocks-title">
         <CardHeader

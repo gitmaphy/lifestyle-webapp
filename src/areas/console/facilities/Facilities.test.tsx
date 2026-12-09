@@ -7,6 +7,7 @@ import * as facilitiesApi from '@/features/facilities/api'
 import type { Facility, Resource } from '@/features/facilities/api'
 import * as typesApi from '@/features/facility-types/api'
 import * as settingsApi from '@/features/org-settings/api'
+import * as pricingApi from '@/features/pricing/api'
 import { fakeSession, renderApp } from '@/test/render-app'
 
 vi.mock('@/features/auth/api', () => ({
@@ -48,8 +49,23 @@ vi.mock('@/features/org-settings/api', async (importOriginal) => {
 
 vi.mock('@/features/facility-types/api', () => ({ listFacilityTypes: vi.fn() }))
 
+vi.mock('@/features/pricing/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/pricing/api')>()
+  return {
+    ...actual,
+    listHours: vi.fn(),
+    saveHours: vi.fn(),
+    listPriceRules: vi.fn(),
+    createPriceRule: vi.fn(),
+    updatePriceRule: vi.fn(),
+    deletePriceRule: vi.fn(),
+    getFromPrice: vi.fn(),
+  }
+})
+
 const auth = vi.mocked(authApi)
 const api = vi.mocked(facilitiesApi)
+const pricing = vi.mocked(pricingApi)
 
 const hall: Facility = {
   id: 'fac-1',
@@ -58,6 +74,7 @@ const hall: Facility = {
   name: 'Main hall',
   location: null,
   active: true,
+  slotMinutes: 60,
 }
 const court1: Resource = {
   id: 'court-1',
@@ -111,6 +128,9 @@ beforeEach(() => {
   api.getFacility.mockResolvedValue(hall)
   api.listResources.mockResolvedValue([court1])
   api.listUpcomingBlocks.mockResolvedValue([])
+  pricing.listHours.mockResolvedValue([{ weekday: 1, openTime: '06:00', closeTime: '22:00' }])
+  pricing.listPriceRules.mockResolvedValue([])
+  pricing.getFromPrice.mockResolvedValue(null)
   signedInAs('owner')
 })
 
@@ -237,5 +257,96 @@ describe('Facility detail', () => {
     await vi.waitFor(() => {
       expect(api.updateFacility).toHaveBeenCalledWith('fac-1', { active: false })
     })
+  })
+})
+
+describe('Opening hours and prices', () => {
+  it('saves the week in one go and checks closing is after opening', async () => {
+    pricing.saveHours.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/app/club-a/facilities/pickleball/fac-1')
+    const tuesday = await screen.findByRole('checkbox', { name: 'Open on Tuesday' })
+    expect(screen.getByText('16 slots')).toBeInTheDocument()
+    await user.click(tuesday)
+    const close = screen.getByLabelText('Tuesday closing time')
+    await user.clear(close)
+    await user.type(close, '05:00')
+    await user.click(screen.getByRole('button', { name: 'Save hours' }))
+    expect(await screen.findByText('Tuesday: Closing must be after opening.')).toBeInTheDocument()
+    await user.clear(close)
+    await user.type(close, '00:00')
+    await user.selectOptions(screen.getByLabelText('Slot length'), '90')
+    await user.click(screen.getByRole('button', { name: 'Save hours' }))
+    await vi.waitFor(() => {
+      expect(pricing.saveHours).toHaveBeenCalledWith('fac-1', 90, [
+        { weekday: 1, openTime: '06:00', closeTime: '22:00' },
+        { weekday: 2, openTime: '06:00', closeTime: '24:00' },
+      ])
+    })
+  })
+
+  it('warns about open times without a price and adds a price', async () => {
+    pricing.createPriceRule.mockResolvedValue()
+    const user = userEvent.setup()
+    renderApp('/app/club-a/facilities/pickleball/fac-1')
+    expect(
+      await screen.findByText('Some open times have no price, so they can’t be booked'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Members: Monday, 6:00 AM → 10:00 PM')).toBeInTheDocument()
+    const [addPrice] = screen.getAllByRole('button', { name: 'Add price' })
+    if (!addPrice) throw new Error('no add button')
+    await user.click(addPrice)
+    const panel = await screen.findByRole('dialog', { name: 'Add a price' })
+    await user.click(within(panel).getByLabelText('Saturday'))
+    await user.click(within(panel).getByLabelText('Sunday'))
+    await user.type(within(panel).getByLabelText('Price per hour (PHP)'), '-5')
+    await user.click(within(panel).getByRole('button', { name: 'Add price' }))
+    expect(
+      await within(panel).findByText('Enter an amount like 265 or 265.50.'),
+    ).toBeInTheDocument()
+    const price = within(panel).getByLabelText('Price per hour (PHP)')
+    await user.clear(price)
+    await user.type(price, '265.50')
+    await user.type(within(panel).getByLabelText('Name (optional)'), 'Off-peak')
+    await user.click(within(panel).getByRole('button', { name: 'Add price' }))
+    await vi.waitFor(() => {
+      expect(pricing.createPriceRule).toHaveBeenCalledWith(
+        { ...hall },
+        {
+          weekdays: [1, 2, 3, 4, 5],
+          startTime: '06:00',
+          endTime: '17:00',
+          resourceId: null,
+          audience: 'member',
+          pricePerHour: 265.5,
+          label: 'Off-peak',
+        },
+      )
+    })
+  })
+
+  it('shows prices in the club currency, read-only for staff', async () => {
+    signedInAs('staff')
+    pricing.listPriceRules.mockResolvedValue([
+      {
+        id: 'p1',
+        facilityId: 'fac-1',
+        resourceId: null,
+        weekdays: [1, 2, 3, 4, 5],
+        startTime: '17:00',
+        endTime: '24:00',
+        audience: 'member',
+        pricePerHour: 300,
+        label: 'Peak',
+      },
+    ])
+    renderApp('/app/club-a/facilities/pickleball/fac-1')
+    const table = await screen.findByRole('table', { name: 'Prices in Main hall' })
+    expect(within(table).getByText('₱300.00')).toBeInTheDocument()
+    expect(within(table).getByText('5:00 PM → 12:00 AM')).toBeInTheDocument()
+    expect(within(table).getByText('Mon–Fri')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add price' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save hours' })).not.toBeInTheDocument()
+    expect(screen.getByText('Monday')).toBeInTheDocument()
   })
 })

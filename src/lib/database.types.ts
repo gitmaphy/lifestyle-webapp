@@ -57,6 +57,7 @@ export type Database = {
           location: string | null
           name: string
           org_id: string
+          slot_minutes: number
           updated_at: string
         }
         Insert: {
@@ -67,6 +68,7 @@ export type Database = {
           location?: string | null
           name: string
           org_id: string
+          slot_minutes?: number
           updated_at?: string
         }
         Update: {
@@ -77,6 +79,7 @@ export type Database = {
           location?: string | null
           name?: string
           org_id?: string
+          slot_minutes?: number
           updated_at?: string
         }
         Relationships: [
@@ -122,6 +125,47 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      operating_hours: {
+        Row: {
+          close_time: string
+          created_at: string
+          facility_id: string
+          id: string
+          open_time: string
+          org_id: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          close_time: string
+          created_at?: string
+          facility_id: string
+          id?: string
+          open_time: string
+          org_id: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          close_time?: string
+          created_at?: string
+          facility_id?: string
+          id?: string
+          open_time?: string
+          org_id?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "operating_hours_facility_id_org_id_fkey"
+            columns: ["facility_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "facilities"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
       }
       org_features: {
         Row: {
@@ -300,6 +344,66 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      price_rules: {
+        Row: {
+          audience: Database["public"]["Enums"]["price_audience"]
+          created_at: string
+          end_time: string
+          facility_id: string
+          id: string
+          label: string | null
+          org_id: string
+          price_per_hour: number
+          resource_id: string | null
+          start_time: string
+          updated_at: string
+          weekdays: number[]
+        }
+        Insert: {
+          audience: Database["public"]["Enums"]["price_audience"]
+          created_at?: string
+          end_time: string
+          facility_id: string
+          id?: string
+          label?: string | null
+          org_id: string
+          price_per_hour: number
+          resource_id?: string | null
+          start_time: string
+          updated_at?: string
+          weekdays: number[]
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["price_audience"]
+          created_at?: string
+          end_time?: string
+          facility_id?: string
+          id?: string
+          label?: string | null
+          org_id?: string
+          price_per_hour?: number
+          resource_id?: string | null
+          start_time?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_rules_facility_id_org_id_fkey"
+            columns: ["facility_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "facilities"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "price_rules_resource_id_org_id_fkey"
+            columns: ["resource_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -501,6 +605,10 @@ export type Database = {
       }
       facility_readable: { Args: { p_facility_id: string }; Returns: boolean }
       facility_type_config_valid: { Args: { p_config: Json }; Returns: boolean }
+      get_facility_from_price: {
+        Args: { p_facility_type: string; p_org_id: string }
+        Returns: number
+      }
       has_org_role: {
         Args: {
           p_org_id: string
@@ -555,6 +663,15 @@ export type Database = {
           user_id: string
         }[]
       }
+      quote_price: {
+        Args: {
+          p_during: unknown
+          p_org_id: string
+          p_resource_id: string
+          p_user_id?: string
+        }
+        Returns: number
+      }
       resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
       service_find_user_id_by_email: {
         Args: { p_email: string }
@@ -563,6 +680,10 @@ export type Database = {
       service_rate_limit_hit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      set_facility_hours: {
+        Args: { p_facility_id: string; p_hours: Json; p_slot_minutes: number }
+        Returns: undefined
       }
       update_org_booking_rules: {
         Args: {
@@ -591,6 +712,7 @@ export type Database = {
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
+      price_audience: "member" | "non_member"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -721,6 +843,7 @@ export const Constants = {
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],
       org_status: ["active", "suspended", "archived"],
+      price_audience: ["member", "non_member"],
     },
   },
 } as const

@@ -13,7 +13,9 @@ import { FacilityPanel } from '@/features/facilities/components/FacilityPanel'
 import { useFacilities } from '@/features/facilities/hooks'
 import { useCanManageFacilities } from '@/features/facilities/permissions'
 import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
+import { useFromPrice } from '@/features/pricing/hooks'
 import { useConsoleBasePath } from '@/features/support/support-context'
+import { formatMoney } from '@/lib/money'
 import { FeatureUnavailable } from './FeatureUnavailable'
 
 /**
@@ -35,6 +37,7 @@ function FacilityList({ facilityType }: { facilityType: string }) {
   const types = useFacilityTypes()
   const canManage = useCanManageFacilities()
   const facilities = useFacilities(org.orgId, facilityType)
+  const fromPrice = useFromPrice(org.orgId, facilityType)
   const [adding, setAdding] = useState(false)
   const typeName = facilityTypeName(types.data, facilityType)
   const detailPath = (id: string) => `${base}/facilities/${facilityType}/${id}`
@@ -53,7 +56,11 @@ function FacilityList({ facilityType }: { facilityType: string }) {
   return (
     <AppPage
       title={typeName}
-      subtitle={`${typeName} facilities and their courts.`}
+      subtitle={
+        typeof fromPrice.data === 'number'
+          ? `${typeName} facilities and their courts. From ${formatMoney(fromPrice.data, org.currency)} an hour.`
+          : `${typeName} facilities and their courts.`
+      }
       actions={addButton}
     >
       <Card aria-label={`${typeName} facilities`}>
