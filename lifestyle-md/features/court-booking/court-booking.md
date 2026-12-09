@@ -2,11 +2,11 @@
 type: feature
 feature: court-booking
 area: [member, console]
-status: planned
+status: in-progress
 milestone: M3
-tags: [feature/court-booking, status/planned]
+tags: [feature/court-booking, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # court-booking
 
@@ -21,9 +21,9 @@ Member court booking matching the reference layout, with multi-day reservations 
 - [ ] Time × court grid grouped Early Morning / Morning / Afternoon / Evening
 - [ ] Cell states: available, selected, booked, blocked, past
 - [ ] Sticky summary bar → review → confirm/pay
-- [ ] create_booking_group RPC + exclusion constraint
+- [x] create_booking_group RPC + exclusion constraint (session 011)
 - [ ] Realtime availability
-- [ ] Cancel within rules
+- [~] Cancel within rules (RPC done in 011; UI in 013)
 - [ ] Staff calendar variant (walk-ins, blocks)
 
 ## Reference layout
@@ -48,6 +48,8 @@ _Define with `testing-strategy` before building._
 - [[session-012-member-booking-grid]]
 - [[session-013-checkout-and-my-bookings]]
 - [[session-014-staff-calendar]]
+### Work sessions
+- [[2026-12-09-booking-engine]] (session 011, done)
 
 ### Work sessions
 _none yet_

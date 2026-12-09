@@ -81,3 +81,9 @@ updated: 2026-12-03
 - Context: session 010 needs one price source. Rules can overlap (court vs facility), bookings can cross peak and off-peak, and open time can be left unpriced.
 - Decision: `quote_price` in Postgres is the only price source. Price = sum over each minute of the rate that applies to it (court rule first, then facility rule), rounded to 2 decimals at the end. Two rules at the same level (same court or both facility-wide) for the same audience may not overlap (trigger, facility row locked). Open time with no price, or closed time, is refused — never free. Member price for anyone with an active role at the club until memberships exist [Confirm [[issues#ISS-017]]].
 - Consequence: the booking RPC (011) calls `quote_price` per item; the grid needs a batch variant. Changing hours or prices never touches existing bookings (they store their price).
+
+## ADR-015
+**2026-12-09 — Booking engine: one transaction, all or nothing, locks plus exclusion constraint**
+- Context: session 011. Bookings must never overlap, prices must come from the database, and a multi-day reservation must not half-succeed.
+- Decision: bookings only via `create_booking_group` (security definer). Each group is all or nothing [Confirm [[issues#ISS-004]]]. Concurrency: a per-person advisory lock serialises one person's bookings (daily limit), court rows are locked in id order (resource_blocks inserts lock them too), and `bookings_no_overlap` refuses any overlap that still slips through. Until online payment exists bookings are `confirmed` at once (pay at the club); `pending` holds with `hold_expires_at` and a pg_cron expiry job are ready for session 018. Members cancel their own booking before the cut-off; staff any time; no refunds yet.
+- Consequence: the grid needs a batch quote (session 012). Payment work only switches new bookings to `pending`.

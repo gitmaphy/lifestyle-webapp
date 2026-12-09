@@ -188,3 +188,17 @@ updated: 2026-12-02
 - Commit: 2fc2cfb feat(pricing): opening hours, slot length and server-side price rules (local — Bryan pushes)
 - Issues: opened [[issues#ISS-017]]
 - Follow-ups: batch quote for the booking grid (011)
+
+## 2026-12-09 22:30 — Booking engine (session 011)
+- Feature: [[court-booking]] · Session: [[2026-12-09-booking-engine]] · Prompt: [[session-011-booking-engine]]
+- Area(s): shared
+- Type: feat + schema
+- What changed: bookings and booking groups with the no-overlap constraint; `create_booking_group` (all rules, all or nothing), `get_availability` (no names), `cancel_booking`, pending-hold expiry job ([[decisions#ADR-015]])
+- Files: supabase/migrations/20261209060000_booking_engine.sql, supabase/tests/010_booking_engine.test.sql, supabase/tests/011_booking_concurrency.test.sql, src/lib/database.types.ts
+- Schema/RLS: 2 tables, 1 enum, 3 RPCs, 1 trigger, 1 cron job; see [[schema]]
+- Tests: pgTAP 54 new (313 total) incl. a two-connection race
+- Skills run: engineering:system-design, engineering:testing-strategy, code-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 3c42b23 feat(court-booking): booking engine (local — Bryan pushes)
+- Issues: [[issues#ISS-004]] defaults built, waiting for Bryan
+- Follow-ups: batch quote for the grid (012)
