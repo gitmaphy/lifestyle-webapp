@@ -28,7 +28,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
 | 006 | [[session-006-companies-console\|Super admin: companies, features and user limits]] | [[super-admin-companies]] | 003, 004, 005 | done |
-| 007 | [[session-007-company-users-and-support\|Super admin: add company users, enforce max users, support view]] | [[super-admin-companies]] | 006 | planned |
+| 007 | [[session-007-company-users-and-support\|Super admin: add company users, enforce max users, support view]] | [[super-admin-companies]] | 006 | done |
 | 008 | [[session-008-company-settings\|Company settings, branding and booking rules]] | [[company-settings]] | 006 | planned |
 | 009 | [[session-009-facilities-and-courts\|Facilities, courts and maintenance blocks]] | [[facilities-and-resources]] | 006 | planned |
 | 010 | [[session-010-hours-and-price-rules\|Operating hours, slot length and price rules]] | [[pricing-and-hours]] | 009 | planned |

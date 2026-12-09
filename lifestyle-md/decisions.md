@@ -61,3 +61,10 @@ updated: 2026-12-03
 - Context: ISS-014. CLAUDE.md §2.1 says every support view is written to `audit_log` and there is no silent impersonation, but RLS let the super admin read company tables directly. Session 006 also needed rules for editing companies.
 - Decision: platform records the super admin manages (organizations, org_features, org_members, audit_log) stay readable. Anything about a company's people or activity uses `has_support_access(org_id)`: super admin + MFA + a `support_view` row they logged for that company in the last 30 minutes. Support is read-only: no super admin update policy on other users' data. Company writes go only through `admin_*` RPCs. A company's web address (slug) and currency can't change after creation; edits carry a version token and a stale save is refused.
 - Consequence: every new tenant table with people or activity data (members, bookings, payments, check-ins…) uses `has_support_access(org_id)` for super admin reads. The support view (session 007) calls `log_support_view` when opened. Changing a slug or currency later needs a reviewed migration.
+
+## ADR-012
+**2026-12-09 — Adding company users: Edge Function with the caller's JWT**
+- Context: ADR-005 says only the super admin adds users. Creating or inviting an auth account needs the service role, but permission checks, the user-limit trigger and the audit actor must stay in Postgres.
+- Options: (A) Edge Function using only the service role and checking permissions in TypeScript; (B) Edge Function forwarding the caller's JWT to definer RPCs, service role only for what needs it; (C) DB-only RPC (cannot send invites).
+- Decision: B. `admin-add-org-user` calls `admin_check_can_add_org_member` and `admin_add_org_member` as the caller (super admin + MFA, limit trigger, audit actor = the admin). The service role is used only for `service_find_user_id_by_email`, `auth.admin.inviteUserByEmail` and `service_rate_limit_hit`. Role and access changes are plain RPCs. Handler logic is a runtime-agnostic module tested in Vitest.
+- Consequence: future privileged functions follow the same split. Known gap [[issues#ISS-015]].

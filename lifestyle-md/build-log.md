@@ -132,3 +132,17 @@ updated: 2026-12-02
 - Commit: 007a3d7 feat(super-admin-companies): companies console (local — Bryan pushes)
 - Issues: closed [[issues#ISS-014]]
 - Follow-ups: session 007 company users and support view
+
+## 2026-12-09 21:30 — Company users, user limit and support view (session 007)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-09-company-users-and-support]] · Prompt: [[session-007-company-users-and-support]]
+- Area(s): admin, console
+- Type: feat + schema + security
+- What changed: `admin-add-org-user` Edge Function (caller JWT, service role only for lookup/invite/rate limit); company user RPCs; `/admin/companies/:id/users` (usage, add, role, remove/restore); read-only support view logged on open; console Staff & roles read-only
+- Files: supabase/migrations/20261209020000_company_users.sql, supabase/functions/**, supabase/tests/006_company_users.test.sql, src/features/company-users/**, src/features/support/**, src/areas/admin/CompanyUsersPage.tsx, src/areas/console/settings/StaffSettingsPage.tsx, src/app/routes.tsx, e2e/companies.spec.ts, scripts/pre-push-gatekeeper.mjs
+- Schema/RLS: 6 RPCs + 2 service-role RPCs, `private.rate_limits`; see [[schema]]
+- Tests: pgTAP 29 new (164 total), Vitest 23 new (153 total incl. handler), Playwright companies spec 3 (add until limit, owner read-only, support view) with axe
+- Skills run: engineering:architecture, code-review (3 fixed, 2 tracked), design:ux-copy (1 fixed), design:accessibility-review (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (pattern scan on env variable name; axe on a fading toast) → fixed → pass (10/10)
+- Commit: 4bc428d feat(super-admin-companies): company users, user limit and read-only support view (local — Bryan pushes)
+- Issues: opened [[issues#ISS-015]], [[issues#ISS-016]]
+- Follow-ups: session 008 company settings; answers on ISS-009 and ISS-016

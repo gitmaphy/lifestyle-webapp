@@ -74,3 +74,13 @@ updated: 2026-12-09
 - `admin_set_max_users(org_id, max_users?)`: null = no limit; lowering below use removes no one (trigger blocks new users).
 - `admin_set_org_status(org_id, status)`: status only, no data touched.
 - `admin_list_timezones()`: names the DB accepts (UTC + Area/City).
+
+## Company users (session 007)
+- Migration `20261209020000_company_users.sql`. Definer, `search_path = ''`.
+- `org_users(org_id)` → user_id, full_name, email, role, status, created_at. Owner/admin/staff of the company, or super admin with `has_support_access` (emails only to the super admin; otherwise 42501, hint `support_visit_required` for the super admin).
+- `org_user_usage(org_id)` → users_used, max_users. Owner/admin or super admin.
+- `admin_add_org_member(org_id, user_id, role, full_name?)`: super admin only; already a member → 23505 hint `already_member`; limit trigger → P0001 hint `org_user_limit_reached`; fills `profiles.full_name` only when empty.
+- `admin_check_can_add_org_member(org_id)`: pre-check before an invite (same errors).
+- `admin_set_org_member_role(org_id, user_id, role)`, `admin_set_org_member_status(org_id, user_id, status)`: super admin only; reactivation goes through the limit trigger.
+- Service role only: `service_find_user_id_by_email(email)`, `service_rate_limit_hit(key, max, window_seconds)` on `private.rate_limits` (fixed window, rows older than a day removed).
+- Edge Function `admin-add-org-user` ([[decisions#ADR-012]]), `verify_jwt = true`.
