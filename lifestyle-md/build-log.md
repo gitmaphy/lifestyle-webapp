@@ -104,3 +104,31 @@ updated: 2026-12-02
 - Commit: ee2cc07 feat(audit-log): append-only audit log (local — Bryan pushes)
 - Issues: opened [[issues#ISS-013]], [[issues#ISS-014]]
 - Follow-ups: session 006 companies console; ISS-014 in session 007
+
+## 2026-12-09 19:40 — Support visits enforced in the database (ISS-014)
+- Feature: [[audit-log]] · Session: [[2026-12-09-companies-console]]
+- Area(s): shared
+- Type: security + schema
+- What changed: `has_support_access(org_id)`; super admin reads other users' profiles only during a logged support visit (30 min); super admin profile update policy removed (support is read-only)
+- Files: supabase/migrations/20261209000000_support_access.sql, supabase/tests/004_support_access.test.sql, src/lib/database.types.ts
+- Schema/RLS: 1 helper, 1 partial index, profiles policies replaced; see [[schema]]
+- Tests: pgTAP 12 new
+- Skills run: code-review, pre-push-gatekeeper:pre-push-gatekeeper (with session 006)
+- Gatekeeper: pass (9/9, run with session 006)
+- Commit: cd1ffa2 fix(audit-log): support visit required (local — Bryan pushes)
+- Issues: closed [[issues#ISS-014]]
+- Follow-ups: session 007 support view calls `log_support_view` on open
+
+## 2026-12-09 20:30 — Companies console, features and user limits (session 006)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-09-companies-console]] · Prompt: [[session-006-companies-console]]
+- Area(s): admin, console
+- Type: feat + schema
+- What changed: admin RPCs for companies, features, max users and status; `/admin/companies` table, side panel and lifecycle dialogs; club console nav per enabled feature
+- Files: supabase/migrations/20261209010000_admin_companies.sql, supabase/tests/005_admin_companies.test.sql, src/areas/admin/CompaniesPage.tsx, src/features/companies/**, src/features/facility-types/**, src/components/ui/confirm-dialog.tsx, src/app/shell/nav.ts, src/areas/console/FacilityFeaturePage.tsx, e2e/companies.spec.ts, supabase/seed.sql
+- Schema/RLS: 6 RPCs + 2 private helpers; no new tables; see [[schema]]
+- Tests: pgTAP 35 new (135 total), 27 unit/component (130 total), Playwright companies spec (2) with axe
+- Skills run: code-review (7 of 8 fixed, 1 no change needed), design:ux-copy, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper (PASS)
+- Gatekeeper: pass (9/9)
+- Commit: 007a3d7 feat(super-admin-companies): companies console (local — Bryan pushes)
+- Issues: closed [[issues#ISS-014]]
+- Follow-ups: session 007 company users and support view

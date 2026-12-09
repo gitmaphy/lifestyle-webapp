@@ -21,13 +21,13 @@ One deployment + one Supabase project (plus staging). `org_id` on every tenant t
 `organizations.status` + `paid_until`; suspended = read-only + neutral page, never data loss. Platform pricing [Confirm].
 
 ## Architecture & Schema (summary)
-See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Session 005: append-only `audit_log` + `log_support_view()` (attach `private.audit_row_change` to new privileged tables; server code sets `app.actor_id`). Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
+See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Session 005: append-only `audit_log` + `log_support_view()` (attach `private.audit_row_change` to new privileged tables; server code sets `app.actor_id`). ISS-014 fix: super admin reads company people only with `has_support_access(org_id)` (logged support visit, 30 min) ([[decisions#ADR-011]]). Session 006: company writes only via `admin_*` RPCs; slug and currency fixed after creation; edit version token refuses stale saves. Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
 
 ## Booking & Money Rules
 Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency per company (default PHP [Confirm]). Timezone per company (default Asia/Manila [Confirm]). Payments provider [Confirm].
 
 ## Security & Data Privacy
-RLS default deny, org-scoped helpers, members never see who booked a slot. Auth: email + password only, sign-ups off, MFA (TOTP) enforced for super admin in the DB and UI, per-device sign-out, generic auth errors. Local test accounts in `supabase/seed.sql`. RA 10173 [Confirm jurisdiction]. MFA for super_admin (+ owners [Confirm]).
+RLS default deny, org-scoped helpers, members never see who booked a slot. Auth: email + password only, sign-ups off, MFA (TOTP) enforced for super admin in the DB and UI, per-device sign-out, generic auth errors. Local test accounts in `supabase/seed.sql` (incl. `ops@` second super admin and club-less `e2e-owner@`/`e2e-member@` for the companies E2E). RA 10173 [Confirm jurisdiction]. MFA for super_admin (+ owners [Confirm]).
 
 ## UI/Theme
 Consoles: Supabase Studio-style (icon rail, contextual sidebar, ⌘K, dense tables), light/dark/system toggle. Look: soft analytics dashboards (white rounded cards, KPI trend pills, blue `#2563EB` primary + amber/ink/green chart palette) per ![[ui-ref-dashboard-blue.png|250]]; forms/settings/detail pages copy the Supabase Studio settings pattern ![[ui-ref-settings-form-supabase.png|250]]. Tokens in `CLAUDE.md` §6.6, patterns §6.7–6.8 ([[decisions#ADR-009]]). Built in session 004: tokens in `src/index.css`, light default ([[decisions#ADR-010]]), shells in `src/app/shell`, kit in `src/components/ui` (KPI, trend pill, charts with data tables, settings panels, DataTable, SidePanel), preview at `/ui-kit` in test builds. Member booking follows ![[court-booking-reference.png|250]] — see [[court-booking]].
@@ -37,7 +37,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 **Bryan pushes and opens every PR. Claude commits locally only and hands over PR text.**
 
 ## Features (status)
-[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). [[audit-log]] core done (session 005; viewer in 025). Everything else planned. Build order: [[session-plan]].
+[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). [[audit-log]] core done (session 005; viewer in 025). [[super-admin-companies]] in progress (session 006 done: `/admin/companies`, features, max users, suspend/archive; console nav per enabled feature). Everything else planned. Build order: [[session-plan]].
 
 ## Decisions (short)
 - [[decisions#ADR-001]] Single multi-tenant deployment with org_id everywhere.
@@ -49,14 +49,15 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 - [[decisions#ADR-008]] Non-admin roles read companies via `my_orgs()`; super admin needs MFA; private schema for internals.
 - [[decisions#ADR-009]] Dashboard look (white cards, trend pills, blue + amber charts) and Studio settings pattern for forms.
 - [[decisions#ADR-010]] Light theme by default; `/ui-kit` preview only in test builds.
+- [[decisions#ADR-011]] Support visits gate super admin reads of company people; company slug and currency fixed.
 
 ## Known Issues
-See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later; ISS-012 bundle split later; ISS-013 audit retention [Confirm]; ISS-014 support views not DB-enforced (session 007).
+See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later; ISS-012 bundle split later; ISS-013 audit retention [Confirm]. ISS-014 resolved 2026-12-09.
 
 ## Next Steps
-1. Sessions 001–004 merged (PR #4). Bryan pushes `feat/audit-log-core` (session 005) and opens the PR.
+1. Sessions 001–005 merged (PR #5). Bryan pushes `feat/super-admin-companies` (ISS-014 fix + session 006) and opens the PR.
 2. Confirm: console default theme ([[decisions#ADR-010]]), ISS-009 (members count toward max users?), owner MFA, ISS-013 audit retention.
-3. Next build: [[session-006-companies-console]].
+3. Next build: [[session-007-company-users-and-support]].
 
 ## My Preferences & Corrections
 - Bryan pushes and creates the PR on each build.

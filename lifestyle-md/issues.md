@@ -2,7 +2,7 @@
 type: issues
 tags: [core, type/issue]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Issues
 > Bugs, risks and open questions. ID format `ISS-###`. Move to Resolved with the fixing commit. Template: [[tpl-issue]].
@@ -58,13 +58,13 @@ updated: 2026-12-03
 - **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
 - How long to keep audit rows (RA 10173)? Today they are kept forever; any deletion would need a reviewed migration.
 
-### ISS-014
-- **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
-- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
-- Support views are logged only when the admin console calls `log_support_view()`; RLS still lets the super admin read company tables directly. Fix in session 007: serve support reads through definer RPCs that log, or limit super-admin reads to companies with a recent support_view row.
 
 ## In progress
 _none_
 
 ## Resolved
-_none_
+### ISS-014
+- **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
+- Support views are logged only when the admin console calls `log_support_view()`; RLS still lets the super admin read company tables directly. Fix in session 007: serve support reads through definer RPCs that log, or limit super-admin reads to companies with a recent support_view row.
+- **Resolved:** 2026-12-09 in `cd1ffa2` — `has_support_access()` gates super admin reads of company people on a support visit logged in the last 30 minutes ([[decisions#ADR-011]]).

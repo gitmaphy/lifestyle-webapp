@@ -55,3 +55,9 @@ updated: 2026-12-03
 - Context: CLAUDE.md §6.1 left the console default theme open; every approved reference is light. A component preview is needed for visual and accessibility checks without shipping sample data.
 - Decision: light is the default in every area (user can switch to dark or system; saved per device). `/ui-kit` exists only in builds made with `VITE_ENABLE_UI_KIT=true` (Playwright), never in production. Charts are decorative to assistive tech; each has a "View data" table.
 - Consequence: switching the default is one constant (`src/lib/theme.ts`) plus `public/theme-init.js`. Saving the theme to the user profile comes with the profile screen.
+
+## ADR-011
+**2026-12-09 — Support visits gate company data; company identity is fixed**
+- Context: ISS-014. CLAUDE.md §2.1 says every support view is written to `audit_log` and there is no silent impersonation, but RLS let the super admin read company tables directly. Session 006 also needed rules for editing companies.
+- Decision: platform records the super admin manages (organizations, org_features, org_members, audit_log) stay readable. Anything about a company's people or activity uses `has_support_access(org_id)`: super admin + MFA + a `support_view` row they logged for that company in the last 30 minutes. Support is read-only: no super admin update policy on other users' data. Company writes go only through `admin_*` RPCs. A company's web address (slug) and currency can't change after creation; edits carry a version token and a stale save is refused.
+- Consequence: every new tenant table with people or activity data (members, bookings, payments, check-ins…) uses `has_support_access(org_id)` for super admin reads. The support view (session 007) calls `log_support_view` when opened. Changing a slug or currency later needs a reviewed migration.

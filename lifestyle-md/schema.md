@@ -2,7 +2,7 @@
 type: schema
 tags: [core]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Schema
 > Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 57321, DB 57322.
@@ -60,3 +60,17 @@ updated: 2026-12-03
 - `org_members` org_id/user_id cannot change (`org_members_org_id_fixed`).
 - RPC `log_support_view(org_id, reason?)`: super admin + aal2; deduped per 5 minutes.
 - Read: super admin all; owner/admin own company.
+
+## Support access (ISS-014, 2026-12-09)
+- Migration `20261209000000_support_access.sql`. `has_support_access(org_id)` (definer): super admin + aal2 + own `support_view` audit row for that company within 30 minutes. Partial index `audit_log_support_view_idx`.
+- `profiles` read: self; owner/admin/staff of a company where the user is active; super admin with support access to a company the user belongs to. No super admin update policy.
+- Rule for new tables: super admin read of people/activity data = `has_support_access(org_id)`, not `is_super_admin()` ([[decisions#ADR-011]]).
+
+## Company admin RPCs (session 006)
+- Migration `20261209010000_admin_companies.sql`. All definer, `search_path = ''`, guarded by `private.require_super_admin()` (42501), granted to authenticated only.
+- `admin_list_companies()` → id, slug, name, status, paid_until, timezone, currency, max_users, users_used, enabled_features, created_at, version (latest change to the company or its features, from `private.company_version`).
+- `admin_upsert_company(org_id?, name, slug, timezone, currency, max_users?, features[], expected_version?)` → id. One transaction. Slug and currency fixed after creation (22023). Stale `expected_version` → 40001.
+- `admin_set_org_features(org_id, features[])`: the list is exactly what's enabled; others set `enabled = false`, never deleted; unknown key → 22023.
+- `admin_set_max_users(org_id, max_users?)`: null = no limit; lowering below use removes no one (trigger blocks new users).
+- `admin_set_org_status(org_id, status)`: status only, no data touched.
+- `admin_list_timezones()`: names the DB accepts (UTC + Area/City).
