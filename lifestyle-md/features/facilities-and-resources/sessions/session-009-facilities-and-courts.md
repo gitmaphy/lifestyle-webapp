@@ -3,12 +3,12 @@ type: session-prompt
 feature: facilities-and-resources
 session: "009"
 milestone: M2
-status: planned
+status: done
 branch: feat/facilities-resources
 depends-on: ["006"]
-tags: [type/session-prompt, feature/facilities-and-resources, status/planned]
+tags: [type/session-prompt, feature/facilities-and-resources, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 009 — Facilities, courts and maintenance blocks
 
@@ -59,6 +59,6 @@ Dense tables; empty state "Add your first court".
 - none
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-facilities-and-courts]]
 
 ← [[session-008-company-settings]] · [[session-plan]] · [[session-010-hours-and-price-rules]] →

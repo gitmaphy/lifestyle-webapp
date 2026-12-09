@@ -68,3 +68,10 @@ updated: 2026-12-03
 - Options: (A) Edge Function using only the service role and checking permissions in TypeScript; (B) Edge Function forwarding the caller's JWT to definer RPCs, service role only for what needs it; (C) DB-only RPC (cannot send invites).
 - Decision: B. `admin-add-org-user` calls `admin_check_can_add_org_member` and `admin_add_org_member` as the caller (super admin + MFA, limit trigger, audit actor = the admin). The service role is used only for `service_find_user_id_by_email`, `auth.admin.inviteUserByEmail` and `service_rate_limit_hit`. Role and access changes are plain RPCs. Handler logic is a runtime-agnostic module tested in Vitest.
 - Consequence: future privileged functions follow the same split. Known gap [[issues#ISS-015]].
+
+## ADR-013
+**2026-12-09 — Facility types describe their resources in config**
+- Context: CLAUDE.md §1 says adding Badminton or Padel must be data + config, not a rewrite. Courts, studios and gym areas have different names and details.
+- Options: (A) one table per type; (B) fixed columns on `resources` for every known detail; (C) `facility_types.config` jsonb describing the resource noun and its details, with `resources.attributes` jsonb checked against it.
+- Decision: C. Config = `{resource: {singular, plural}, attributes: [{key, label, type: select|boolean, options?}]}`, validated by a check constraint; a trigger rejects court details the type doesn't define. The app parses the same shape with Zod and builds the court form from it. Facilities reference `org_features (org_id, facility_type)`; RLS gates all company access on `org_feature_enabled`; disabling hides, never deletes.
+- Consequence: a new type is one `facility_types` row (super admin) plus enabling it per club; it uses the generic court icon until it gets its own. Details that need maths (e.g. capacity) will need a new attribute type and a migration.

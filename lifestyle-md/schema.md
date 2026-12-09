@@ -90,3 +90,11 @@ updated: 2026-12-09
 - RLS: select for members of the company and the super admin; no insert/update/delete grants. Audited (`org_settings_audit`).
 - `update_org_branding(org_id, name, brand_color?, logo_path?, expected_version)` and `update_org_booking_rules(org_id, …, expected_version)` → new version. Owner/admin of an active company (42501, hint `org_inactive` when suspended); stale version → 40001 hint `settings_changed`.
 - Storage bucket `branding`: public, 1 MB, PNG/JPEG/WebP. Policies select/insert/update/delete via `public.can_manage_branding_object(name)` (owner/admin of the active company named by the first folder).
+
+## facilities, resources, resource_blocks (session 009)
+- Migration `20261209040000_facilities.sql`. `facility_types.config` now required shape ([[decisions#ADR-013]]), check `facility_type_config_valid`.
+- `facilities` (id, org_id, facility_type, name 1–80, location ≤160, active). FK `(org_id, facility_type)` → `org_features`. Type and company fixed after creation.
+- `resources` (id, org_id, facility_id, name 1–60, attributes jsonb, sort_order, active). FK `(facility_id, org_id)` → facilities. Unique active name per facility (case-insensitive). Attributes checked by trigger against the type config.
+- `resource_blocks` (id, org_id, resource_id, during tstzrange bounded and non-empty, reason 1–120, created_by). FK `(resource_id, org_id)` → resources. **Exclusion `resource_blocks_no_overlap`** (resource_id =, during &&).
+- Helpers (definer): `facility_readable(facility_id)`, `facility_manageable(org_id, type)`, `facility_manageable_by_id(facility_id)` (also requires active facility), `resource_manageable(resource_id)`.
+- RLS: select — super admin always; company members while the feature is enabled (archived facilities/courts only for owner/admin/staff); blocks for owner/admin/staff only. Insert/update facilities and courts, insert/delete blocks — owner/admin of an active club with the feature on. No deletes of facilities or courts (column grants). All three audited.

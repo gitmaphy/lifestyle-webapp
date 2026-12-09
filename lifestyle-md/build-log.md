@@ -160,3 +160,17 @@ updated: 2026-12-02
 - Commit: 726bc1e feat(company-settings): club branding, booking rules and brand colour in both apps (local — Bryan pushes)
 - Issues: none new; [[issues#ISS-003]] and [[issues#ISS-004]] defaults built, waiting for Bryan
 - Follow-ups: session 009 facilities and courts
+
+## 2026-12-09 19:30 — Facilities, courts and maintenance blocks (session 009)
+- Feature: [[facilities-and-resources]] · Session: [[2026-12-09-facilities-and-courts]] · Prompt: [[session-009-facilities-and-courts]]
+- Area(s): console, admin (support view)
+- Type: feat + schema
+- What changed: facilities, courts and blocks with RLS gated by enabled features; facility type config drives court details ([[decisions#ADR-013]]); console list + detail pages, side panels, archive/restore, block time in club time zone
+- Files: supabase/migrations/20261209040000_facilities.sql, supabase/tests/008_facilities.test.sql, src/features/facilities/**, src/features/facility-types/config.ts, src/areas/console/facilities/**, src/lib/zoned-time.ts, e2e/companies.spec.ts, package.json (date-fns 4.4.0, date-fns-tz 3.2.0)
+- Schema/RLS: 3 tables, 4 helpers, exclusion constraint, config check; see [[schema]]
+- Tests: pgTAP 37 new (226 total), Vitest 18 new (193 total), Playwright facilities flow with axe
+- Skills run: engineering:architecture (ADR-013), code-review (2 fixed), design:ux-copy, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (lint in E2E) → fixed → pass (10/10)
+- Commit: 49571b4 feat(facilities): facilities, courts and maintenance blocks per enabled feature (local — Bryan pushes)
+- Issues: none new
+- Follow-ups: session 010 hours and price rules; blocks vs bookings check in session 011
