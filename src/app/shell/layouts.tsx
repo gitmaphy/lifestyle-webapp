@@ -24,7 +24,9 @@ export function OrgConsoleLayout() {
   return (
     <ConsoleShell
       areaLabel="Club console"
-      nav={consoleNav(org.slug, org.enabledFeatures, (key) => facilityTypeName(types.data, key))}
+      nav={consoleNav(`/app/${org.slug}`, org.enabledFeatures, (key) =>
+        facilityTypeName(types.data, key),
+      )}
       orgName={org.name}
       orgOptions={options}
     />

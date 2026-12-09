@@ -238,6 +238,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_org_member: {
+        Args: {
+          p_full_name?: string
+          p_org_id: string
+          p_role: Database["public"]["Enums"]["org_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_check_can_add_org_member: {
+        Args: { p_org_id: string }
+        Returns: undefined
+      }
       admin_list_companies: {
         Args: never
         Returns: {
@@ -262,6 +275,22 @@ export type Database = {
       }
       admin_set_org_features: {
         Args: { p_features: string[]; p_org_id: string }
+        Returns: undefined
+      }
+      admin_set_org_member_role: {
+        Args: {
+          p_org_id: string
+          p_role: Database["public"]["Enums"]["org_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_set_org_member_status: {
+        Args: {
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["org_member_status"]
+          p_user_id: string
+        }
         Returns: undefined
       }
       admin_set_org_status: {
@@ -319,6 +348,32 @@ export type Database = {
       org_role: {
         Args: { p_org_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
+      }
+      org_user_usage: {
+        Args: { p_org_id: string }
+        Returns: {
+          max_users: number
+          users_used: number
+        }[]
+      }
+      org_users: {
+        Args: { p_org_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          role: Database["public"]["Enums"]["org_role"]
+          status: Database["public"]["Enums"]["org_member_status"]
+          user_id: string
+        }[]
+      }
+      service_find_user_id_by_email: {
+        Args: { p_email: string }
+        Returns: string
+      }
+      service_rate_limit_hit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
       }
     }
     Enums: {

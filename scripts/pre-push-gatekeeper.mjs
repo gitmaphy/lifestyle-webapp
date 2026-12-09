@@ -5,7 +5,7 @@
  * pgTAP without the local Supabase stack) fails the run with a hint on how to fix it.
  */
 import { spawnSync } from 'node:child_process'
-import { readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 
 const isWin = process.platform === 'win32'
 const results = []
@@ -95,6 +95,19 @@ check('Type-check (tsc -b)', () => runTool('npx', ['tsc', '-b']))
 check('Lint (eslint incl. security + jsx-a11y)', () =>
   runTool('npx', ['eslint', '.', '--max-warnings=0']),
 )
+check('Edge Functions (deno check + deno lint)', () => {
+  if (!has('deno')) {
+    console.error('  deno is not installed. Install it (https://deno.com) and re-run.')
+    return false
+  }
+  const opts = { stdio: 'inherit', cwd: 'supabase/functions', shell: isWin }
+  const entries = readdirSync('supabase/functions', { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+    .map((d) => `${d.name}/index.ts`)
+  const checked = spawnSync('deno', ['check', '--frozen', ...entries], opts).status === 0
+  const linted = spawnSync('deno', ['lint'], opts).status === 0
+  return checked && linted
+})
 check('Unit + component tests (vitest)', () => runTool('npx', ['vitest', 'run']))
 check('Production build (vite build)', () => runTool('npx', ['vite', 'build']))
 check('Dependency audit (npm audit, high+)', () => runTool('npm', ['audit', '--audit-level=high']))

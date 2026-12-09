@@ -35,14 +35,14 @@ export function facilityIcon(key: string): LucideIcon {
 
 /**
  * Company console nav. Each enabled feature gets its own entry, and disabled features never
- * appear (ADR-005). `featureName` turns a facility type key into its display name.
+ * appear (ADR-005). `base` is `/app/:slug` (or the support view path); `featureName` turns a
+ * facility type key into its display name.
  */
 export function consoleNav(
-  slug: string,
+  base: string,
   enabledFeatures: readonly string[],
   featureName: (key: string) => string = (key) => key,
 ): NavItem[] {
-  const base = `/app/${slug}`
   const items: NavItem[] = [{ to: base, label: 'Dashboard', icon: LayoutDashboard, end: true }]
   if (enabledFeatures.length > 0) {
     items.push({ to: `${base}/bookings`, label: 'Bookings', icon: CalendarDays })

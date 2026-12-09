@@ -1,8 +1,9 @@
-import { Pencil, Plus } from 'lucide-react'
+import { Eye, Pencil, Plus, Users } from 'lucide-react'
 import { useId, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { AppPage } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Card } from '@/components/ui/card'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
@@ -12,6 +13,7 @@ import { CompanyStatusBadge } from '@/features/companies/components/CompanyStatu
 import { companyStatusLabel } from '@/features/companies/status'
 import { useCompanies, useTimezones } from '@/features/companies/hooks'
 import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
+import { supportViewPath } from '@/features/support/support-context'
 import type { FacilityType } from '@/features/facility-types/api'
 
 const STATUS_FILTERS = ['all', 'active', 'suspended', 'archived'] as const
@@ -200,18 +202,36 @@ export function CompaniesPage() {
               emptyTitle="No companies match"
               emptyDescription="Try another name or status."
               rowActions={(c) => (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={!formReady}
-                  aria-label={`Edit ${c.name}`}
-                  onClick={() => {
-                    openPanel({ mode: 'edit', id: c.id })
-                  }}
-                >
-                  <Pencil aria-hidden="true" />
-                  Edit
-                </Button>
+                <div className="flex flex-wrap justify-end gap-1">
+                  <Link
+                    to={`/admin/companies/${c.id}/users`}
+                    aria-label={`Users of ${c.name}`}
+                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                  >
+                    <Users aria-hidden="true" />
+                    Users
+                  </Link>
+                  <Link
+                    to={supportViewPath(c.id)}
+                    aria-label={`Open ${c.name} in support view`}
+                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                  >
+                    <Eye aria-hidden="true" />
+                    Support view
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!formReady}
+                    aria-label={`Edit ${c.name}`}
+                    onClick={() => {
+                      openPanel({ mode: 'edit', id: c.id })
+                    }}
+                  >
+                    <Pencil aria-hidden="true" />
+                    Edit
+                  </Button>
+                </div>
               )}
             />
           </div>

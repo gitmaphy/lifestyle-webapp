@@ -1,11 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import {
-  addSeedUserToCompany,
   deleteCompany,
+  deleteInvitedUsers,
   localDbAvailable,
+  removeSeedUserMemberships,
   resetSuperAdminMfa,
   SEED_USERS,
+  supportVisitsFor,
 } from './support/local-db'
 import { totp } from './support/totp'
 
@@ -21,6 +23,9 @@ async function signIn(page: Page, email: string) {
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    // Toasts stacked behind the front one are hidden by fading out; axe can catch them
+    // mid-fade. The front toast (the one people read) is still checked.
+    .exclude('[data-sonner-toast][data-front="false"]')
     .analyze()
   expect(results.violations).toEqual([])
 }
@@ -34,6 +39,15 @@ async function signInSuperAdmin(page: Page, path: string) {
   const secret = (await page.getByTestId('totp-secret').textContent()) ?? ''
   await page.getByLabel('6-digit code').fill(totp(secret))
   await page.getByRole('button', { name: 'Verify' }).click()
+}
+
+async function addPerson(page: Page, fullName: string, email: string, role: string) {
+  await page.getByRole('button', { name: 'Add person' }).first().click()
+  const panel = page.getByRole('dialog', { name: 'Add a person' })
+  await panel.getByLabel('Full name').fill(fullName)
+  await panel.getByLabel('Email').fill(email)
+  await panel.getByLabel('Role').selectOption({ label: role })
+  await panel.getByRole('button', { name: 'Add person' }).click()
 }
 
 async function signedInPage(browser: Browser, email: string, path: string): Promise<Page> {
@@ -55,8 +69,14 @@ test.describe('super admin companies', () => {
   test.skip(({ isMobile }) => isMobile, 'one super admin MFA enrolment per run (desktop only)')
   test.skip(() => !localDbAvailable(), 'needs the local Supabase stack')
 
+  test.beforeAll(() => {
+    if (localDbAvailable()) removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
+  })
+
   test.afterAll(() => {
-    if (localDbAvailable()) deleteCompany(slug)
+    if (!localDbAvailable()) return
+    deleteCompany(slug)
+    deleteInvitedUsers()
   })
 
   test('create a tennis-only company; its console shows tennis only; suspend blocks members', async ({
@@ -74,7 +94,7 @@ test.describe('super admin companies', () => {
     const panel = page.getByRole('dialog', { name: 'New company' })
     await panel.getByLabel('Company name').fill(name)
     await expect(panel.getByLabel(/Web address/)).toHaveValue(slug)
-    await panel.getByLabel(/Max users/).fill('5')
+    await panel.getByLabel(/Max users/).fill('2')
     await panel.getByRole('group', { name: 'Features' }).getByLabel('Tennis').check()
     await expectNoAxeViolations(page)
     await panel.getByRole('button', { name: 'Create company' }).click()
@@ -83,11 +103,32 @@ test.describe('super admin companies', () => {
     const row = page.getByRole('row').filter({ hasText: slug })
     await expect(row).toContainText('Tennis')
     await expect(row).not.toContainText('Gym')
-    await expect(row).toContainText('0 / 5')
+    await expect(row).toContainText('0 / 2')
 
-    // Session 007 adds users from the console; until then the test adds them in the database.
-    addSeedUserToCompany(SEED_USERS.e2eOwner, slug, 'owner')
-    addSeedUserToCompany(SEED_USERS.e2eMember, slug, 'member')
+    // Add two existing accounts (owner, member) through the Edge Function; the third is refused.
+    await row.getByRole('link', { name: `Users of ${name}` }).click()
+    await expect(page.getByRole('heading', { level: 1, name: `${name} users` })).toBeVisible()
+    await expect(page.getByText('No people yet')).toBeVisible()
+    await addPerson(page, 'E2E Owner', 'e2e-owner@example.test', 'Owner')
+    await expect(page.getByText('E2E Owner added to ' + name)).toBeVisible()
+    await addPerson(page, 'E2E Member', 'e2e-member@example.test', 'Member')
+    await expect(page.getByText('E2E Member added to ' + name)).toBeVisible()
+    await expect(page.getByText(/2\s*of\s*2 users/)).toBeVisible()
+    await expect(page.getByText('Limit reached')).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    await addPerson(page, 'E2E Extra', `e2e-invite-${stamp}@example.test`, 'Coach')
+    const addPanel = page.getByRole('dialog', { name: 'Add a person' })
+    await expect(addPanel.getByRole('alert')).toContainText(
+      'This company has reached its 2-user limit.',
+    )
+    await expectNoAxeViolations(page)
+    await addPanel.getByRole('button', { name: 'Cancel' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Discard this person?' })
+      .getByRole('button', { name: 'Discard' })
+      .click()
+    await page.getByRole('link', { name: 'All companies' }).click()
 
     const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
     await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
@@ -100,6 +141,14 @@ test.describe('super admin companies', () => {
       owner.getByRole('heading', { level: 1, name: 'Feature not available' }),
     ).toBeVisible()
     await expect(owner.getByText('This feature isn’t turned on for your club')).toBeVisible()
+
+    // The owner sees their team and usage, read-only: no way to add people.
+    await owner.goto(`/app/${slug}/settings/staff`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Staff & roles' })).toBeVisible()
+    await expect(owner.getByText('E2E Member')).toBeVisible()
+    await expect(owner.getByText(/2\s*of\s*2 users/)).toBeVisible()
+    await expect(owner.getByRole('button', { name: /add/i })).toHaveCount(0)
+    await expectNoAxeViolations(owner)
 
     const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
     await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
@@ -132,6 +181,23 @@ test.describe('super admin companies', () => {
 
     await owner.context().close()
     await member.context().close()
+  })
+
+  test('support view opens the club console read-only and is recorded', async ({ page }) => {
+    await signInSuperAdmin(page, '/admin/companies')
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await row.getByRole('link', { name: `Open ${name} in support view` }).click()
+    await expect(page.getByText(/Support view, read only\./)).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Support view' })
+    await expect(nav.getByRole('link', { name: 'Tennis' })).toBeVisible()
+    await nav.getByRole('link', { name: 'Settings' }).click()
+    await page.getByRole('link', { name: 'Staff & roles' }).click()
+    await expect(page.getByText('e2e-member@example.test')).toBeVisible()
+    await expect(page.getByRole('button', { name: /add/i })).toHaveCount(0)
+    await expectNoAxeViolations(page)
+    expect(supportVisitsFor(slug)).toBeGreaterThan(0)
+    await page.getByRole('link', { name: 'Leave support view' }).click()
+    await expect(page).toHaveURL(/\/admin\/companies$/)
   })
 
   test('the companies list works on a 360px phone', async ({ page }) => {

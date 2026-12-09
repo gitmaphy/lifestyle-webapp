@@ -1,11 +1,10 @@
 import { Outlet } from 'react-router'
 import { SettingsLayout } from '@/components/ui/settings'
-import { useCurrentOrg } from '@/features/auth/current-org'
+import { useConsoleBasePath } from '@/features/support/support-context'
 
 /** Club settings with the grouped secondary nav (CLAUDE.md §6.8). */
 export function ConsoleSettingsLayout() {
-  const org = useCurrentOrg()
-  const base = `/app/${org.slug}/settings`
+  const base = `${useConsoleBasePath()}/settings`
   return (
     <SettingsLayout
       title="Settings"

@@ -106,12 +106,15 @@ export function ConsoleShell({
   nav,
   orgName,
   orgOptions = [],
+  banner,
   children,
 }: {
   areaLabel: string
   nav: NavItem[]
   orgName?: string
   orgOptions?: OrgSwitcherOption[]
+  /** Strip above the page content, e.g. the read-only support view notice. */
+  banner?: ReactNode
   children?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(readRailExpanded)
@@ -247,6 +250,7 @@ export function ConsoleShell({
           </header>
 
           <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {banner}
             {children ?? <Outlet />}
           </main>
         </div>

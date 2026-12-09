@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
 import { CompaniesPage } from '@/areas/admin/CompaniesPage'
+import { CompanyUsersPage } from '@/areas/admin/CompanyUsersPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
 import { FacilityFeaturePage } from '@/areas/console/FacilityFeaturePage'
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
@@ -19,6 +20,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { StartPage } from '@/features/auth/pages/StartPage'
 import { NoAccessPage } from '@/features/auth/pages/StatusPages'
 import { SignedInLayout } from '@/features/auth/SignedInLayout'
+import { SupportConsoleLayout } from '@/features/support/SupportConsoleLayout'
 import { LandingPage } from './pages/LandingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RootLayout } from './RootLayout'
@@ -92,7 +94,32 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <AdminHomePage /> },
                   { path: 'companies', element: <CompaniesPage /> },
+                  { path: 'companies/:orgId/users', element: <CompanyUsersPage /> },
                   { path: 'audit-log', element: soonPage('Audit log') },
+                  { path: '*', element: soonPage('Page not found') },
+                ],
+              },
+            ],
+          },
+          {
+            element: <RequireSuperAdmin />,
+            children: [
+              {
+                path: '/admin/companies/:orgId/support',
+                element: <SupportConsoleLayout />,
+                children: [
+                  { index: true, element: <ConsoleHomePage /> },
+                  { path: 'bookings', element: soonPage('Bookings') },
+                  { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
+                  { path: 'members', element: soonPage('Members') },
+                  {
+                    path: 'settings',
+                    element: <ConsoleSettingsLayout />,
+                    children: [
+                      { index: true, element: <GeneralSettingsPage /> },
+                      { path: 'staff', element: <StaffSettingsPage /> },
+                    ],
+                  },
                   { path: '*', element: soonPage('Page not found') },
                 ],
               },

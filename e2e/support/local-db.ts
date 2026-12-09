@@ -48,21 +48,38 @@ export function resetSuperAdminMfa(userId: SeedUserId = SEED_USERS.superAdmin): 
 const SLUG = /^[a-z0-9-]{3,48}$/
 
 /**
- * Stands in for session 007 (adding users is super-admin only and has no screen yet): makes a
- * seeded test user a member of the company with this web address, after removing them from
- * any company an earlier run created.
+ * Removes seeded test users from every company (left over from an earlier, interrupted run), so
+ * the super admin can add them again through the app.
  */
-export function addSeedUserToCompany(
-  userId: SeedUserId,
-  slug: string,
-  role: 'owner' | 'member',
-): void {
+export function removeSeedUserMemberships(...userIds: SeedUserId[]): void {
+  const ids = userIds.map((id) => `'${id}'`).join(', ')
+  psql(`delete from public.org_members where user_id in (${ids})`)
+}
+
+/** Deletes auth accounts the E2E invited (only addresses under e2e-invite-*@example.test). */
+export function deleteInvitedUsers(): void {
+  psql(`delete from auth.users where email like 'e2e-invite-%@example.test'`)
+}
+
+/** Number of support visits recorded in the audit log for the company with this web address. */
+export function supportVisitsFor(slug: string): number {
   if (!SLUG.test(slug)) throw new Error('unexpected slug')
-  psql(
-    `delete from public.org_members where user_id = '${userId}';
-     insert into public.org_members (org_id, user_id, role)
-     select id, '${userId}', '${role}' from public.organizations where slug = '${slug}';`,
+  const out = execFileSync(
+    'docker',
+    [
+      'exec',
+      CONTAINER,
+      'psql',
+      '-U',
+      'postgres',
+      '-tA',
+      '-c',
+      `select count(*) from public.audit_log a join public.organizations o on o.id = a.org_id
+       where o.slug = '${slug}' and a.action = 'support_view'`,
+    ],
+    { stdio: 'pipe', encoding: 'utf8' },
   )
+  return Number(out.trim())
 }
 
 /** Removes a company an E2E run created (its audit rows stay: the log is append-only). */
