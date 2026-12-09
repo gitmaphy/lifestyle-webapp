@@ -22,6 +22,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "pre-push-gatekeeper": "node scripts/pre-push-gatekeeper.mjs",
+    "functions:serve": "supabase functions serve",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/database.types.ts"
   },
   "dependencies": {

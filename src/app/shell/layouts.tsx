@@ -3,6 +3,9 @@ import { CenteredFrame } from '@/components/layout/centered-frame'
 import { useCurrentOrg } from '@/features/auth/current-org'
 import { useMyOrgs } from '@/features/auth/hooks'
 import { orgHomePath } from '@/features/auth/routing'
+import { BrandScope } from '@/features/org-settings/BrandScope'
+import { useOrgSettings } from '@/features/org-settings/hooks'
+import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
 import { ConsoleShell } from './ConsoleShell'
 import { MemberShell } from './MemberShell'
 import { adminNav, consoleNav, memberNav } from './nav'
@@ -14,24 +17,40 @@ export function AdminLayout() {
 export function OrgConsoleLayout() {
   const org = useCurrentOrg()
   const orgs = useMyOrgs()
+  const types = useFacilityTypes()
   const options = (orgs.data ?? []).map((o) => ({
     slug: o.slug,
     name: o.name,
     href: orgHomePath(o),
   }))
   return (
-    <ConsoleShell
-      areaLabel="Club console"
-      nav={consoleNav(org.slug, org.enabledFeatures)}
-      orgName={org.name}
-      orgOptions={options}
-    />
+    <>
+      <BrandScope orgId={org.orgId} />
+      <ConsoleShell
+        areaLabel="Club console"
+        nav={consoleNav(`/app/${org.slug}`, org.enabledFeatures, (key) =>
+          facilityTypeName(types.data, key),
+        )}
+        orgName={org.name}
+        orgOptions={options}
+      />
+    </>
   )
 }
 
 export function MemberLayout() {
   const org = useCurrentOrg()
-  return <MemberShell clubName={org.name} nav={memberNav(org.slug, org.enabledFeatures)} />
+  const settings = useOrgSettings(org.orgId)
+  return (
+    <>
+      <BrandScope orgId={org.orgId} />
+      <MemberShell
+        clubName={org.name}
+        logoUrl={settings.data?.logoUrl ?? null}
+        nav={memberNav(org.slug, org.enabledFeatures)}
+      />
+    </>
+  )
 }
 
 /** Frame for public and pre-area pages (sign-in, MFA, club picker). */

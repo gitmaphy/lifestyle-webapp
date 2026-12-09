@@ -149,6 +149,53 @@ export type Database = {
           },
         ]
       }
+      org_settings: {
+        Row: {
+          advance_days: number
+          brand_color: string | null
+          cancel_cutoff_hours: number
+          created_at: string
+          logo_path: string | null
+          max_hours_per_day: number
+          multi_day_enabled: boolean
+          org_id: string
+          pending_hold_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          advance_days?: number
+          brand_color?: string | null
+          cancel_cutoff_hours?: number
+          created_at?: string
+          logo_path?: string | null
+          max_hours_per_day?: number
+          multi_day_enabled?: boolean
+          org_id: string
+          pending_hold_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          advance_days?: number
+          brand_color?: string | null
+          cancel_cutoff_hours?: number
+          created_at?: string
+          logo_path?: string | null
+          max_hours_per_day?: number
+          multi_day_enabled?: boolean
+          org_id?: string
+          pending_hold_minutes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_settings_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
@@ -238,6 +285,82 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_org_member: {
+        Args: {
+          p_full_name?: string
+          p_org_id: string
+          p_role: Database["public"]["Enums"]["org_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_check_can_add_org_member: {
+        Args: { p_org_id: string }
+        Returns: undefined
+      }
+      admin_list_companies: {
+        Args: never
+        Returns: {
+          created_at: string
+          currency: string
+          enabled_features: string[]
+          id: string
+          max_users: number
+          name: string
+          paid_until: string
+          slug: string
+          status: Database["public"]["Enums"]["org_status"]
+          timezone: string
+          users_used: number
+          version: string
+        }[]
+      }
+      admin_list_timezones: { Args: never; Returns: string[] }
+      admin_set_max_users: {
+        Args: { p_max_users: number; p_org_id: string }
+        Returns: undefined
+      }
+      admin_set_org_features: {
+        Args: { p_features: string[]; p_org_id: string }
+        Returns: undefined
+      }
+      admin_set_org_member_role: {
+        Args: {
+          p_org_id: string
+          p_role: Database["public"]["Enums"]["org_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_set_org_member_status: {
+        Args: {
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["org_member_status"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_set_org_status: {
+        Args: {
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["org_status"]
+        }
+        Returns: undefined
+      }
+      admin_upsert_company: {
+        Args: {
+          p_currency: string
+          p_expected_version?: string
+          p_features: string[]
+          p_max_users: number
+          p_name: string
+          p_org_id: string
+          p_slug: string
+          p_timezone: string
+        }
+        Returns: string
+      }
+      can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
       has_org_role: {
         Args: {
           p_org_id: string
@@ -245,6 +368,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_support_access: { Args: { p_org_id: string }; Returns: boolean }
       is_org_member: { Args: { p_org_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       log_support_view: {
@@ -272,6 +396,54 @@ export type Database = {
       org_role: {
         Args: { p_org_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
+      }
+      org_user_usage: {
+        Args: { p_org_id: string }
+        Returns: {
+          max_users: number
+          users_used: number
+        }[]
+      }
+      org_users: {
+        Args: { p_org_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          role: Database["public"]["Enums"]["org_role"]
+          status: Database["public"]["Enums"]["org_member_status"]
+          user_id: string
+        }[]
+      }
+      service_find_user_id_by_email: {
+        Args: { p_email: string }
+        Returns: string
+      }
+      service_rate_limit_hit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
+      }
+      update_org_booking_rules: {
+        Args: {
+          p_advance_days: number
+          p_cancel_cutoff_hours: number
+          p_expected_version: string
+          p_max_hours_per_day: number
+          p_multi_day_enabled: boolean
+          p_org_id: string
+          p_pending_hold_minutes: number
+        }
+        Returns: string
+      }
+      update_org_branding: {
+        Args: {
+          p_brand_color: string
+          p_expected_version: string
+          p_logo_path: string
+          p_name: string
+          p_org_id: string
+        }
+        Returns: string
       }
     }
     Enums: {

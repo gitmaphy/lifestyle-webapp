@@ -6,18 +6,37 @@ import { UserMenu } from './UserMenu'
 
 /**
  * Member app shell (CLAUDE.md §6.3): mobile-first. Bottom tab bar on phones, sidebar on desktop,
- * club name (and later its logo and brand colour) at the top.
+ * club logo (or initial) and name at the top; the brand colour comes from <BrandScope>.
  */
-export function MemberShell({ clubName, nav }: { clubName: string; nav: NavItem[] }) {
+export function MemberShell({
+  clubName,
+  logoUrl = null,
+  nav,
+}: {
+  clubName: string
+  logoUrl?: string | null
+  nav: NavItem[]
+}) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-4">
-        <span
-          aria-hidden="true"
-          className="flex size-8 items-center justify-center rounded-control bg-primary text-xs font-bold text-primary-foreground"
-        >
-          {clubName.slice(0, 1).toUpperCase()}
-        </span>
+        {logoUrl ? (
+          // Decorative: the club name is written right next to it.
+          <img
+            src={logoUrl}
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-control object-contain"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex size-8 items-center justify-center rounded-control bg-primary text-xs font-bold text-primary-foreground"
+          >
+            {clubName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
         <span className="min-w-0 flex-1 truncate font-semibold">{clubName}</span>
         <ThemeToggle />
         <UserMenu />

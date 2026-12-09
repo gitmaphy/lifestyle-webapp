@@ -70,3 +70,26 @@ export function accessibleBrandColor(
   }
   return null
 }
+
+export type BrandTokens = { primary: string; primarySoft: string }
+
+/**
+ * CSS token values for a company brand colour in one theme: the accessible primary and a soft
+ * tint of it for active nav and selected rows. Null when `hex` isn't a colour.
+ */
+export function brandTokens(hex: string, theme: 'light' | 'dark'): BrandTokens | null {
+  const result = accessibleBrandColor(hex, theme)
+  const primary = result ? parseHex(result.color) : null
+  const surface = parseHex(theme === 'light' ? SURFACE.light : SURFACE.dark)
+  if (!result || !primary || !surface) return null
+  // Same strength as the default tokens: 10% over white (light), 25% over the dark surface.
+  const soft = parseHex(toHex(mix(surface, primary, theme === 'light' ? 0.1 : 0.25)))
+  if (!soft) return null
+  // Active nav items show the brand colour on the tint, so that pair needs 4.5:1 too.
+  const target = theme === 'light' ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 }
+  let color = primary
+  for (let step = 1; contrastRatio(color, soft) < MIN_CONTRAST && step <= 100; step++) {
+    color = parseHex(toHex(mix(primary, target, step / 100))) ?? color
+  }
+  return { primary: toHex(color), primarySoft: toHex(soft) }
+}

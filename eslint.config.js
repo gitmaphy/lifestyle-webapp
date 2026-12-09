@@ -13,7 +13,12 @@ export default tseslint.config(
       'coverage',
       'playwright-report',
       'test-results',
-      'supabase',
+      // Lint the runtime-agnostic Edge Function code (shared with the app); Deno entry
+      // points are checked with `deno check` / `deno lint` instead.
+      'supabase/*',
+      '!supabase/functions',
+      'supabase/functions/*',
+      '!supabase/functions/_shared',
       'lifestyle-md',
       'src/lib/database.types.ts',
     ],

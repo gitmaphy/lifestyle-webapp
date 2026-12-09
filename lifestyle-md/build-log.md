@@ -104,3 +104,59 @@ updated: 2026-12-02
 - Commit: ee2cc07 feat(audit-log): append-only audit log (local — Bryan pushes)
 - Issues: opened [[issues#ISS-013]], [[issues#ISS-014]]
 - Follow-ups: session 006 companies console; ISS-014 in session 007
+
+## 2026-12-09 19:40 — Support visits enforced in the database (ISS-014)
+- Feature: [[audit-log]] · Session: [[2026-12-09-companies-console]]
+- Area(s): shared
+- Type: security + schema
+- What changed: `has_support_access(org_id)`; super admin reads other users' profiles only during a logged support visit (30 min); super admin profile update policy removed (support is read-only)
+- Files: supabase/migrations/20261209000000_support_access.sql, supabase/tests/004_support_access.test.sql, src/lib/database.types.ts
+- Schema/RLS: 1 helper, 1 partial index, profiles policies replaced; see [[schema]]
+- Tests: pgTAP 12 new
+- Skills run: code-review, pre-push-gatekeeper:pre-push-gatekeeper (with session 006)
+- Gatekeeper: pass (9/9, run with session 006)
+- Commit: cd1ffa2 fix(audit-log): support visit required (local — Bryan pushes)
+- Issues: closed [[issues#ISS-014]]
+- Follow-ups: session 007 support view calls `log_support_view` on open
+
+## 2026-12-09 20:30 — Companies console, features and user limits (session 006)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-09-companies-console]] · Prompt: [[session-006-companies-console]]
+- Area(s): admin, console
+- Type: feat + schema
+- What changed: admin RPCs for companies, features, max users and status; `/admin/companies` table, side panel and lifecycle dialogs; club console nav per enabled feature
+- Files: supabase/migrations/20261209010000_admin_companies.sql, supabase/tests/005_admin_companies.test.sql, src/areas/admin/CompaniesPage.tsx, src/features/companies/**, src/features/facility-types/**, src/components/ui/confirm-dialog.tsx, src/app/shell/nav.ts, src/areas/console/FacilityFeaturePage.tsx, e2e/companies.spec.ts, supabase/seed.sql
+- Schema/RLS: 6 RPCs + 2 private helpers; no new tables; see [[schema]]
+- Tests: pgTAP 35 new (135 total), 27 unit/component (130 total), Playwright companies spec (2) with axe
+- Skills run: code-review (7 of 8 fixed, 1 no change needed), design:ux-copy, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper (PASS)
+- Gatekeeper: pass (9/9)
+- Commit: 007a3d7 feat(super-admin-companies): companies console (local — Bryan pushes)
+- Issues: closed [[issues#ISS-014]]
+- Follow-ups: session 007 company users and support view
+
+## 2026-12-09 21:30 — Company users, user limit and support view (session 007)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-09-company-users-and-support]] · Prompt: [[session-007-company-users-and-support]]
+- Area(s): admin, console
+- Type: feat + schema + security
+- What changed: `admin-add-org-user` Edge Function (caller JWT, service role only for lookup/invite/rate limit); company user RPCs; `/admin/companies/:id/users` (usage, add, role, remove/restore); read-only support view logged on open; console Staff & roles read-only
+- Files: supabase/migrations/20261209020000_company_users.sql, supabase/functions/**, supabase/tests/006_company_users.test.sql, src/features/company-users/**, src/features/support/**, src/areas/admin/CompanyUsersPage.tsx, src/areas/console/settings/StaffSettingsPage.tsx, src/app/routes.tsx, e2e/companies.spec.ts, scripts/pre-push-gatekeeper.mjs
+- Schema/RLS: 6 RPCs + 2 service-role RPCs, `private.rate_limits`; see [[schema]]
+- Tests: pgTAP 29 new (164 total), Vitest 23 new (153 total incl. handler), Playwright companies spec 3 (add until limit, owner read-only, support view) with axe
+- Skills run: engineering:architecture, code-review (3 fixed, 2 tracked), design:ux-copy (1 fixed), design:accessibility-review (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (pattern scan on env variable name; axe on a fading toast) → fixed → pass (10/10)
+- Commit: 4bc428d feat(super-admin-companies): company users, user limit and read-only support view (local — Bryan pushes)
+- Issues: opened [[issues#ISS-015]], [[issues#ISS-016]]
+- Follow-ups: session 008 company settings; answers on ISS-009 and ISS-016
+
+## 2026-12-09 23:10 — Company settings, branding and booking rules (session 008)
+- Feature: [[company-settings]] · Session: [[2026-12-09-company-settings]] · Prompt: [[session-008-company-settings]]
+- Area(s): console, member
+- Type: feat + schema
+- What changed: `org_settings` + two settings RPCs + `branding` bucket; General (name, colour, logo), Locale read-only, Booking rules pages; brand colour and logo applied in console, support view and member app with a 4.5:1 guard
+- Files: supabase/migrations/20261209030000_org_settings.sql, supabase/tests/007_org_settings.test.sql, src/features/org-settings/**, src/lib/brand-color.ts, src/areas/console/settings/**, src/app/shell/layouts.tsx, src/app/shell/MemberShell.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 2 RPCs, 1 bucket, 4 storage policies; see [[schema]]
+- Tests: pgTAP 25 new (189 total), Vitest 22 new (175 total), Playwright branding flow with axe
+- Skills run: code-review (2 fixed), design:ux-copy (2 fixed), design:accessibility-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 726bc1e feat(company-settings): club branding, booking rules and brand colour in both apps (local — Bryan pushes)
+- Issues: none new; [[issues#ISS-003]] and [[issues#ISS-004]] defaults built, waiting for Bryan
+- Follow-ups: session 009 facilities and courts

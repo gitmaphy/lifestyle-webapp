@@ -1,0 +1,250 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import {
+  deleteCompany,
+  deleteInvitedUsers,
+  localDbAvailable,
+  removeSeedUserMemberships,
+  resetSuperAdminMfa,
+  SEED_USERS,
+  supportVisitsFor,
+} from './support/local-db'
+import { totp } from './support/totp'
+
+// Seeded local test accounts (supabase/seed.sql). Test-only password, local stack only.
+const PASSWORD = 'LocalOnly-Test1'
+
+async function signIn(page: Page, email: string) {
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+async function expectNoAxeViolations(page: Page) {
+  // Let entrance fades finish so colours are measured as people see them.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    // Toasts stacked behind the front one are hidden by fading out; axe can catch them
+    // mid-fade. The front toast (the one people read) is still checked.
+    .exclude('[data-sonner-toast][data-front="false"]')
+    .analyze()
+  expect(results.violations).toEqual([])
+}
+
+/** Signs in the E2E super admin (ops@) with a fresh MFA set-up and opens a page. */
+async function signInSuperAdmin(page: Page, path: string) {
+  expect(resetSuperAdminMfa(SEED_USERS.ops)).toBe(true)
+  await page.goto(path)
+  await signIn(page, 'ops@example.test')
+  await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible()
+  const secret = (await page.getByTestId('totp-secret').textContent()) ?? ''
+  await page.getByLabel('6-digit code').fill(totp(secret))
+  await page.getByRole('button', { name: 'Verify' }).click()
+}
+
+// 1×1 PNG used as a test logo.
+const TINY_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+/** The brand colour the page is using (CSS variable on <html>), lower case. */
+async function primaryColor(page: Page): Promise<string> {
+  const value = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--primary'),
+  )
+  return value.trim().toLowerCase()
+}
+
+async function addPerson(page: Page, fullName: string, email: string, role: string) {
+  await page.getByRole('button', { name: 'Add person' }).first().click()
+  const panel = page.getByRole('dialog', { name: 'Add a person' })
+  await panel.getByLabel('Full name').fill(fullName)
+  await panel.getByLabel('Email').fill(email)
+  await panel.getByLabel('Role').selectOption({ label: role })
+  await panel.getByRole('button', { name: 'Add person' }).click()
+}
+
+async function signedInPage(browser: Browser, email: string, path: string): Promise<Page> {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await page.goto(path)
+  await signIn(page, email)
+  return page
+}
+
+// One super admin account drives this file, so its tests run in order on one project.
+test.describe.configure({ mode: 'serial' })
+
+test.describe('super admin companies', () => {
+  const stamp = Date.now().toString(36)
+  const name = `E2E Tennis ${stamp}`
+  const slug = `e2e-tennis-${stamp}`
+
+  test.skip(({ isMobile }) => isMobile, 'one super admin MFA enrolment per run (desktop only)')
+  test.skip(() => !localDbAvailable(), 'needs the local Supabase stack')
+
+  test.beforeAll(() => {
+    if (localDbAvailable()) removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
+  })
+
+  test.afterAll(() => {
+    if (!localDbAvailable()) return
+    deleteCompany(slug)
+    deleteInvitedUsers()
+  })
+
+  test('create a tennis-only company; its console shows tennis only; suspend blocks members', async ({
+    page,
+    browser,
+  }) => {
+    await signInSuperAdmin(page, '/admin/companies')
+    await expect(page).toHaveURL(/\/admin\/companies$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Companies' })).toBeVisible()
+    await expect(page.getByRole('table', { name: 'Companies' })).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    // Create the company with Tennis only.
+    await page.getByRole('button', { name: 'New company' }).first().click()
+    const panel = page.getByRole('dialog', { name: 'New company' })
+    await panel.getByLabel('Company name').fill(name)
+    await expect(panel.getByLabel(/Web address/)).toHaveValue(slug)
+    await panel.getByLabel(/Max users/).fill('2')
+    await panel.getByRole('group', { name: 'Features' }).getByLabel('Tennis').check()
+    await expectNoAxeViolations(page)
+    await panel.getByRole('button', { name: 'Create company' }).click()
+    await expect(page.getByText('Company created')).toBeVisible()
+
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await expect(row).toContainText('Tennis')
+    await expect(row).not.toContainText('Gym')
+    await expect(row).toContainText('0 / 2')
+
+    // Add two existing accounts (owner, member) through the Edge Function; the third is refused.
+    await row.getByRole('link', { name: `Users of ${name}` }).click()
+    await expect(page.getByRole('heading', { level: 1, name: `${name} users` })).toBeVisible()
+    await expect(page.getByText('No people yet')).toBeVisible()
+    await addPerson(page, 'E2E Owner', 'e2e-owner@example.test', 'Owner')
+    await expect(page.getByText('E2E Owner added to ' + name)).toBeVisible()
+    await addPerson(page, 'E2E Member', 'e2e-member@example.test', 'Member')
+    await expect(page.getByText('E2E Member added to ' + name)).toBeVisible()
+    await expect(page.getByText(/2\s*of\s*2 users/)).toBeVisible()
+    await expect(page.getByText('Limit reached')).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    await addPerson(page, 'E2E Extra', `e2e-invite-${stamp}@example.test`, 'Coach')
+    const addPanel = page.getByRole('dialog', { name: 'Add a person' })
+    await expect(addPanel.getByRole('alert')).toContainText(
+      'This company has reached its 2-user limit.',
+    )
+    await expectNoAxeViolations(page)
+    await addPanel.getByRole('button', { name: 'Cancel' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Discard this person?' })
+      .getByRole('button', { name: 'Discard' })
+      .click()
+    await page.getByRole('link', { name: 'All companies' }).click()
+
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    const nav = owner.getByRole('navigation', { name: /Club console/ })
+    await expect(nav.getByRole('link', { name: 'Tennis' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Gym' })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: 'Pickleball' })).toHaveCount(0)
+    await owner.goto(`/app/${slug}/facilities/gym`)
+    await expect(
+      owner.getByRole('heading', { level: 1, name: 'Feature not available' }),
+    ).toBeVisible()
+    await expect(owner.getByText('This feature isn’t turned on for your club')).toBeVisible()
+
+    // The owner sees their team and usage, read-only: no way to add people.
+    await owner.goto(`/app/${slug}/settings/staff`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Staff & roles' })).toBeVisible()
+    await expect(owner.getByText('E2E Member')).toBeVisible()
+    await expect(owner.getByText(/2\s*of\s*2 users/)).toBeVisible()
+    await expect(owner.getByRole('button', { name: /add/i })).toHaveCount(0)
+    await expectNoAxeViolations(owner)
+
+    // Session 008: the owner brands the club; the member app picks it up.
+    await owner.goto(`/app/${slug}/settings`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
+    await owner.getByLabel('Brand colour', { exact: true }).fill('#16A34A')
+    await owner.getByLabel(/Upload logo/).setInputFiles({
+      name: 'logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(TINY_PNG, 'base64'),
+    })
+    await expect(owner.getByRole('img', { name: 'Club logo preview' })).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await owner.getByRole('button', { name: 'Save changes' }).first().click()
+    await expect(owner.getByText('Changes saved')).toBeVisible()
+    // #16A34A is too light on white, so the light theme uses the darkened #117E39.
+    await expect.poll(() => primaryColor(owner)).toBe('#117e39')
+
+    await owner.goto(`/app/${slug}/settings/booking`)
+    await owner.getByLabel('Booking window').fill('30')
+    await owner.getByRole('button', { name: 'Save changes' }).click()
+    await expect(owner.getByText('Changes saved')).toBeVisible()
+    await expectNoAxeViolations(owner)
+
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await expect.poll(() => primaryColor(member)).toBe('#117e39')
+    await expect(member.locator('header img')).toBeVisible()
+
+    // Suspend: confirm, then the member sees the neutral unavailable page.
+    await row.getByRole('button', { name: `Edit ${name}` }).click()
+    const edit = page.getByRole('dialog', { name: `Edit ${name}` })
+    await edit.getByRole('button', { name: 'Suspend company' }).click()
+    const confirm = page.getByRole('alertdialog', { name: `Suspend ${name}?` })
+    await expectNoAxeViolations(page)
+    await confirm.getByRole('button', { name: 'Suspend company' }).click()
+    await expect(page.getByText('Company suspended')).toBeVisible()
+    await expect(edit.getByText('This company is suspended.')).toBeVisible()
+
+    await member.reload()
+    await expect(
+      member.getByRole('heading', { name: 'This club is temporarily unavailable' }),
+    ).toBeVisible()
+
+    // Reactivate restores access with nothing lost.
+    await edit.getByRole('button', { name: 'Reactivate company' }).click()
+    await page
+      .getByRole('alertdialog', { name: `Reactivate ${name}?` })
+      .getByRole('button', { name: 'Reactivate company' })
+      .click()
+    await expect(page.getByText('Company reactivated')).toBeVisible()
+    await member.reload()
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await expect(member.getByRole('heading', { level: 1, name })).toBeVisible()
+
+    await owner.context().close()
+    await member.context().close()
+  })
+
+  test('support view opens the club console read-only and is recorded', async ({ page }) => {
+    await signInSuperAdmin(page, '/admin/companies')
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await row.getByRole('link', { name: `Open ${name} in support view` }).click()
+    await expect(page.getByText(/Support view, read only\./)).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Support view' })
+    await expect(nav.getByRole('link', { name: 'Tennis' })).toBeVisible()
+    await nav.getByRole('link', { name: 'Settings' }).click()
+    await page.getByRole('link', { name: 'Staff & roles' }).click()
+    await expect(page.getByText('e2e-member@example.test')).toBeVisible()
+    await expect(page.getByRole('button', { name: /add/i })).toHaveCount(0)
+    await expectNoAxeViolations(page)
+    expect(supportVisitsFor(slug)).toBeGreaterThan(0)
+    await page.getByRole('link', { name: 'Leave support view' }).click()
+    await expect(page).toHaveURL(/\/admin\/companies$/)
+  })
+
+  test('the companies list works on a 360px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await signInSuperAdmin(page, '/admin/companies')
+    await expect(page.getByRole('heading', { level: 1, name: 'Companies' })).toBeVisible()
+    await expect(page.getByRole('row').filter({ hasText: slug })).toBeVisible()
+    await expectNoAxeViolations(page)
+  })
+})

@@ -11,27 +11,48 @@ import {
   SettingsPage,
   SettingsSection,
 } from '@/components/ui/settings'
+import { ErrorState, Skeleton } from '@/components/ui/states'
 import { UnsavedChangesGuard } from '@/components/ui/unsaved-changes'
 import { useCurrentOrg } from '@/features/auth/current-org'
+import { BrandingPanel } from '@/features/org-settings/components/BrandingPanel'
+import { useOrgSettings } from '@/features/org-settings/hooks'
+import { useCanEditSettings } from '@/features/org-settings/permissions'
 import { usePageTitle } from '@/hooks/use-page-title'
 import type { ThemePreference } from '@/lib/theme'
 
-/**
- * Club settings → General. Club details are read-only here; editing them arrives with company
- * settings (session 008).
- */
+/** Club settings → General: club details and branding, locale, and this device's theme. */
 export function GeneralSettingsPage() {
   const org = useCurrentOrg()
   usePageTitle('General settings')
   const { preference } = useTheme()
+  const settings = useOrgSettings(org.orgId)
+  const canEdit = useCanEditSettings()
 
   return (
-    <SettingsPage title="General" subtitle="Your club’s details and how this console looks.">
-      <SettingsSection title="Club details" description="Set by the platform team.">
+    <SettingsPage
+      title="General"
+      subtitle="Your club’s details, branding and how this console looks."
+    >
+      {settings.isPending ? (
+        <Skeleton className="h-72 w-full" />
+      ) : settings.isError ? (
+        <ErrorState
+          message="Couldn’t load your club’s settings."
+          onRetry={() => void settings.refetch()}
+        />
+      ) : (
+        <BrandingPanel
+          orgId={org.orgId}
+          clubName={org.name}
+          settings={settings.data}
+          canEdit={canEdit}
+        />
+      )}
+      <SettingsSection
+        title="Locale"
+        description="Set by the platform team. Contact them to change it."
+      >
         <Panel>
-          <PanelRow label="Club name" help="Shown to members in the app.">
-            <p className="text-sm">{org.name}</p>
-          </PanelRow>
           <PanelRow label="Club ID" help="Use this when you contact support." controlId="club-id">
             <CopyField id="club-id" value={org.slug} label="Club ID" />
           </PanelRow>

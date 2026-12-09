@@ -2,7 +2,7 @@
 type: issues
 tags: [core, type/issue]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Issues
 > Bugs, risks and open questions. ID format `ISS-###`. Move to Resolved with the fixing commit. Template: [[tpl-issue]].
@@ -58,13 +58,22 @@ updated: 2026-12-03
 - **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
 - How long to keep audit rows (RA 10173)? Today they are kept forever; any deletion would need a reviewed migration.
 
-### ISS-014
-- **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
-- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
-- Support views are logged only when the admin console calls `log_support_view()`; RLS still lets the super admin read company tables directly. Fix in session 007: serve support reads through definer RPCs that log, or limit super-admin reads to companies with a recent support_view row.
+### ISS-015
+- **Type:** bug-risk · **Severity:** low · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-09 in [[2026-12-09-company-users-and-support]]
+- If a company fills up between the Edge Function's pre-check and the insert, a brand-new person is invited but not added (409 shown). Their account exists with no club. Retrying after freeing a seat finds and adds them. Fix later: invite only after the insert, or clean up unused invites with pg_cron.
+
+### ISS-016
+- **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-09 in [[2026-12-09-company-users-and-support]]
+- The super admin can change the last owner's role or remove their access, leaving a club with no owner. Should the database refuse that? Default built: allowed (super admin only).
 
 ## In progress
 _none_
 
 ## Resolved
-_none_
+### ISS-014
+- **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
+- **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
+- Support views are logged only when the admin console calls `log_support_view()`; RLS still lets the super admin read company tables directly. Fix in session 007: serve support reads through definer RPCs that log, or limit super-admin reads to companies with a recent support_view row.
+- **Resolved:** 2026-12-09 in `cd1ffa2` — `has_support_access()` gates super admin reads of company people on a support visit logged in the last 30 minutes ([[decisions#ADR-011]]).

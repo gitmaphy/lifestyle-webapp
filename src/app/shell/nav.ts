@@ -2,12 +2,13 @@ import {
   CalendarDays,
   ClipboardList,
   Building2,
+  Dumbbell,
   Home,
+  LandPlot,
   LayoutDashboard,
   Settings,
   User,
   Users,
-  Warehouse,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -27,15 +28,31 @@ export function adminNav(): NavItem[] {
   ]
 }
 
-/** Company console nav. Feature pages appear only when the club has a feature enabled (ADR-005). */
-export function consoleNav(slug: string, enabledFeatures: readonly string[]): NavItem[] {
-  const base = `/app/${slug}`
+/** Icon per facility type; new types get the generic court icon until they have their own. */
+export function facilityIcon(key: string): LucideIcon {
+  return key === 'gym' ? Dumbbell : LandPlot
+}
+
+/**
+ * Company console nav. Each enabled feature gets its own entry, and disabled features never
+ * appear (ADR-005). `base` is `/app/:slug` (or the support view path); `featureName` turns a
+ * facility type key into its display name.
+ */
+export function consoleNav(
+  base: string,
+  enabledFeatures: readonly string[],
+  featureName: (key: string) => string = (key) => key,
+): NavItem[] {
   const items: NavItem[] = [{ to: base, label: 'Dashboard', icon: LayoutDashboard, end: true }]
   if (enabledFeatures.length > 0) {
-    items.push(
-      { to: `${base}/bookings`, label: 'Bookings', icon: CalendarDays },
-      { to: `${base}/facilities`, label: 'Facilities', icon: Warehouse },
-    )
+    items.push({ to: `${base}/bookings`, label: 'Bookings', icon: CalendarDays })
+    for (const key of enabledFeatures) {
+      items.push({
+        to: `${base}/facilities/${key}`,
+        label: featureName(key),
+        icon: facilityIcon(key),
+      })
+    }
   }
   items.push(
     { to: `${base}/members`, label: 'Members', icon: Users },

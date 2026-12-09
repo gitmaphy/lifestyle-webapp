@@ -2,7 +2,7 @@
 type: schema
 tags: [core]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Schema
 > Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 57321, DB 57322.
@@ -60,3 +60,33 @@ updated: 2026-12-03
 - `org_members` org_id/user_id cannot change (`org_members_org_id_fixed`).
 - RPC `log_support_view(org_id, reason?)`: super admin + aal2; deduped per 5 minutes.
 - Read: super admin all; owner/admin own company.
+
+## Support access (ISS-014, 2026-12-09)
+- Migration `20261209000000_support_access.sql`. `has_support_access(org_id)` (definer): super admin + aal2 + own `support_view` audit row for that company within 30 minutes. Partial index `audit_log_support_view_idx`.
+- `profiles` read: self; owner/admin/staff of a company where the user is active; super admin with support access to a company the user belongs to. No super admin update policy.
+- Rule for new tables: super admin read of people/activity data = `has_support_access(org_id)`, not `is_super_admin()` ([[decisions#ADR-011]]).
+
+## Company admin RPCs (session 006)
+- Migration `20261209010000_admin_companies.sql`. All definer, `search_path = ''`, guarded by `private.require_super_admin()` (42501), granted to authenticated only.
+- `admin_list_companies()` → id, slug, name, status, paid_until, timezone, currency, max_users, users_used, enabled_features, created_at, version (latest change to the company or its features, from `private.company_version`).
+- `admin_upsert_company(org_id?, name, slug, timezone, currency, max_users?, features[], expected_version?)` → id. One transaction. Slug and currency fixed after creation (22023). Stale `expected_version` → 40001.
+- `admin_set_org_features(org_id, features[])`: the list is exactly what's enabled; others set `enabled = false`, never deleted; unknown key → 22023.
+- `admin_set_max_users(org_id, max_users?)`: null = no limit; lowering below use removes no one (trigger blocks new users).
+- `admin_set_org_status(org_id, status)`: status only, no data touched.
+- `admin_list_timezones()`: names the DB accepts (UTC + Area/City).
+
+## Company users (session 007)
+- Migration `20261209020000_company_users.sql`. Definer, `search_path = ''`.
+- `org_users(org_id)` → user_id, full_name, email, role, status, created_at. Owner/admin/staff of the company, or super admin with `has_support_access` (emails only to the super admin; otherwise 42501, hint `support_visit_required` for the super admin).
+- `org_user_usage(org_id)` → users_used, max_users. Owner/admin or super admin.
+- `admin_add_org_member(org_id, user_id, role, full_name?)`: super admin only; already a member → 23505 hint `already_member`; limit trigger → P0001 hint `org_user_limit_reached`; fills `profiles.full_name` only when empty.
+- `admin_check_can_add_org_member(org_id)`: pre-check before an invite (same errors).
+- `admin_set_org_member_role(org_id, user_id, role)`, `admin_set_org_member_status(org_id, user_id, status)`: super admin only; reactivation goes through the limit trigger.
+- Service role only: `service_find_user_id_by_email(email)`, `service_rate_limit_hit(key, max, window_seconds)` on `private.rate_limits` (fixed window, rows older than a day removed).
+- Edge Function `admin-add-org-user` ([[decisions#ADR-012]]), `verify_jwt = true`.
+
+## org_settings (session 008)
+- Migration `20261209030000_org_settings.sql`. One row per company (trigger on `organizations` insert + back-fill). Columns: brand_color (`#rrggbb` or null), logo_path (`<org_id>/logo-<ms>.(png|jpg|webp)`, own folder only), advance_days 1–365 (14), cancel_cutoff_hours 0–168 (24), max_hours_per_day 1–24 (2), multi_day_enabled (false), pending_hold_minutes 5–60 (10). Defaults [Confirm ISS-004].
+- RLS: select for members of the company and the super admin; no insert/update/delete grants. Audited (`org_settings_audit`).
+- `update_org_branding(org_id, name, brand_color?, logo_path?, expected_version)` and `update_org_booking_rules(org_id, …, expected_version)` → new version. Owner/admin of an active company (42501, hint `org_inactive` when suspended); stale version → 40001 hint `settings_changed`.
+- Storage bucket `branding`: public, 1 MB, PNG/JPEG/WebP. Policies select/insert/update/delete via `public.can_manage_branding_object(name)` (owner/admin of the active company named by the first folder).

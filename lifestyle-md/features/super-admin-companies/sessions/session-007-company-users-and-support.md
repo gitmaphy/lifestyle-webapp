@@ -3,12 +3,12 @@ type: session-prompt
 feature: super-admin-companies
 session: "007"
 milestone: M2
-status: planned
+status: done
 branch: feat/super-admin-company-users
 depends-on: ["006"]
-tags: [type/session-prompt, feature/super-admin-companies, status/planned]
+tags: [type/session-prompt, feature/super-admin-companies, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 007 — Super admin: add company users, enforce max users, support view
 

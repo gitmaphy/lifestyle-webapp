@@ -3,12 +3,12 @@ type: session-prompt
 feature: super-admin-companies
 session: "006"
 milestone: M2
-status: planned
+status: done
 branch: feat/super-admin-companies
 depends-on: ["003", "004", "005"]
-tags: [type/session-prompt, feature/super-admin-companies, status/planned]
+tags: [type/session-prompt, feature/super-admin-companies, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 006 — Super admin: companies, features and user limits
 
@@ -60,6 +60,6 @@ Zod schemas shared with RPC input validation; lowering `max_users` below current
 - [[issues#ISS-005]] platform plans (skip plan picker until answered)
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-companies-console]] — done (also closed [[issues#ISS-014]] first)
 
 ← [[session-005-audit-log-core]] · [[session-plan]] · [[session-007-company-users-and-support]] →

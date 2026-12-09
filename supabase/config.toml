@@ -385,6 +385,10 @@ inspector_port = 8093
 # The Deno major version to use.
 deno_version = 2
 
+# Super admin → add a user to a company (session 007). Requires a signed-in caller's JWT.
+[functions.admin-add-org-user]
+verify_jwt = true
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
