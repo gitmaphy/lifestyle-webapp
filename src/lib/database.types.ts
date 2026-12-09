@@ -245,6 +245,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_support_access: { Args: { p_org_id: string }; Returns: boolean }
       is_org_member: { Args: { p_org_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
       log_support_view: {
