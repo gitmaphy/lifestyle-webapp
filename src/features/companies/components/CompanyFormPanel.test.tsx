@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { GENERIC_CONFIG } from '@/features/facility-types/config'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -17,9 +18,9 @@ vi.mock('../api', async (importOriginal) => {
 })
 
 const types = [
-  { key: 'gym', name: 'Gym' },
-  { key: 'tennis', name: 'Tennis' },
-  { key: 'pickleball', name: 'Pickleball' },
+  { key: 'gym', name: 'Gym', config: GENERIC_CONFIG },
+  { key: 'tennis', name: 'Tennis', config: GENERIC_CONFIG },
+  { key: 'pickleball', name: 'Pickleball', config: GENERIC_CONFIG },
 ]
 
 const clubA: Company = {

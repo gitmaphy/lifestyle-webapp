@@ -48,6 +48,54 @@ export type Database = {
         }
         Relationships: []
       }
+      facilities: {
+        Row: {
+          active: boolean
+          created_at: string
+          facility_type: string
+          id: string
+          location: string | null
+          name: string
+          org_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          facility_type: string
+          id?: string
+          location?: string | null
+          name: string
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          facility_type?: string
+          id?: string
+          location?: string | null
+          name?: string
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facilities_org_id_facility_type_fkey"
+            columns: ["org_id", "facility_type"]
+            isOneToOne: false
+            referencedRelation: "org_features"
+            referencedColumns: ["org_id", "facility_type"]
+          },
+          {
+            foreignKeyName: "facilities_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       facility_types: {
         Row: {
           active: boolean
@@ -280,6 +328,88 @@ export type Database = {
         }
         Relationships: []
       }
+      resource_blocks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          during: unknown
+          id: string
+          org_id: string
+          reason: string
+          resource_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          during: unknown
+          id?: string
+          org_id: string
+          reason: string
+          resource_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          during?: unknown
+          id?: string
+          org_id?: string
+          reason?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_blocks_resource_id_org_id_fkey"
+            columns: ["resource_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      resources: {
+        Row: {
+          active: boolean
+          attributes: Json
+          created_at: string
+          facility_id: string
+          id: string
+          name: string
+          org_id: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          attributes?: Json
+          created_at?: string
+          facility_id: string
+          id?: string
+          name: string
+          org_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          attributes?: Json
+          created_at?: string
+          facility_id?: string
+          id?: string
+          name?: string
+          org_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resources_facility_id_org_id_fkey"
+            columns: ["facility_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "facilities"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -361,6 +491,16 @@ export type Database = {
         Returns: string
       }
       can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
+      facility_manageable: {
+        Args: { p_facility_type: string; p_org_id: string }
+        Returns: boolean
+      }
+      facility_manageable_by_id: {
+        Args: { p_facility_id: string }
+        Returns: boolean
+      }
+      facility_readable: { Args: { p_facility_id: string }; Returns: boolean }
+      facility_type_config_valid: { Args: { p_config: Json }; Returns: boolean }
       has_org_role: {
         Args: {
           p_org_id: string
@@ -415,6 +555,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
       service_find_user_id_by_email: {
         Args: { p_email: string }
         Returns: string

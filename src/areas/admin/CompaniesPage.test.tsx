@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { GENERIC_CONFIG } from '@/features/facility-types/config'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '@/features/auth/api'
@@ -63,9 +64,9 @@ beforeEach(() => {
   auth.isPlatformAdmin.mockResolvedValue(true)
   auth.getAssuranceLevel.mockResolvedValue({ current: 'aal2', next: 'aal2' })
   types.listFacilityTypes.mockResolvedValue([
-    { key: 'gym', name: 'Gym' },
-    { key: 'tennis', name: 'Tennis' },
-    { key: 'pickleball', name: 'Pickleball' },
+    { key: 'gym', name: 'Gym', config: GENERIC_CONFIG },
+    { key: 'tennis', name: 'Tennis', config: GENERIC_CONFIG },
+    { key: 'pickleball', name: 'Pickleball', config: GENERIC_CONFIG },
   ])
   companies.listTimezones.mockResolvedValue(['Asia/Manila', 'UTC'])
 })

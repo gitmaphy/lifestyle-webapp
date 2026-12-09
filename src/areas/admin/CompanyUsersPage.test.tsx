@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { GENERIC_CONFIG } from '@/features/facility-types/config'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '@/features/auth/api'
@@ -86,7 +87,9 @@ beforeEach(() => {
   auth.fetchMyOrgs.mockResolvedValue([])
   auth.isPlatformAdmin.mockResolvedValue(true)
   auth.getAssuranceLevel.mockResolvedValue({ current: 'aal2', next: 'aal2' })
-  types.listFacilityTypes.mockResolvedValue([{ key: 'tennis', name: 'Tennis' }])
+  types.listFacilityTypes.mockResolvedValue([
+    { key: 'tennis', name: 'Tennis', config: GENERIC_CONFIG },
+  ])
   companies.listCompanies.mockResolvedValue([clubA])
   companies.listTimezones.mockResolvedValue(['Asia/Manila'])
   users.logSupportView.mockResolvedValue()

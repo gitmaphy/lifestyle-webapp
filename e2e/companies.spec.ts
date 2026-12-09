@@ -223,6 +223,92 @@ test.describe('super admin companies', () => {
     await member.context().close()
   })
 
+  test('facilities: a pickleball hall with 4 courts hides when the feature is off and returns unchanged', async ({
+    page,
+    browser,
+  }) => {
+    await signInSuperAdmin(page, '/admin/companies')
+    const row = page.getByRole('row').filter({ hasText: slug })
+
+    const setPickleball = async (on: boolean) => {
+      await row.getByRole('button', { name: `Edit ${name}` }).click()
+      const edit = page.getByRole('dialog', { name: `Edit ${name}` })
+      await edit.getByRole('group', { name: 'Features' }).getByLabel('Pickleball').setChecked(on)
+      await edit.getByRole('button', { name: 'Save changes' }).click()
+      await expect(page.getByText('Changes saved').first()).toBeVisible()
+      await expect(edit).toBeHidden()
+    }
+    await setPickleball(true)
+
+    // The owner adds a facility with four courts and blocks one for maintenance.
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner
+      .getByRole('navigation', { name: /Club console/ })
+      .getByRole('link', { name: 'Pickleball' })
+      .click()
+    await expect(owner.getByRole('heading', { level: 1, name: 'Pickleball' })).toBeVisible()
+    await expect(owner.getByText('No facilities yet')).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await owner.getByRole('button', { name: 'Add facility' }).first().click()
+    const facilityPanel = owner.getByRole('dialog', { name: 'Add a pickleball facility' })
+    await facilityPanel.getByLabel('Name').fill('Pickleball Hall')
+    await facilityPanel.getByLabel(/Location/).fill('Level 2')
+    await expectNoAxeViolations(owner)
+    await facilityPanel.getByRole('button', { name: 'Add facility' }).click()
+    await expect(owner.getByRole('heading', { level: 1, name: 'Pickleball Hall' })).toBeVisible()
+    await expect(owner.getByText('Add your first court')).toBeVisible()
+
+    for (const n of ['1', '2', '3', '4']) {
+      await owner.getByRole('button', { name: 'Add court' }).first().click()
+      const courtPanel = owner.getByRole('dialog', { name: 'Add a court' })
+      await courtPanel.getByLabel('Name').fill(`Court ${n}`)
+      await courtPanel.getByLabel('Surface').selectOption('Sport tiles')
+      await courtPanel.getByLabel('Indoor').selectOption({ label: 'Yes' })
+      if (n === '1') await expectNoAxeViolations(owner)
+      await courtPanel.getByRole('button', { name: 'Add court' }).click()
+      await expect(courtPanel).toBeHidden()
+      await expect(owner.getByRole('cell', { name: `Court ${n}`, exact: true })).toBeVisible()
+    }
+    const courts = owner.getByRole('table', { name: 'Courts in Pickleball Hall' })
+    await expect(courts.getByRole('row')).toHaveCount(5)
+    await expect(courts.getByText('Sport tiles · Indoor')).toHaveCount(4)
+
+    await owner.getByRole('button', { name: 'Block time on Court 2' }).click()
+    const blockPanel = owner.getByRole('dialog', { name: 'Block time' })
+    await blockPanel.getByLabel('Start date').fill('2099-01-10')
+    await blockPanel.getByLabel('End date').fill('2099-01-10')
+    await blockPanel.getByLabel('Reason').fill('Resurfacing')
+    await expectNoAxeViolations(owner)
+    await blockPanel.getByRole('button', { name: 'Add block' }).click()
+    const blocks = owner.getByRole('table', { name: 'Upcoming blocks in Pickleball Hall' })
+    await expect(blocks).toContainText('Sat, Jan 10, 8:00 AM → 12:00 PM')
+    await expect(blocks).toContainText('Resurfacing')
+    await expectNoAxeViolations(owner)
+    const facilityUrl = owner.url()
+
+    // The super admin turns pickleball off: hidden everywhere, nothing deleted.
+    await setPickleball(false)
+    await owner.reload()
+    await expect(
+      owner.getByRole('heading', { level: 1, name: 'Feature not available' }),
+    ).toBeVisible()
+    await expect(
+      owner
+        .getByRole('navigation', { name: /Club console/ })
+        .getByRole('link', { name: 'Pickleball' }),
+    ).toHaveCount(0)
+
+    // Back on: the hall, its four courts and the block return exactly as they were.
+    await setPickleball(true)
+    await owner.goto(facilityUrl)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Pickleball Hall' })).toBeVisible()
+    await expect(courts.getByRole('row')).toHaveCount(5)
+    await expect(blocks).toContainText('Resurfacing')
+
+    await owner.context().close()
+  })
+
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })

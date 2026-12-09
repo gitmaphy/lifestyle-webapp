@@ -4,7 +4,8 @@ import { AdminHomePage } from '@/areas/admin/AdminHomePage'
 import { CompaniesPage } from '@/areas/admin/CompaniesPage'
 import { CompanyUsersPage } from '@/areas/admin/CompanyUsersPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
-import { FacilityFeaturePage } from '@/areas/console/FacilityFeaturePage'
+import { FacilityDetailPage } from '@/areas/console/facilities/FacilityDetailPage'
+import { FacilityFeaturePage } from '@/areas/console/facilities/FacilityFeaturePage'
 import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesSettingsPage'
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
@@ -112,6 +113,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: soonPage('Bookings') },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
+                  { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: soonPage('Members') },
                   {
                     path: 'settings',
@@ -137,6 +139,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: soonPage('Bookings') },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
+                  { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: soonPage('Members') },
                   {
                     path: 'settings',
