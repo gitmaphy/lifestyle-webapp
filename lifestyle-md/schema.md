@@ -84,3 +84,9 @@ updated: 2026-12-09
 - `admin_set_org_member_role(org_id, user_id, role)`, `admin_set_org_member_status(org_id, user_id, status)`: super admin only; reactivation goes through the limit trigger.
 - Service role only: `service_find_user_id_by_email(email)`, `service_rate_limit_hit(key, max, window_seconds)` on `private.rate_limits` (fixed window, rows older than a day removed).
 - Edge Function `admin-add-org-user` ([[decisions#ADR-012]]), `verify_jwt = true`.
+
+## org_settings (session 008)
+- Migration `20261209030000_org_settings.sql`. One row per company (trigger on `organizations` insert + back-fill). Columns: brand_color (`#rrggbb` or null), logo_path (`<org_id>/logo-<ms>.(png|jpg|webp)`, own folder only), advance_days 1–365 (14), cancel_cutoff_hours 0–168 (24), max_hours_per_day 1–24 (2), multi_day_enabled (false), pending_hold_minutes 5–60 (10). Defaults [Confirm ISS-004].
+- RLS: select for members of the company and the super admin; no insert/update/delete grants. Audited (`org_settings_audit`).
+- `update_org_branding(org_id, name, brand_color?, logo_path?, expected_version)` and `update_org_booking_rules(org_id, …, expected_version)` → new version. Owner/admin of an active company (42501, hint `org_inactive` when suspended); stale version → 40001 hint `settings_changed`.
+- Storage bucket `branding`: public, 1 MB, PNG/JPEG/WebP. Policies select/insert/update/delete via `public.can_manage_branding_object(name)` (owner/admin of the active company named by the first folder).

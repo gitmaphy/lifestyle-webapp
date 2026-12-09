@@ -21,7 +21,7 @@ One deployment + one Supabase project (plus staging). `org_id` on every tenant t
 `organizations.status` + `paid_until`; suspended = read-only + neutral page, never data loss. Platform pricing [Confirm].
 
 ## Architecture & Schema (summary)
-See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Session 005: append-only `audit_log` + `log_support_view()` (attach `private.audit_row_change` to new privileged tables; server code sets `app.actor_id`). ISS-014 fix: super admin reads company people only with `has_support_access(org_id)` (logged support visit, 30 min) ([[decisions#ADR-011]]). Session 006: company writes only via `admin_*` RPCs; slug and currency fixed after creation; edit version token refuses stale saves. Session 007: users added only via Edge Function `admin-add-org-user` (caller JWT; service role only for lookup/invite/rate limit, [[decisions#ADR-012]]); support view at `/admin/companies/:id/support`; run `npm run functions:serve` locally. Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
+See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, facility_types, organizations, org_members, org_features, `my_orgs()` RPC, user-limit trigger. Super admin needs MFA (aal2) in the DB. Session 005: append-only `audit_log` + `log_support_view()` (attach `private.audit_row_change` to new privileged tables; server code sets `app.actor_id`). ISS-014 fix: super admin reads company people only with `has_support_access(org_id)` (logged support visit, 30 min) ([[decisions#ADR-011]]). Session 006: company writes only via `admin_*` RPCs; slug and currency fixed after creation; edit version token refuses stale saves. Session 007: users added only via Edge Function `admin-add-org-user` (caller JWT; service role only for lookup/invite/rate limit, [[decisions#ADR-012]]); support view at `/admin/companies/:id/support`; run `npm run functions:serve` locally. Session 008: `org_settings` (branding + booking rules, owner/admin via RPCs), `branding` bucket, `BrandScope` applies the brand colour with a 4.5:1 guard. Planned: bookings use `tstzrange` + GiST exclusion constraint (no double-booking). Bookings only via `create_booking_group` RPC; multi-day bookings grouped in `booking_groups`.
 
 ## Booking & Money Rules
 Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency per company (default PHP [Confirm]). Timezone per company (default Asia/Manila [Confirm]). Payments provider [Confirm].
@@ -37,7 +37,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 **Bryan pushes and opens every PR. Claude commits locally only and hands over PR text.**
 
 ## Features (status)
-[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). [[audit-log]] core done (session 005; viewer in 025). [[super-admin-companies]] in progress (sessions 006–007 done: companies, features, max users, suspend/archive, company users, support view, read-only Staff & roles). Everything else planned. Build order: [[session-plan]].
+[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). [[design-system-and-theme]] in progress (session 004 done: tokens, light/dark theme, console + member shells, kits). [[audit-log]] core done (session 005; viewer in 025). [[super-admin-companies]] in progress (sessions 006–007 done: companies, features, max users, suspend/archive, company users, support view, read-only Staff & roles). [[company-settings]] in progress (session 008 done: branding, logo, booking rules, locale read-only). Everything else planned. Build order: [[session-plan]].
 
 ## Decisions (short)
 - [[decisions#ADR-001]] Single multi-tenant deployment with org_id everywhere.
@@ -56,9 +56,9 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later; ISS-012 bundle split later; ISS-013 audit retention [Confirm]. ISS-014 resolved 2026-12-09. ISS-015 invite/limit race (low); ISS-016 last owner can be demoted [Confirm].
 
 ## Next Steps
-1. Sessions 001–005 merged (PR #5). Bryan pushes `feat/super-admin-companies` (006) then `feat/super-admin-company-users` (007, built on 006) and opens the PRs.
-2. Confirm: console default theme ([[decisions#ADR-010]]), ISS-009 (members count toward max users?), ISS-016 (protect last owner?), owner MFA, ISS-013 audit retention.
-3. Next build: [[session-008-company-settings]].
+1. Sessions 001–005 merged (PR #5). Bryan pushes `feat/super-admin-companies` (006) then `feat/super-admin-company-users` (007, built on 006), then `feat/company-settings` (008, built on 007) and opens the PRs.
+2. Confirm: console default theme ([[decisions#ADR-010]]), ISS-009 (members count toward max users?), ISS-016 (protect last owner?), ISS-003 (who changes time zone/currency), ISS-004 (booking-rule defaults: built 14 d / 24 h / 2 h / multi-day off / 10 min), owner MFA, ISS-013 audit retention.
+3. Next build: [[session-009-facilities-and-courts]].
 
 ## My Preferences & Corrections
 - Bryan pushes and creates the PR on each build.

@@ -146,3 +146,17 @@ updated: 2026-12-02
 - Commit: 4bc428d feat(super-admin-companies): company users, user limit and read-only support view (local — Bryan pushes)
 - Issues: opened [[issues#ISS-015]], [[issues#ISS-016]]
 - Follow-ups: session 008 company settings; answers on ISS-009 and ISS-016
+
+## 2026-12-09 23:10 — Company settings, branding and booking rules (session 008)
+- Feature: [[company-settings]] · Session: [[2026-12-09-company-settings]] · Prompt: [[session-008-company-settings]]
+- Area(s): console, member
+- Type: feat + schema
+- What changed: `org_settings` + two settings RPCs + `branding` bucket; General (name, colour, logo), Locale read-only, Booking rules pages; brand colour and logo applied in console, support view and member app with a 4.5:1 guard
+- Files: supabase/migrations/20261209030000_org_settings.sql, supabase/tests/007_org_settings.test.sql, src/features/org-settings/**, src/lib/brand-color.ts, src/areas/console/settings/**, src/app/shell/layouts.tsx, src/app/shell/MemberShell.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 2 RPCs, 1 bucket, 4 storage policies; see [[schema]]
+- Tests: pgTAP 25 new (189 total), Vitest 22 new (175 total), Playwright branding flow with axe
+- Skills run: code-review (2 fixed), design:ux-copy (2 fixed), design:accessibility-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 726bc1e feat(company-settings): club branding, booking rules and brand colour in both apps (local — Bryan pushes)
+- Issues: none new; [[issues#ISS-003]] and [[issues#ISS-004]] defaults built, waiting for Bryan
+- Follow-ups: session 009 facilities and courts

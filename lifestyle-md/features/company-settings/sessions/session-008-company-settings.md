@@ -3,12 +3,12 @@ type: session-prompt
 feature: company-settings
 session: "008"
 milestone: M2
-status: planned
+status: done
 branch: feat/company-settings
 depends-on: ["006"]
-tags: [type/session-prompt, feature/company-settings, status/planned]
+tags: [type/session-prompt, feature/company-settings, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 008 — Company settings, branding and booking rules
 
@@ -59,6 +59,6 @@ Side-panel style forms; save disabled while pending; toasts.
 - [[issues#ISS-004]] defaults for cut-off and hold minutes
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-company-settings]]
 
 ← [[session-007-company-users-and-support]] · [[session-plan]] · [[session-009-facilities-and-courts]] →
