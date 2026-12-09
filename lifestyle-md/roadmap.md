@@ -10,7 +10,7 @@ updated: 2026-12-03
 ## M1 — Foundation
 - [~] [[platform-foundation]] (session 001 done) · [~] [[auth-and-roles]] (session 003 done) · [~] [[design-system-and-theme]] (session 004 done) · [~] [[audit-log]] (core done, session 005) · [~] [[super-admin-companies]] (sessions 006–007 done) · [~] [[company-settings]] (session 008 done)
 ## M2 — Platform & company setup
-- [ ] [[super-admin-companies]] · [ ] [[company-settings]] · [~] [[facilities-and-resources]] (session 009 done) · [ ] [[pricing-and-hours]]
+- [ ] [[super-admin-companies]] · [ ] [[company-settings]] · [~] [[facilities-and-resources]] (session 009 done) · [~] [[pricing-and-hours]] (session 010 done)
 ## M3 — Booking (core value)
 - [ ] [[court-booking]] (incl. multi-day) · [ ] [[notifications]]
 ## M4 — Memberships & gym

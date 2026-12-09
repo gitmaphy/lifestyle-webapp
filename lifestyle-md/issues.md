@@ -68,6 +68,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-09 in [[2026-12-09-company-users-and-support]]
 - The super admin can change the last owner's role or remove their access, leaving a club with no owner. Should the database refuse that? Default built: allowed (super admin only).
 
+### ISS-017
+- **Type:** question · **Severity:** medium · **Feature:** [[pricing-and-hours]]
+- **Found:** 2026-12-09 in [[2026-12-09-hours-and-prices]]
+- [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — built: anyone with an active role at the club (plan-based once memberships exist); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
+
 ## In progress
 _none_
 

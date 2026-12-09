@@ -13,6 +13,7 @@ export type Facility = {
   name: string
   location: string | null
   active: boolean
+  slotMinutes: number
 }
 
 export type Resource = {
@@ -39,9 +40,10 @@ type FacilityRow = {
   name: string
   location: string | null
   active: boolean
+  slot_minutes: number
 }
 
-const FACILITY_COLUMNS = 'id, org_id, facility_type, name, location, active'
+const FACILITY_COLUMNS = 'id, org_id, facility_type, name, location, active, slot_minutes'
 
 function toFacility(row: FacilityRow): Facility {
   return {
@@ -51,6 +53,7 @@ function toFacility(row: FacilityRow): Facility {
     name: row.name,
     location: row.location,
     active: row.active,
+    slotMinutes: row.slot_minutes,
   }
 }
 

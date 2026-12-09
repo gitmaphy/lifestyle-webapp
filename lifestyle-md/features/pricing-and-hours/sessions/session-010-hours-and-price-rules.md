@@ -3,12 +3,12 @@ type: session-prompt
 feature: pricing-and-hours
 session: "010"
 milestone: M2
-status: planned
+status: done
 branch: feat/pricing-hours
 depends-on: ["009"]
-tags: [type/session-prompt, feature/pricing-and-hours, status/planned]
+tags: [type/session-prompt, feature/pricing-and-hours, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 010 — Operating hours, slot length and price rules
 
@@ -60,6 +60,6 @@ Times shown "9:00 → 10:00 AM"; money via `Intl.NumberFormat` with org currency
 - Part-of-day boundaries (e.g. Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after)
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-hours-and-prices]]
 
 ← [[session-009-facilities-and-courts]] · [[session-plan]] · [[session-011-booking-engine]] →

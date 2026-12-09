@@ -98,3 +98,10 @@ updated: 2026-12-09
 - `resource_blocks` (id, org_id, resource_id, during tstzrange bounded and non-empty, reason 1–120, created_by). FK `(resource_id, org_id)` → resources. **Exclusion `resource_blocks_no_overlap`** (resource_id =, during &&).
 - Helpers (definer): `facility_readable(facility_id)`, `facility_manageable(org_id, type)`, `facility_manageable_by_id(facility_id)` (also requires active facility), `resource_manageable(resource_id)`.
 - RLS: select — super admin always; company members while the feature is enabled (archived facilities/courts only for owner/admin/staff); blocks for owner/admin/staff only. Insert/update facilities and courts, insert/delete blocks — owner/admin of an active club with the feature on. No deletes of facilities or courts (column grants). All three audited.
+
+## Opening hours and prices (session 010)
+- Migration `20261209050000_hours_and_prices.sql`. `facilities.slot_minutes` in (30, 60, 90, 120), default 60.
+- `operating_hours` (id, org_id, facility_id, weekday 1–7 ISO, open_time, close_time > open_time, 24:00 = midnight). Unique (facility_id, weekday); no row = closed.
+- enum `price_audience` (member, non_member). `price_rules` (id, org_id, facility_id, resource_id null = all courts, weekdays smallint[] ⊆ 1–7, start_time, end_time, audience, price_per_hour numeric(12,2) ≥ 0, label ≤ 40). Trigger `check_price_rule`: court in the same facility; no same-level overlap for the same audience (23P01, hint price_overlap), locks the facility row.
+- RLS: select with `facility_readable`; insert/update/delete with `facility_manageable_by_id`. Audited.
+- RPCs: `quote_price(org_id, resource_id, during tstzrange, user_id default null) → numeric` ([[decisions#ADR-014]]; errors 22023 hints invalid_range / unavailable / outside_hours / no_price; 42501 quoting for others unless owner/admin/staff). `get_facility_from_price(org_id, facility_type) → numeric | null` (caller's audience, feature gate). `set_facility_hours(facility_id, slot_minutes, hours jsonb)` (security invoker, replaces the week).

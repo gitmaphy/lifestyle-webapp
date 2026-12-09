@@ -75,3 +75,9 @@ updated: 2026-12-03
 - Options: (A) one table per type; (B) fixed columns on `resources` for every known detail; (C) `facility_types.config` jsonb describing the resource noun and its details, with `resources.attributes` jsonb checked against it.
 - Decision: C. Config = `{resource: {singular, plural}, attributes: [{key, label, type: select|boolean, options?}]}`, validated by a check constraint; a trigger rejects court details the type doesn't define. The app parses the same shape with Zod and builds the court form from it. Facilities reference `org_features (org_id, facility_type)`; RLS gates all company access on `org_feature_enabled`; disabling hides, never deletes.
 - Consequence: a new type is one `facility_types` row (super admin) plus enabling it per club; it uses the generic court icon until it gets its own. Details that need maths (e.g. capacity) will need a new attribute type and a migration.
+
+## ADR-014
+**2026-12-09 — Prices: per-minute, most specific rule wins, unpriced time can't be booked**
+- Context: session 010 needs one price source. Rules can overlap (court vs facility), bookings can cross peak and off-peak, and open time can be left unpriced.
+- Decision: `quote_price` in Postgres is the only price source. Price = sum over each minute of the rate that applies to it (court rule first, then facility rule), rounded to 2 decimals at the end. Two rules at the same level (same court or both facility-wide) for the same audience may not overlap (trigger, facility row locked). Open time with no price, or closed time, is refused — never free. Member price for anyone with an active role at the club until memberships exist [Confirm [[issues#ISS-017]]].
+- Consequence: the booking RPC (011) calls `quote_price` per item; the grid needs a batch variant. Changing hours or prices never touches existing bookings (they store their price).

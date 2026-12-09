@@ -174,3 +174,17 @@ updated: 2026-12-02
 - Commit: 49571b4 feat(facilities): facilities, courts and maintenance blocks per enabled feature (local — Bryan pushes)
 - Issues: none new
 - Follow-ups: session 010 hours and price rules; blocks vs bookings check in session 011
+
+## 2026-12-09 21:00 — Opening hours, slot length and prices (session 010)
+- Feature: [[pricing-and-hours]] · Session: [[2026-12-09-hours-and-prices]] · Prompt: [[session-010-hours-and-price-rules]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: hours, slot length and price rules with RLS; `quote_price` as the only price source ([[decisions#ADR-014]]); console hours editor and price list with gap warnings; slot generator and money helper
+- Files: supabase/migrations/20261209050000_hours_and_prices.sql, supabase/tests/009_hours_and_prices.test.sql, src/features/pricing/**, src/lib/slots.ts, src/lib/money.ts, src/areas/console/facilities/**, e2e/companies.spec.ts
+- Schema/RLS: 2 tables, 1 enum, 1 column, 3 RPCs, overlap trigger; see [[schema]]
+- Tests: pgTAP 33 new (259 total), Vitest 18 new (211 total), Playwright hours + price step with axe
+- Skills run: engineering:testing-strategy, code-review (no blocking findings, 1 follow-up), design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 2fc2cfb feat(pricing): opening hours, slot length and server-side price rules (local — Bryan pushes)
+- Issues: opened [[issues#ISS-017]]
+- Follow-ups: batch quote for the booking grid (011)

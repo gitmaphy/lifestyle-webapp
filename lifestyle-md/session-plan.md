@@ -31,7 +31,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 | 007 | [[session-007-company-users-and-support\|Super admin: add company users, enforce max users, support view]] | [[super-admin-companies]] | 006 | done |
 | 008 | [[session-008-company-settings\|Company settings, branding and booking rules]] | [[company-settings]] | 006 | done |
 | 009 | [[session-009-facilities-and-courts\|Facilities, courts and maintenance blocks]] | [[facilities-and-resources]] | 006 | done |
-| 010 | [[session-010-hours-and-price-rules\|Operating hours, slot length and price rules]] | [[pricing-and-hours]] | 009 | planned |
+| 010 | [[session-010-hours-and-price-rules\|Operating hours, slot length and price rules]] | [[pricing-and-hours]] | 009 | done |
 
 ## M3 — Booking (core value)
 
