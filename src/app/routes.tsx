@@ -5,6 +5,7 @@ import { CompaniesPage } from '@/areas/admin/CompaniesPage'
 import { CompanyUsersPage } from '@/areas/admin/CompanyUsersPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
 import { FacilityFeaturePage } from '@/areas/console/FacilityFeaturePage'
+import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesSettingsPage'
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
@@ -117,6 +118,7 @@ export const routes: RouteObject[] = [
                     element: <ConsoleSettingsLayout />,
                     children: [
                       { index: true, element: <GeneralSettingsPage /> },
+                      { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
                     ],
                   },
@@ -141,6 +143,7 @@ export const routes: RouteObject[] = [
                     element: <ConsoleSettingsLayout />,
                     children: [
                       { index: true, element: <GeneralSettingsPage /> },
+                      { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
                     ],
                   },

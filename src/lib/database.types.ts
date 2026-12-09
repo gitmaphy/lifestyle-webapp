@@ -149,6 +149,53 @@ export type Database = {
           },
         ]
       }
+      org_settings: {
+        Row: {
+          advance_days: number
+          brand_color: string | null
+          cancel_cutoff_hours: number
+          created_at: string
+          logo_path: string | null
+          max_hours_per_day: number
+          multi_day_enabled: boolean
+          org_id: string
+          pending_hold_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          advance_days?: number
+          brand_color?: string | null
+          cancel_cutoff_hours?: number
+          created_at?: string
+          logo_path?: string | null
+          max_hours_per_day?: number
+          multi_day_enabled?: boolean
+          org_id: string
+          pending_hold_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          advance_days?: number
+          brand_color?: string | null
+          cancel_cutoff_hours?: number
+          created_at?: string
+          logo_path?: string | null
+          max_hours_per_day?: number
+          multi_day_enabled?: boolean
+          org_id?: string
+          pending_hold_minutes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_settings_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
@@ -313,6 +360,7 @@ export type Database = {
         }
         Returns: string
       }
+      can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
       has_org_role: {
         Args: {
           p_org_id: string
@@ -374,6 +422,28 @@ export type Database = {
       service_rate_limit_hit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      update_org_booking_rules: {
+        Args: {
+          p_advance_days: number
+          p_cancel_cutoff_hours: number
+          p_expected_version: string
+          p_max_hours_per_day: number
+          p_multi_day_enabled: boolean
+          p_org_id: string
+          p_pending_hold_minutes: number
+        }
+        Returns: string
+      }
+      update_org_branding: {
+        Args: {
+          p_brand_color: string
+          p_expected_version: string
+          p_logo_path: string
+          p_name: string
+          p_org_id: string
+        }
+        Returns: string
       }
     }
     Enums: {

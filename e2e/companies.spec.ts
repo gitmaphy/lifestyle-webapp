@@ -21,6 +21,10 @@ async function signIn(page: Page, email: string) {
 }
 
 async function expectNoAxeViolations(page: Page) {
+  // Let entrance fades finish so colours are measured as people see them.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     // Toasts stacked behind the front one are hidden by fading out; axe can catch them
@@ -39,6 +43,18 @@ async function signInSuperAdmin(page: Page, path: string) {
   const secret = (await page.getByTestId('totp-secret').textContent()) ?? ''
   await page.getByLabel('6-digit code').fill(totp(secret))
   await page.getByRole('button', { name: 'Verify' }).click()
+}
+
+// 1×1 PNG used as a test logo.
+const TINY_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+/** The brand colour the page is using (CSS variable on <html>), lower case. */
+async function primaryColor(page: Page): Promise<string> {
+  const value = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--primary'),
+  )
+  return value.trim().toLowerCase()
 }
 
 async function addPerson(page: Page, fullName: string, email: string, role: string) {
@@ -150,8 +166,32 @@ test.describe('super admin companies', () => {
     await expect(owner.getByRole('button', { name: /add/i })).toHaveCount(0)
     await expectNoAxeViolations(owner)
 
+    // Session 008: the owner brands the club; the member app picks it up.
+    await owner.goto(`/app/${slug}/settings`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
+    await owner.getByLabel('Brand colour', { exact: true }).fill('#16A34A')
+    await owner.getByLabel(/Upload logo/).setInputFiles({
+      name: 'logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(TINY_PNG, 'base64'),
+    })
+    await expect(owner.getByRole('img', { name: 'Club logo preview' })).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await owner.getByRole('button', { name: 'Save changes' }).first().click()
+    await expect(owner.getByText('Changes saved')).toBeVisible()
+    // #16A34A is too light on white, so the light theme uses the darkened #117E39.
+    await expect.poll(() => primaryColor(owner)).toBe('#117e39')
+
+    await owner.goto(`/app/${slug}/settings/booking`)
+    await owner.getByLabel('Booking window').fill('30')
+    await owner.getByRole('button', { name: 'Save changes' }).click()
+    await expect(owner.getByText('Changes saved')).toBeVisible()
+    await expectNoAxeViolations(owner)
+
     const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
     await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await expect.poll(() => primaryColor(member)).toBe('#117e39')
+    await expect(member.locator('header img')).toBeVisible()
 
     // Suspend: confirm, then the member sees the neutral unavailable page.
     await row.getByRole('button', { name: `Edit ${name}` }).click()

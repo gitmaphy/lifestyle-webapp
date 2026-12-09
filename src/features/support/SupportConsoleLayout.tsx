@@ -10,6 +10,7 @@ import { CurrentOrgContext } from '@/features/auth/current-org'
 import type { MyOrg } from '@/features/auth/routing'
 import { useCompanies } from '@/features/companies/hooks'
 import { useSupportVisit } from '@/features/company-users/hooks'
+import { BrandScope } from '@/features/org-settings/BrandScope'
 import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
 import { ConsoleBasePathContext, SupportViewContext, supportViewPath } from './support-context'
 
@@ -65,6 +66,7 @@ export function SupportConsoleLayout() {
     <SupportViewContext.Provider value>
       <ConsoleBasePathContext.Provider value={base}>
         <CurrentOrgContext.Provider value={org}>
+          <BrandScope orgId={org.orgId} />
           <ConsoleShell
             areaLabel="Support view"
             nav={consoleNav(base, org.enabledFeatures, (key) => facilityTypeName(types.data, key))}

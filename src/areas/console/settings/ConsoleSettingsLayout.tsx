@@ -9,7 +9,13 @@ export function ConsoleSettingsLayout() {
     <SettingsLayout
       title="Settings"
       groups={[
-        { label: 'Configuration', links: [{ to: base, label: 'General' }] },
+        {
+          label: 'Configuration',
+          links: [
+            { to: base, label: 'General' },
+            { to: `${base}/booking`, label: 'Booking rules' },
+          ],
+        },
         { label: 'People', links: [{ to: `${base}/staff`, label: 'Staff & roles' }] },
       ]}
     >
