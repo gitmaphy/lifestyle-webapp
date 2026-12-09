@@ -2,28 +2,71 @@ import { execFileSync } from 'node:child_process'
 
 const CONTAINER = 'supabase_db_lifestyle-webapp'
 
-/**
- * Local stack only: clears the seeded super admin's MFA factors so the set-up flow can run.
- * Returns false when this project's local database container is not running.
- */
-export function resetSuperAdminMfa(): boolean {
+export const SEED_USERS = {
+  superAdmin: '10000000-0000-0000-0000-000000000001',
+  ops: '10000000-0000-0000-0000-000000000007',
+  e2eOwner: '10000000-0000-0000-0000-000000000008',
+  e2eMember: '10000000-0000-0000-0000-000000000009',
+} as const
+
+type SeedUserId = (typeof SEED_USERS)[keyof typeof SEED_USERS]
+
+/** Runs SQL as postgres in this project's local database container. Local stack only. */
+function psql(sql: string): void {
+  execFileSync(
+    'docker',
+    ['exec', CONTAINER, 'psql', '-U', 'postgres', '-q', '-v', 'ON_ERROR_STOP=1', '-c', sql],
+    {
+      stdio: 'pipe',
+    },
+  )
+}
+
+/** True when this project's local database container is running. */
+export function localDbAvailable(): boolean {
   try {
-    execFileSync(
-      'docker',
-      [
-        'exec',
-        CONTAINER,
-        'psql',
-        '-U',
-        'postgres',
-        '-q',
-        '-c',
-        "delete from auth.mfa_factors where user_id = '10000000-0000-0000-0000-000000000001'",
-      ],
-      { stdio: 'pipe' },
-    )
+    psql('select 1')
     return true
   } catch {
     return false
   }
+}
+
+/**
+ * Clears a seeded super admin's MFA factors so the set-up flow can run.
+ * Returns false when this project's local database container is not running.
+ */
+export function resetSuperAdminMfa(userId: SeedUserId = SEED_USERS.superAdmin): boolean {
+  try {
+    psql(`delete from auth.mfa_factors where user_id = '${userId}'`)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const SLUG = /^[a-z0-9-]{3,48}$/
+
+/**
+ * Stands in for session 007 (adding users is super-admin only and has no screen yet): makes a
+ * seeded test user a member of the company with this web address, after removing them from
+ * any company an earlier run created.
+ */
+export function addSeedUserToCompany(
+  userId: SeedUserId,
+  slug: string,
+  role: 'owner' | 'member',
+): void {
+  if (!SLUG.test(slug)) throw new Error('unexpected slug')
+  psql(
+    `delete from public.org_members where user_id = '${userId}';
+     insert into public.org_members (org_id, user_id, role)
+     select id, '${userId}', '${role}' from public.organizations where slug = '${slug}';`,
+  )
+}
+
+/** Removes a company an E2E run created (its audit rows stay: the log is append-only). */
+export function deleteCompany(slug: string): void {
+  if (!SLUG.test(slug)) throw new Error('unexpected slug')
+  psql(`delete from public.organizations where slug = '${slug}'`)
 }

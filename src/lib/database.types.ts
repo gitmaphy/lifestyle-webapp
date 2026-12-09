@@ -238,6 +238,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_companies: {
+        Args: never
+        Returns: {
+          created_at: string
+          currency: string
+          enabled_features: string[]
+          id: string
+          max_users: number
+          name: string
+          paid_until: string
+          slug: string
+          status: Database["public"]["Enums"]["org_status"]
+          timezone: string
+          users_used: number
+          version: string
+        }[]
+      }
+      admin_list_timezones: { Args: never; Returns: string[] }
+      admin_set_max_users: {
+        Args: { p_max_users: number; p_org_id: string }
+        Returns: undefined
+      }
+      admin_set_org_features: {
+        Args: { p_features: string[]; p_org_id: string }
+        Returns: undefined
+      }
+      admin_set_org_status: {
+        Args: {
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["org_status"]
+        }
+        Returns: undefined
+      }
+      admin_upsert_company: {
+        Args: {
+          p_currency: string
+          p_expected_version?: string
+          p_features: string[]
+          p_max_users: number
+          p_name: string
+          p_org_id: string
+          p_slug: string
+          p_timezone: string
+        }
+        Returns: string
+      }
       has_org_role: {
         Args: {
           p_org_id: string

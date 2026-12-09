@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
+import { CompaniesPage } from '@/areas/admin/CompaniesPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
+import { FacilityFeaturePage } from '@/areas/console/FacilityFeaturePage'
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
@@ -89,7 +91,7 @@ export const routes: RouteObject[] = [
                 element: <AdminLayout />,
                 children: [
                   { index: true, element: <AdminHomePage /> },
-                  { path: 'companies', element: soonPage('Companies') },
+                  { path: 'companies', element: <CompaniesPage /> },
                   { path: 'audit-log', element: soonPage('Audit log') },
                   { path: '*', element: soonPage('Page not found') },
                 ],
@@ -105,7 +107,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: soonPage('Bookings') },
-                  { path: 'facilities', element: soonPage('Facilities') },
+                  { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'members', element: soonPage('Members') },
                   {
                     path: 'settings',

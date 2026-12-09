@@ -10,6 +10,9 @@
 --   multi@example.test      staff at Club A and member at Club B (gets the club picker)
 --   nobody@example.test     signed-in user with no club
 --   paused@example.test     member of Paused Club (suspended)
+--   ops@example.test        second super admin, used only by the companies E2E (own MFA factor)
+--   e2e-owner@example.test  no club; the companies E2E adds them to the company it creates
+--   e2e-member@example.test no club; the companies E2E adds them to the company it creates
 
 -- Users ---------------------------------------------------------------------------------------
 with seed_users (id, email) as (
@@ -19,7 +22,10 @@ with seed_users (id, email) as (
     ('10000000-0000-0000-0000-000000000003'::uuid, 'member-a@example.test'),
     ('10000000-0000-0000-0000-000000000004'::uuid, 'multi@example.test'),
     ('10000000-0000-0000-0000-000000000005'::uuid, 'nobody@example.test'),
-    ('10000000-0000-0000-0000-000000000006'::uuid, 'paused@example.test')
+    ('10000000-0000-0000-0000-000000000006'::uuid, 'paused@example.test'),
+    ('10000000-0000-0000-0000-000000000007'::uuid, 'ops@example.test'),
+    ('10000000-0000-0000-0000-000000000008'::uuid, 'e2e-owner@example.test'),
+    ('10000000-0000-0000-0000-000000000009'::uuid, 'e2e-member@example.test')
 )
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -40,7 +46,9 @@ from auth.users u
 where u.email like '%@example.test';
 
 -- Platform ------------------------------------------------------------------------------------
-insert into public.platform_admins (user_id) values ('10000000-0000-0000-0000-000000000001');
+insert into public.platform_admins (user_id) values
+  ('10000000-0000-0000-0000-000000000001'),
+  ('10000000-0000-0000-0000-000000000007');
 
 -- Companies -----------------------------------------------------------------------------------
 insert into public.organizations (id, slug, name, status, max_users) values
