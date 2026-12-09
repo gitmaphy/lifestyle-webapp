@@ -27,7 +27,7 @@ See [[schema]]. Built: tenancy core (session 002): profiles, platform_admins, fa
 Price computed server-side from `price_rules`. Money `numeric(12,2)`, currency per company (default PHP [Confirm]). Timezone per company (default Asia/Manila [Confirm]). Payments provider [Confirm].
 
 ## Security & Data Privacy
-RLS default deny, org-scoped helpers, members never see who booked a slot. RA 10173 [Confirm jurisdiction]. MFA for super_admin (+ owners [Confirm]).
+RLS default deny, org-scoped helpers, members never see who booked a slot. Auth: email + password only, sign-ups off, MFA (TOTP) enforced for super admin in the DB and UI, per-device sign-out, generic auth errors. Local test accounts in `supabase/seed.sql`. RA 10173 [Confirm jurisdiction]. MFA for super_admin (+ owners [Confirm]).
 
 ## UI/Theme
 Consoles: Supabase Studio-style (icon rail, contextual sidebar, ⌘K, dense tables), light/dark/system toggle. Member booking follows ![[court-booking-reference.png|250]] — see [[court-booking]].
@@ -37,7 +37,7 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 **Bryan pushes and opens every PR. Claude commits locally only and hands over PR text.**
 
 ## Features (status)
-[[platform-foundation]] in progress (sessions 001 and 002 done). Everything else planned. Build order: [[session-plan]].
+[[platform-foundation]] in progress (sessions 001 and 002 done). [[auth-and-roles]] in progress (session 003 done: sign-in, MFA for super admin, role routing). Everything else planned. Build order: [[session-plan]].
 
 ## Decisions (short)
 - [[decisions#ADR-001]] Single multi-tenant deployment with org_id everywhere.
@@ -52,9 +52,9 @@ Conventional Commits; branches `feat/<feature>-<short>`; migrations only; regene
 See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not created; ISS-011 React 19 upgrade later.
 
 ## Next Steps
-1. Bryan merges the session 001 and 002 PRs (002 builds on 001).
+1. Session 001 merged (PR #1). Bryan pushes/merges sessions 002 and 003 (003 builds on 002).
 2. Bryan signs in the GitHub CLI (`gh auth login`) so Claude can open PRs; approve the CLAUDE.md PR-rule edits.
-3. Answer [[issues#ISS-009]] (members count toward max users?), then run [[session-003-auth-and-routing]].
+3. Answer [[issues#ISS-009]] (members count toward max users?); next build: [[session-004-tokens-and-shells]].
 4. Answer the other open [Confirm] items in [[issues]].
 
 ## My Preferences & Corrections
