@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "roadmap.md",
+                "file": "features/court-booking/sessions/session-014-staff-calendar.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "roadmap"
+              "title": "session-014-staff-calendar"
             }
           }
         ]
@@ -190,12 +190,12 @@
   },
   "active": "c2e60335a07b4009",
   "lastOpenFiles": [
-    "Home.md",
-    "decisions.md",
     "build-log.md",
-    "schema.md",
     "roadmap.md",
-    "memory.md",
-    "issues.md"
+    "decisions.md",
+    "issues.md",
+    "Home.md",
+    "schema.md",
+    "memory.md"
   ]
 }
