@@ -3,6 +3,7 @@ import {
   assignMembership,
   changeMembership,
   getMemberships,
+  getMyEntitlements,
   listMembers,
   listPlans,
   savePlan,
@@ -16,10 +17,15 @@ export const membershipKeys = {
   plans: (orgId: string) => ['memberships', orgId, 'plans'] as const,
   members: (orgId: string) => ['memberships', orgId, 'members'] as const,
   of: (orgId: string, userId: string) => ['memberships', orgId, 'of', userId] as const,
+  mine: (orgId: string) => ['memberships', orgId, 'mine'] as const,
 }
 
 export function usePlans(orgId: string) {
   return useQuery({ queryKey: membershipKeys.plans(orgId), queryFn: () => listPlans(orgId) })
+}
+
+export function useMyEntitlements(orgId: string) {
+  return useQuery({ queryKey: membershipKeys.mine(orgId), queryFn: () => getMyEntitlements(orgId) })
 }
 
 export function useMembers(orgId: string) {

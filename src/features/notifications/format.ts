@@ -1,3 +1,4 @@
+import { format, parseISO } from 'date-fns'
 import { formatInTimeZone } from 'date-fns-tz'
 import { formatSlotLabel } from '@/lib/slots'
 import type { AppNotification } from './api'
@@ -22,6 +23,11 @@ export function notificationText(
       }
     case 'booking_moved':
       return { title: 'The club moved your booking', body: `Now ${n.courtName}, ${when}` }
+    case 'membership_expiring':
+      return {
+        title: 'Your membership ends soon',
+        body: `${n.planName ?? 'Your plan'} ends on ${n.endsOn ? format(parseISO(n.endsOn), 'EEE, MMM d') : 'its end date'}. Ask the club to renew it.`,
+      }
     case 'booking_reminder':
       return {
         title: `Starts at ${formatInTimeZone(n.start, timeZone, 'h:mm a')}`,

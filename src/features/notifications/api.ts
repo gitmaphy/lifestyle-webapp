@@ -1,7 +1,11 @@
 import { getSupabase } from '@/lib/supabase'
 
 export type NotificationKind =
-  'booking_confirmed' | 'booking_cancelled' | 'booking_moved' | 'booking_reminder'
+  | 'booking_confirmed'
+  | 'booking_cancelled'
+  | 'booking_moved'
+  | 'booking_reminder'
+  | 'membership_expiring'
 
 export type AppNotification = {
   id: string
@@ -15,6 +19,9 @@ export type AppNotification = {
   slotCount: number
   /** Cancelled by club staff rather than the member. */
   byStaff: boolean
+  /** Membership reminders only: the plan and its last day (yyyy-MM-dd). */
+  planName: string | null
+  endsOn: string | null
 }
 
 export async function getMyNotifications(orgId: string): Promise<AppNotification[]> {
@@ -23,16 +30,22 @@ export async function getMyNotifications(orgId: string): Promise<AppNotification
   return data.map((row) => {
     // Generated types mark read_at non-null; the database returns null for unread rows.
     const readAt: unknown = row.read_at
+    // Booking columns are null for membership reminders (and the other way round).
+    const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
+    const startsAt = text(row.starts_at)
+    const endsAt = text(row.ends_at)
     return {
       id: row.id,
       kind: row.kind,
       createdAt: new Date(row.created_at),
       read: typeof readAt === 'string',
-      courtName: row.resource_name,
-      start: new Date(row.starts_at),
-      end: new Date(row.ends_at),
+      courtName: text(row.resource_name) ?? '',
+      start: new Date(startsAt ?? row.created_at),
+      end: new Date(endsAt ?? row.created_at),
       slotCount: row.slot_count,
       byStaff: row.by_staff,
+      planName: text(row.plan_name),
+      endsOn: text(row.ends_on),
     }
   })
 }

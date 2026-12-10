@@ -217,3 +217,38 @@ export function describeMembershipError(error: unknown): string {
   }
   return 'Couldn’t save this. Check your connection and try again.'
 }
+
+export type MyEntitlements = {
+  membershipId: string
+  planName: string
+  planKind: PlanKind
+  startsOn: string
+  endsOn: string
+  status: 'active' | 'frozen' | 'cancelled'
+  visitsLeft: number | null
+  visitsTotal: number | null
+  sports: { facilityType: string; freeMinutes: number; usedMinutes: number }[]
+}
+
+/** The member's current (or next) membership with free minutes per sport this club month. */
+export async function getMyEntitlements(orgId: string): Promise<MyEntitlements | null> {
+  const { data, error } = await getSupabase().rpc('get_my_entitlements', { p_org_id: orgId })
+  if (error) throw error
+  const first = data.at(0)
+  if (!first) return null
+  return {
+    membershipId: first.membership_id,
+    planName: first.plan_name,
+    planKind: first.plan_kind,
+    startsOn: first.starts_on,
+    endsOn: first.ends_on,
+    status: first.status,
+    visitsLeft: opt(first.visits_left),
+    visitsTotal: opt(first.visits_total),
+    sports: data.map((row) => ({
+      facilityType: row.facility_type,
+      freeMinutes: row.free_minutes,
+      usedMinutes: row.used_minutes,
+    })),
+  }
+}

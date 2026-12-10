@@ -450,6 +450,9 @@ test.describe('super admin companies', () => {
       member.getByRole('heading', { level: 1, name: 'Review your booking' }),
     ).toBeVisible()
     await expect(member.getByText('₱530.00')).toBeVisible()
+    // Session 017: the plan's free hours come off when the booking is confirmed.
+    await expect(member.getByText('Total before free hours')).toBeVisible()
+    await expect(member.getByText(/free court time left this month/)).toBeVisible()
     await expectNoAxeViolations(member)
     await member.getByRole('button', { name: 'Confirm 2 slots' }).click()
     await expect(member.getByRole('heading', { level: 1, name: 'My bookings' })).toBeVisible()
@@ -515,6 +518,13 @@ test.describe('super admin companies', () => {
     // Live availability: the slot turns Booked without a reload (refresh fallback is 60 s).
     await expect(cell(member, 3, '10:00 to 11:00 AM, booked')).toBeVisible({ timeout: 15_000 })
     for (const racer of racers) await racer.context().close()
+
+    // Session 017: the member's plan and free hours (phone width).
+    await member.getByRole('link', { name: 'Membership' }).first().click()
+    await expect(member.getByRole('heading', { level: 1, name: 'Membership' })).toBeVisible()
+    await expect(member.getByRole('heading', { name: 'Pickleball monthly' })).toBeVisible()
+    await expect(member.getByRole('progressbar', { name: 'Pickleball' })).toBeVisible()
+    await expectNoAxeViolations(member)
     await member.context().close()
   })
 

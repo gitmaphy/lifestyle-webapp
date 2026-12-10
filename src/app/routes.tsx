@@ -15,6 +15,7 @@ import { PlansPage } from '@/areas/console/members/PlansPage'
 import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
 import { BookPage } from '@/areas/member/book/BookPage'
 import { ReviewPage } from '@/areas/member/book/ReviewPage'
+import { MembershipPage } from '@/areas/member/membership/MembershipPage'
 import { MyBookingsPage } from '@/areas/member/bookings/MyBookingsPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
 import { ComingSoonPage } from '@/components/layout/coming-soon'
@@ -174,6 +175,7 @@ export const routes: RouteObject[] = [
                   { path: 'book', element: <BookPage /> },
                   { path: 'book/review', element: <ReviewPage /> },
                   { path: 'bookings', element: <MyBookingsPage /> },
+                  { path: 'membership', element: <MembershipPage /> },
                   { path: 'profile', element: soonPage('Profile') },
                   { path: '*', element: soonPage('Page not found') },
                 ],

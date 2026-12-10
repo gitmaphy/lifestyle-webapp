@@ -9,6 +9,12 @@ vi.mock('@/features/notifications/api', () => ({
   subscribeNotifications: vi.fn(() => () => undefined),
 }))
 
+// The member's own membership (Review page, Membership page); tests override per file.
+vi.mock('@/features/memberships/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/memberships/api')>()
+  return { ...actual, getMyEntitlements: vi.fn(() => Promise.resolve(null)) }
+})
+
 // jsdom lacks these browser APIs, which cmdk and Radix use for layout.
 class ResizeObserverStub {
   observe() {

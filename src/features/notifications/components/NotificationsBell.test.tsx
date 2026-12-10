@@ -55,6 +55,8 @@ function note(id: string, extra: Partial<AppNotification> = {}): AppNotification
     end: new Date('2026-12-11T02:00:00Z'),
     slotCount: 1,
     byStaff: false,
+    planName: null,
+    endsOn: null,
     ...extra,
   }
 }

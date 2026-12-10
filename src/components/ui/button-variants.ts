@@ -5,10 +5,14 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground hover:opacity-90',
+        // Hover moves the fill towards the text colour of the page, so contrast with the label
+        // only grows (a fade would drop a brand colour at 4.5:1 below the minimum).
+        primary:
+          'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--foreground))]',
         outline: 'border border-border-strong bg-surface hover:bg-surface-muted',
         ghost: 'hover:bg-surface-muted',
-        danger: 'bg-danger text-danger-foreground hover:opacity-90',
+        danger:
+          'bg-danger text-danger-foreground hover:bg-[color-mix(in_oklab,var(--danger)_88%,var(--foreground))]',
       },
       size: {
         md: 'min-h-11 shrink-0 px-4',

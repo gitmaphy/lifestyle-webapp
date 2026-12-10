@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   CalendarDays,
   ClipboardList,
   Building2,
@@ -69,6 +70,7 @@ export function memberNav(slug: string, enabledFeatures: readonly string[]): Nav
   }
   items.push(
     { to: `${base}/bookings`, label: 'My bookings', icon: ClipboardList },
+    { to: `${base}/membership`, label: 'Membership', icon: BadgeCheck },
     { to: `${base}/profile`, label: 'Profile', icon: User },
   )
   return items

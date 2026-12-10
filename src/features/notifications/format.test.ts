@@ -13,6 +13,8 @@ const base: AppNotification = {
   end: new Date('2026-12-11T02:00:00Z'),
   slotCount: 1,
   byStaff: false,
+  planName: null,
+  endsOn: null,
 }
 
 describe('notificationText', () => {
@@ -36,6 +38,15 @@ describe('notificationText', () => {
     expect(notificationText({ ...base, kind: 'booking_reminder' }, tz).title).toBe(
       'Starts at 9:00 AM',
     )
+    expect(
+      notificationText(
+        { ...base, kind: 'membership_expiring', planName: 'Annual', endsOn: '2026-12-17' },
+        tz,
+      ),
+    ).toEqual({
+      title: 'Your membership ends soon',
+      body: 'Annual ends on Thu, Dec 17. Ask the club to renew it.',
+    })
   })
 })
 

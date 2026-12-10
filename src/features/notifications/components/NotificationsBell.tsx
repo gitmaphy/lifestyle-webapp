@@ -1,5 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Bell, CalendarCheck, CalendarClock, CalendarX2, MoveRight } from 'lucide-react'
+import { Bell, BadgeAlert, CalendarCheck, CalendarClock, CalendarX2, MoveRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { menuContentClass, menuItemClass } from '@/app/shell/menu-styles'
@@ -20,6 +20,8 @@ function KindIcon({ kind }: { kind: NotificationKind }) {
       return <MoveRight aria-hidden="true" className={cls} />
     case 'booking_reminder':
       return <CalendarClock aria-hidden="true" className={cls} />
+    case 'membership_expiring':
+      return <BadgeAlert aria-hidden="true" className={cls} />
   }
 }
 
@@ -31,11 +33,14 @@ export function NotificationsBell({
   orgId,
   timeZone,
   bookingsHref,
+  membershipHref,
 }: {
   orgId: string
   timeZone: string
   /** Where a notification leads (the member's My bookings or the staff calendar). */
   bookingsHref: string
+  /** Where membership reminders lead (the member's Membership page); bookings page if absent. */
+  membershipHref?: string
 }) {
   const auth = useAuth()
   const userId = auth.status === 'signed-in' ? auth.session.user.id : null
@@ -68,7 +73,9 @@ export function NotificationsBell({
 
   function open(n: AppNotification) {
     if (!n.read) markRead.mutate([n.id])
-    void navigate(bookingsHref)
+    void navigate(
+      n.kind === 'membership_expiring' && membershipHref ? membershipHref : bookingsHref,
+    )
   }
 
   const label =

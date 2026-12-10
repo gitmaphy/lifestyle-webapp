@@ -51,3 +51,10 @@ export function stateLabel(state: MemberState): string {
 export function formatDay(date: string): string {
   return format(parseISO(date), 'MMM d, yyyy')
 }
+
+/** "1.5 hours", "1 hour", "30 minutes". */
+export function formatHours(minutes: number): string {
+  if (minutes > 0 && minutes < 60) return `${String(minutes)} minutes`
+  const hours = Math.round((minutes / 60) * 10) / 10
+  return `${String(hours)} ${hours === 1 ? 'hour' : 'hours'}`
+}

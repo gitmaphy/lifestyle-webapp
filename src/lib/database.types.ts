@@ -158,6 +158,80 @@ export type Database = {
           },
         ]
       }
+      entitlement_usage: {
+        Row: {
+          booking_group_id: string
+          booking_id: string | null
+          created_at: string
+          facility_type: string
+          id: string
+          kind: Database["public"]["Enums"]["entitlement_kind"]
+          membership_id: string
+          minutes: number
+          org_id: string
+          period_start: string
+          released_at: string | null
+          user_id: string
+        }
+        Insert: {
+          booking_group_id: string
+          booking_id?: string | null
+          created_at?: string
+          facility_type: string
+          id?: string
+          kind: Database["public"]["Enums"]["entitlement_kind"]
+          membership_id: string
+          minutes: number
+          org_id: string
+          period_start: string
+          released_at?: string | null
+          user_id: string
+        }
+        Update: {
+          booking_group_id?: string
+          booking_id?: string | null
+          created_at?: string
+          facility_type?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["entitlement_kind"]
+          membership_id?: string
+          minutes?: number
+          org_id?: string
+          period_start?: string
+          released_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entitlement_usage_booking_group_id_org_id_fkey"
+            columns: ["booking_group_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "entitlement_usage_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entitlement_usage_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entitlement_usage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       facilities: {
         Row: {
           active: boolean
@@ -404,6 +478,7 @@ export type Database = {
           created_at: string
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
+          membership_id: string | null
           org_id: string
           read_at: string | null
           user_id: string
@@ -414,6 +489,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
+          membership_id?: string | null
           org_id: string
           read_at?: string | null
           user_id: string
@@ -424,6 +500,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
+          membership_id?: string | null
           org_id?: string
           read_at?: string | null
           user_id?: string
@@ -441,6 +518,13 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
             referencedColumns: ["id"]
           },
           {
@@ -1019,15 +1103,33 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"]
         }[]
       }
+      get_my_entitlements: {
+        Args: { p_org_id: string }
+        Returns: {
+          ends_on: string
+          facility_type: string
+          free_minutes: number
+          membership_id: string
+          plan_kind: Database["public"]["Enums"]["membership_plan_kind"]
+          plan_name: string
+          starts_on: string
+          status: Database["public"]["Enums"]["membership_status"]
+          used_minutes: number
+          visits_left: number
+          visits_total: number
+        }[]
+      }
       get_my_notifications: {
         Args: { p_limit?: number; p_org_id?: string }
         Returns: {
           by_staff: boolean
           created_at: string
           ends_at: string
+          ends_on: string
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
           org_id: string
+          plan_name: string
           read_at: string
           resource_name: string
           slot_count: number
@@ -1215,6 +1317,7 @@ export type Database = {
     }
     Enums: {
       booking_status: "pending" | "confirmed" | "cancelled" | "expired"
+      entitlement_kind: "hours" | "visit"
       membership_plan_kind: "monthly" | "annual" | "day_pass" | "punch_card"
       membership_status: "active" | "frozen" | "cancelled"
       notification_kind:
@@ -1222,6 +1325,7 @@ export type Database = {
         | "booking_cancelled"
         | "booking_moved"
         | "booking_reminder"
+        | "membership_expiring"
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
@@ -1354,6 +1458,7 @@ export const Constants = {
   public: {
     Enums: {
       booking_status: ["pending", "confirmed", "cancelled", "expired"],
+      entitlement_kind: ["hours", "visit"],
       membership_plan_kind: ["monthly", "annual", "day_pass", "punch_card"],
       membership_status: ["active", "frozen", "cancelled"],
       notification_kind: [
@@ -1361,6 +1466,7 @@ export const Constants = {
         "booking_cancelled",
         "booking_moved",
         "booking_reminder",
+        "membership_expiring",
       ],
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],

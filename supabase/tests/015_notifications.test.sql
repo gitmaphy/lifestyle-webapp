@@ -70,7 +70,7 @@ select results_eq($$select kind::text, resource_name, slot_count from public.get
 select is((select count(*)::int from public.get_my_notifications() where read_at is null), 1, 'new notifications are unread');
 reset role;
 select is((select count(*)::int from information_schema.columns where table_schema = 'public' and table_name = 'notifications'
-  and column_name not in ('id', 'org_id', 'user_id', 'kind', 'booking_group_id', 'booking_id', 'created_at', 'read_at')), 0,
+  and column_name not in ('id', 'org_id', 'user_id', 'kind', 'booking_group_id', 'booking_id', 'membership_id', 'created_at', 'read_at')), 0,
   'notifications hold ids only (no names, courts, times or prices)');
 
 ------------------------------------------------------------------ own rows only
