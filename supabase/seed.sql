@@ -13,6 +13,7 @@
 --   ops@example.test        second super admin, used only by the companies E2E (own MFA factor)
 --   e2e-owner@example.test  no club; the companies E2E adds them to the company it creates
 --   e2e-member@example.test no club; the companies E2E adds them to the company it creates
+--   e2e-coach@example.test  no club; the companies E2E adds them as a coach
 
 -- Users ---------------------------------------------------------------------------------------
 with seed_users (id, email) as (
@@ -25,7 +26,8 @@ with seed_users (id, email) as (
     ('10000000-0000-0000-0000-000000000006'::uuid, 'paused@example.test'),
     ('10000000-0000-0000-0000-000000000007'::uuid, 'ops@example.test'),
     ('10000000-0000-0000-0000-000000000008'::uuid, 'e2e-owner@example.test'),
-    ('10000000-0000-0000-0000-000000000009'::uuid, 'e2e-member@example.test')
+    ('10000000-0000-0000-0000-000000000009'::uuid, 'e2e-member@example.test'),
+    ('10000000-0000-0000-0000-000000000010'::uuid, 'e2e-coach@example.test')
 )
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,

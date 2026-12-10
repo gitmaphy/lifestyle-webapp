@@ -14,6 +14,8 @@ import { MembersPage } from '@/areas/console/members/MembersPage'
 import { PlansPage } from '@/areas/console/members/PlansPage'
 import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
 import { CheckInPage } from '@/areas/console/check-in/CheckInPage'
+import { CoachesPage as ConsoleCoachesPage } from '@/areas/console/coaches/CoachesPage'
+import { CoachesPage as MemberCoachesPage } from '@/areas/member/coaches/CoachesPage'
 import { BookPage } from '@/areas/member/book/BookPage'
 import { ReviewPage } from '@/areas/member/book/ReviewPage'
 import { MembershipPage } from '@/areas/member/membership/MembershipPage'
@@ -121,6 +123,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: soonPage('Bookings') },
                   { path: 'check-in', element: <CheckInPage /> },
+                  { path: 'coaches', element: <ConsoleCoachesPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: <MembersPage /> },
@@ -149,6 +152,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: <StaffBookingsPage /> },
                   { path: 'check-in', element: <CheckInPage /> },
+                  { path: 'coaches', element: <ConsoleCoachesPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: <MembersPage /> },
@@ -177,6 +181,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <MemberHomePage /> },
                   { path: 'book', element: <BookPage /> },
                   { path: 'book/review', element: <ReviewPage /> },
+                  { path: 'coaches', element: <MemberCoachesPage /> },
                   { path: 'bookings', element: <MyBookingsPage /> },
                   { path: 'membership', element: <MembershipPage /> },
                   { path: 'profile', element: soonPage('Profile') },

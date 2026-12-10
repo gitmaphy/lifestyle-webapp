@@ -99,7 +99,7 @@ test.describe('super admin companies', () => {
 
   test.beforeAll(({ browserName }, info) => {
     if (desktopOnly(browserName, info))
-      removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
+      removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember, SEED_USERS.e2eCoach)
   })
 
   test.afterAll(({ browserName }, info) => {
@@ -680,6 +680,81 @@ test.describe('super admin companies', () => {
     await expect(owner.getByText(/Already checked in today at/)).toBeVisible()
     await expectNoAxeViolations(owner)
     await owner.context().close()
+  })
+
+  test('a member books a lesson with a coach; the coach sees it', async ({ page, browser }) => {
+    // The platform admin makes room for a coach and adds them with the coach role.
+    await signInSuperAdmin(page, '/admin/companies')
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await row.getByRole('button', { name: `Edit ${name}` }).click()
+    const edit = page.getByRole('dialog', { name: `Edit ${name}` })
+    await edit.getByLabel(/Max users/).fill('3')
+    await edit.getByRole('button', { name: 'Save changes' }).click()
+    await expect(edit).toBeHidden()
+    await row.getByRole('link', { name: `Users of ${name}` }).click()
+    await addPerson(page, 'E2E Coach', 'e2e-coach@example.test', 'Coach')
+    await expect(page.getByText('E2E Coach added to ' + name)).toBeVisible()
+
+    // The owner sets up the coach (every day 8:00 to 12:00) and a one-hour lesson.
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/coaches`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Coaches' })).toBeVisible()
+    await owner.getByRole('button', { name: 'Add coach' }).click()
+    const coachPanel = owner.getByRole('dialog', { name: 'Add a coach' })
+    await coachPanel.getByLabel('Person').selectOption({ label: 'E2E Coach' })
+    await coachPanel.getByLabel('About (optional)').fill('Pickleball drills for all levels.')
+    await coachPanel.getByRole('checkbox', { name: 'Pickleball' }).check()
+    for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
+      await coachPanel.getByRole('checkbox', { name: day, exact: true }).check()
+    }
+    await expectNoAxeViolations(owner)
+    await coachPanel.getByRole('button', { name: 'Add coach' }).click()
+    await expect(coachPanel).toBeHidden()
+    await owner.getByRole('button', { name: 'Add lesson' }).click()
+    const lessonPanel = owner.getByRole('dialog', { name: 'Add a lesson' })
+    await lessonPanel.getByLabel('Name').fill('Private lesson')
+    await lessonPanel.getByLabel('Sport').selectOption({ label: 'Pickleball' })
+    await lessonPanel.getByLabel(/Price/).fill('1200')
+    await lessonPanel.getByRole('button', { name: 'Add lesson' }).click()
+    await expect(lessonPanel).toBeHidden()
+    await expect(owner.getByRole('table', { name: 'Coaches' })).toContainText('E2E Coach')
+    await expect(owner.getByRole('table', { name: 'Lessons' })).toContainText('₱1,200.00')
+    await expectNoAxeViolations(owner)
+    await owner.context().close()
+
+    // The member books tomorrow's first free time; the court comes with it.
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await member.goto(`/c/${slug}/book`)
+    await member.getByRole('link', { name: 'Coaches' }).click()
+    await expect(member.getByRole('heading', { level: 1, name: 'Book a lesson' })).toBeVisible()
+    await member.getByRole('radio', { name: /E2E Coach/ }).check()
+    await member.getByRole('radio', { name: /Private lesson/ }).check()
+    await member.getByRole('button', { name: 'Next day' }).click()
+    const times = member.getByRole('list', { name: 'Free times' })
+    await times.getByRole('button').first().click()
+    await expect(member.getByText(/court included\. Pay at the club\./)).toBeVisible()
+    await expectNoAxeViolations(member)
+    await member.getByRole('button', { name: 'Book lesson' }).click()
+    const confirm = member.getByRole('alertdialog', { name: 'Book this lesson?' })
+    await expectNoAxeViolations(member)
+    await confirm.getByRole('button', { name: 'Book lesson' }).click()
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}/bookings`)
+    await expect(member.getByText('Lesson booked')).toBeVisible()
+    await member.context().close()
+
+    // The coach sees the lesson and the student's name, and nothing to change.
+    const coach = await signedInPage(browser, 'e2e-coach@example.test', '/login')
+    await expect(coach).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await coach.goto(`/app/${slug}/coaches`)
+    await expect(coach.getByRole('heading', { level: 1, name: 'My lessons' })).toBeVisible()
+    await expect(coach.getByRole('list', { name: 'Your lessons' })).toContainText(
+      'E2E Member · Private lesson',
+    )
+    await expect(coach.getByRole('button', { name: /Add|Edit/ })).toHaveCount(0)
+    await expectNoAxeViolations(coach)
+    await coach.context().close()
   })
 
   test('support view opens the club console read-only and is recorded', async ({ page }) => {

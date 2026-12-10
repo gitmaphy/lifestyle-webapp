@@ -104,12 +104,14 @@ export type Database = {
           booking_group_id: string
           cancelled_at: string | null
           cancelled_by: string | null
+          coach_id: string | null
           created_at: string
           created_by: string
           currency: string
           during: unknown
           hold_expires_at: string | null
           id: string
+          lesson_type_id: string | null
           org_id: string
           price: number
           resource_id: string
@@ -121,12 +123,14 @@ export type Database = {
           booking_group_id: string
           cancelled_at?: string | null
           cancelled_by?: string | null
+          coach_id?: string | null
           created_at?: string
           created_by: string
           currency: string
           during: unknown
           hold_expires_at?: string | null
           id?: string
+          lesson_type_id?: string | null
           org_id: string
           price: number
           resource_id: string
@@ -138,12 +142,14 @@ export type Database = {
           booking_group_id?: string
           cancelled_at?: string | null
           cancelled_by?: string | null
+          coach_id?: string | null
           created_at?: string
           created_by?: string
           currency?: string
           during?: unknown
           hold_expires_at?: string | null
           id?: string
+          lesson_type_id?: string | null
           org_id?: string
           price?: number
           resource_id?: string
@@ -157,6 +163,20 @@ export type Database = {
             columns: ["booking_group_id", "org_id"]
             isOneToOne: false
             referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "bookings_coach_fk"
+            columns: ["coach_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "coaches"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "bookings_lesson_type_fk"
+            columns: ["lesson_type_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_types"
             referencedColumns: ["id", "org_id"]
           },
           {
@@ -215,6 +235,85 @@ export type Database = {
             foreignKeyName: "check_ins_org_id_user_id_fkey"
             columns: ["org_id", "user_id"]
             isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
+      }
+      coach_availability: {
+        Row: {
+          coach_id: string
+          end_time: string
+          id: string
+          org_id: string
+          start_time: string
+          weekday: number
+        }
+        Insert: {
+          coach_id: string
+          end_time: string
+          id?: string
+          org_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          coach_id?: string
+          end_time?: string
+          id?: string
+          org_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_availability_coach_id_org_id_fkey"
+            columns: ["coach_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "coaches"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      coaches: {
+        Row: {
+          active: boolean
+          bio: string | null
+          created_at: string
+          display_name: string
+          facility_types: string[]
+          id: string
+          org_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          facility_types: string[]
+          id?: string
+          org_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          facility_types?: string[]
+          id?: string
+          org_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaches_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: true
             referencedRelation: "org_members"
             referencedColumns: ["org_id", "user_id"]
           },
@@ -371,6 +470,53 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      lesson_types: {
+        Row: {
+          active: boolean
+          created_at: string
+          currency: string
+          facility_type: string
+          id: string
+          minutes: number
+          name: string
+          org_id: string
+          price: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          currency: string
+          facility_type: string
+          id?: string
+          minutes: number
+          name: string
+          org_id: string
+          price: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          facility_type?: string
+          id?: string
+          minutes?: number
+          name?: string
+          org_id?: string
+          price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_types_org_id_facility_type_fkey"
+            columns: ["org_id", "facility_type"]
+            isOneToOne: false
+            referencedRelation: "org_features"
+            referencedColumns: ["org_id", "facility_type"]
+          },
+        ]
       }
       membership_plan_features: {
         Row: {
@@ -1180,6 +1326,17 @@ export type Database = {
         }
         Returns: string
       }
+      book_lesson: {
+        Args: {
+          p_coach_id: string
+          p_lesson_type_id: string
+          p_org_id: string
+          p_resource_id: string
+          p_start: string
+          p_user_id?: string
+        }
+        Returns: string
+      }
       can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
       can_read_availability_topic: {
         Args: { p_topic: string }
@@ -1193,6 +1350,18 @@ export type Database = {
       check_in: {
         Args: { p_org_id: string; p_user_id: string }
         Returns: string
+      }
+      coach_my_lessons: {
+        Args: { p_days?: number; p_from: string; p_org_id: string }
+        Returns: {
+          booking_id: string
+          ends_at: string
+          lesson_name: string
+          resource_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["booking_status"]
+          student_name: string
+        }[]
       }
       create_booking_group: {
         Args: {
@@ -1241,6 +1410,20 @@ export type Database = {
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number
+      }
+      get_lesson_times: {
+        Args: {
+          p_coach_id: string
+          p_date: string
+          p_lesson_type_id: string
+          p_org_id: string
+        }
+        Returns: {
+          ends_at: string
+          resource_id: string
+          resource_name: string
+          starts_at: string
+        }[]
       }
       get_member_memberships: {
         Args: { p_org_id: string; p_user_id: string }
@@ -1426,6 +1609,29 @@ export type Database = {
       }
       renew_membership: { Args: { p_membership_id: string }; Returns: string }
       resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
+      save_coach: {
+        Args: {
+          p_active?: boolean
+          p_bio?: string
+          p_display_name: string
+          p_facility_types: string[]
+          p_org_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      save_lesson_type: {
+        Args: {
+          p_active?: boolean
+          p_facility_type: string
+          p_lesson_type_id?: string
+          p_minutes: number
+          p_name: string
+          p_org_id: string
+          p_price: number
+        }
+        Returns: string
+      }
       save_membership_plan: {
         Args: {
           p_description?: string
@@ -1447,6 +1653,10 @@ export type Database = {
       service_rate_limit_hit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      set_coach_availability: {
+        Args: { p_coach_id: string; p_windows: Json }
+        Returns: undefined
       }
       set_facility_hours: {
         Args: { p_facility_id: string; p_hours: Json; p_slot_minutes: number }
