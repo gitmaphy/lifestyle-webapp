@@ -880,6 +880,37 @@ test.describe('super admin companies', () => {
     await member.context().close()
   })
 
+  test('dashboard and reports: the owner sees today and exports money taken as CSV', async ({
+    browser,
+  }) => {
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await expect(owner.getByText('Bookings today')).toBeVisible()
+    await expect(owner.getByRole('heading', { name: 'Money taken per day' })).toBeVisible()
+    await expectNoAxeViolations(owner)
+
+    await owner.getByRole('link', { name: 'Open reports' }).click()
+    await expect(owner.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible()
+    await expect(owner.getByRole('table', { name: /^Money taken by category/ })).toBeVisible()
+    await expect(owner.getByRole('table', { name: /^Court use/ })).toContainText('Court 1')
+    await expectNoAxeViolations(owner)
+
+    const download = owner.waitForEvent('download')
+    await owner.getByRole('button', { name: 'Export CSV: Money taken' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toMatch(
+      /^revenue_\d{4}-\d{2}-\d{2}_to_\d{4}-\d{2}-\d{2}\.csv$/,
+    )
+    const stream = await file.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk as Uint8Array))
+    const csv = Buffer.concat(chunks).toString('utf8')
+    expect(csv).toContain('Date,Category,Payments,Paid (PHP),Refunded (PHP),Net (PHP)')
+    // Earlier tests recorded a walk-in payment and a part refund today.
+    expect(csv.split('\r\n').filter((line) => line !== '').length).toBeGreaterThan(1)
+    await owner.context().close()
+  })
+
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })

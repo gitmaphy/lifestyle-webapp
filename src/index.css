@@ -186,3 +186,26 @@
   width: 24px;
   height: 24px;
 }
+
+/* Print (reports): only the page content, on white, no shadows or app chrome. */
+@media print {
+  body > #root nav,
+  body > #root header,
+  [data-sonner-toaster],
+  .print-hide {
+    display: none !important;
+  }
+  :root,
+  [data-theme='dark'] {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #f8f9fc;
+    --foreground: #0f172a;
+    --muted-foreground: #5b6475;
+    --border: #cbd5e1;
+    --shadow-card: none;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

@@ -21,7 +21,13 @@ describe('consoleNav (ADR-005)', () => {
 
   it('hides bookings and features when nothing is enabled', () => {
     const labels = consoleNav('/app/club-a', [], featureName).map((i) => i.label)
-    expect(labels).toEqual(['Dashboard', 'Members', 'Settings'])
+    expect(labels).toEqual(['Dashboard', 'Reports', 'Members', 'Settings'])
+  })
+
+  it('shows Reports only when the role may see them', () => {
+    expect(
+      consoleNav('/app/club-a', ['tennis'], featureName, false).map((i) => i.label),
+    ).not.toContain('Reports')
   })
 
   it('adds gym check-in only when the gym is on', () => {

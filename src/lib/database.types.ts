@@ -1843,6 +1843,57 @@ export type Database = {
         Returns: string
       }
       renew_membership: { Args: { p_membership_id: string }; Returns: string }
+      report_courts: {
+        Args: { p_from: string; p_org_id: string; p_to: string }
+        Returns: {
+          booked_value: number
+          bookings: number
+          facility_name: string
+          facility_type: string
+          open_hours: number
+          resource_id: string
+          resource_name: string
+          used_hours: number
+        }[]
+      }
+      report_memberships: {
+        Args: { p_from: string; p_org_id: string; p_to: string }
+        Returns: {
+          active: number
+          ending_30d: number
+          plan_id: string
+          plan_name: string
+          sold: number
+        }[]
+      }
+      report_revenue: {
+        Args: { p_from: string; p_org_id: string; p_to: string }
+        Returns: {
+          category: string
+          day: string
+          net: number
+          paid: number
+          payments: number
+          refunded: number
+        }[]
+      }
+      report_today: {
+        Args: { p_org_id: string }
+        Returns: {
+          active_memberships: number
+          bookings_today: number
+          check_ins_today: number
+          currency: string
+          expiring_soon: number
+          open_hours: number
+          owed: number
+          revenue_30d: number
+          revenue_prev_30d: number
+          revenue_today: number
+          unpaid_reservations: number
+          used_hours: number
+        }[]
+      }
       resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
       save_coach: {
         Args: {

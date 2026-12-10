@@ -16,6 +16,7 @@ import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
 import { CheckInPage } from '@/areas/console/check-in/CheckInPage'
 import { SessionsPage } from '@/areas/console/sessions/SessionsPage'
 import { FeedPage } from '@/areas/console/feed/FeedPage'
+import { ReportsPage } from '@/areas/console/reports/ReportsPage'
 import { MemberFeedPage } from '@/areas/member/feed/FeedPage'
 import { OpenPlaysPage } from '@/areas/member/open-plays/OpenPlaysPage'
 import { CoachesPage as ConsoleCoachesPage } from '@/areas/console/coaches/CoachesPage'
@@ -130,6 +131,7 @@ export const routes: RouteObject[] = [
                   { path: 'coaches', element: <ConsoleCoachesPage /> },
                   { path: 'sessions', element: <SessionsPage /> },
                   { path: 'feed', element: <FeedPage /> },
+                  { path: 'reports', element: <ReportsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: <MembersPage /> },
@@ -161,6 +163,7 @@ export const routes: RouteObject[] = [
                   { path: 'coaches', element: <ConsoleCoachesPage /> },
                   { path: 'sessions', element: <SessionsPage /> },
                   { path: 'feed', element: <FeedPage /> },
+                  { path: 'reports', element: <ReportsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: <MembersPage /> },

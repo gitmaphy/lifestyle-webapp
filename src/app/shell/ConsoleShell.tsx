@@ -149,7 +149,14 @@ export function ConsoleShell({
             <Logo />
             {expanded ? <span className="text-sm font-semibold">Lifestyle Club</span> : null}
           </div>
-          <ul className={cn('flex flex-1 flex-col gap-1', expanded && 'w-full')}>
+          {/* Scrolls when the menu is taller than the window, so every item stays reachable. The
+              padding keeps focus rings inside the scroll area. */}
+          <ul
+            className={cn(
+              '-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1 py-0.5',
+              expanded && 'w-full',
+            )}
+          >
             {nav.map((item) => (
               <li key={item.to}>
                 <RailLink item={item} expanded={expanded} />

@@ -15,6 +15,7 @@ import {
   GraduationCap,
   UsersRound,
   Megaphone,
+  ChartColumn,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -47,6 +48,8 @@ export function consoleNav(
   base: string,
   enabledFeatures: readonly string[],
   featureName: (key: string) => string = (key) => key,
+  /** Reports are for owners and admins (and support visits). */
+  showReports = true,
 ): NavItem[] {
   const items: NavItem[] = [{ to: base, label: 'Dashboard', icon: LayoutDashboard, end: true }]
   if (enabledFeatures.length > 0) {
@@ -65,6 +68,7 @@ export function consoleNav(
       })
     }
   }
+  if (showReports) items.push({ to: `${base}/reports`, label: 'Reports', icon: ChartColumn })
   items.push(
     { to: `${base}/members`, label: 'Members', icon: Users },
     { to: `${base}/settings`, label: 'Settings', icon: Settings },
