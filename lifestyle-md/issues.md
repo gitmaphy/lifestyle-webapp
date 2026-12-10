@@ -80,6 +80,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-10 in [[2026-12-10-staff-calendar]]
 - [Confirm] walk-ins: built — name only; non-member price (unpriced time not bookable); only staff see the name; usual rules except the member daily limit.
 
+### ISS-019
+- **Type:** question · **Severity:** low · **Feature:** [[notifications]]
+- **Found:** 2026-12-10 in [[2026-12-10-in-app-notifications]]
+- [Confirm] reminders: built 2 hours before the start, only for bookings made at least 2 hours ahead; members also get a notification for their own cancellations.
+
 ## In progress
 _none_
 

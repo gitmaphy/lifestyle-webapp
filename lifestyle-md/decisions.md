@@ -105,3 +105,9 @@ updated: 2026-12-03
 - Context: session 014. Front desk books for members and people without accounts, and moves bookings.
 - Decision: `booking_groups` holds either a member (`user_id`) or a walk-in (`guest_name`, 1–80 chars), never both. Only owner/admin/staff can book for others. Walk-ins pay the non-member price from `quote_price` and skip the member daily limit; every other rule applies [Confirm [[issues#ISS-018]]]. Names appear only in staff RPCs (`staff_get_booking_day`). Moving runs `cancel_booking` + `create_booking_group` in one transaction, so a failed move leaves the original booking. No drag to move.
 - Consequence: no personal data beyond a name for walk-ins (RA 10173). The price is recomputed on move; payments (018) will need to carry a payment over to the new booking.
+
+## ADR-019
+**2026-12-10 — Notifications hold ids only; text is built at read time**
+- Context: session 015. Notifications must never leak personal data (CLAUDE.md §7.2) and must disappear with the booking's access (feature off, member removed).
+- Decision: `notifications` stores kind + booking/group ids. `get_my_notifications` runs as the caller and joins bookings and courts through RLS. Rows are written only by triggers and definer functions; one per reservation; a staff move writes one "moved" row. Reminders come from a pg_cron job (every 5 min, 2 hours ahead [Confirm [[issues#ISS-019]]]), idempotent via a unique index. Live updates use a payload-free private broadcast per person. Email/SMS will read the same rows through a `Notifier` adapter.
+- Consequence: no stale personal data in notifications; changing wording needs no migration. Retention to decide with [[issues#ISS-013]].

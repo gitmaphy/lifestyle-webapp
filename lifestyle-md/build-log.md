@@ -241,6 +241,20 @@ updated: 2026-12-02
 - Tests: pgTAP 21 new (355 total), Vitest 8 new, E2E walk-in, move, block with axe
 - Skills run: code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
 - Gatekeeper: pass (10/10)
-- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (local; push waits for Bryan's walk-in answer)
+- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (pushed after Bryan's "proceed")
 - Issues: opened [[issues#ISS-018]]
 - Follow-ups: move to another day; session 015 notifications
+
+## 2026-12-10 11:30 — In-app notifications and booking reminders (session 015)
+- Feature: [[notifications]] · Session: [[2026-12-10-in-app-notifications]] · Prompt: [[session-015-in-app-notifications]]
+- Area(s): member, console, shared
+- Type: feat + schema
+- What changed: ids-only notifications for confirmed / cancelled / moved bookings and reminders (cron, 2 h ahead); bell in console and member app, live; email/SMS `Notifier` type only ([[decisions#ADR-019]])
+- Files: supabase/migrations/20261210020000_notifications.sql, supabase/tests/015_notifications.test.sql, supabase/functions/_shared/notifier.ts, src/features/notifications/**, src/app/shell/{ConsoleShell,MemberShell,layouts}.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 1 table, 3 triggers, 1 realtime policy, 2 RPCs, 1 cron job, `staff_move_booking` replaced; see [[schema]]
+- Tests: pgTAP 18 new (373 total), Vitest 5 new (241 total), E2E live notification
+- Skills run: design:ux-copy, code-review, design:accessibility-review (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (lint: interface → type) → fixed → pass (10/10)
+- Commit: 28c0ffc feat(notifications): in-app notifications and booking reminders (pushed)
+- Issues: opened [[issues#ISS-019]]
+- Follow-ups: retention; email/SMS after ISS-008

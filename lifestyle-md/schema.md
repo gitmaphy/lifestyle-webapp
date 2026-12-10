@@ -125,3 +125,8 @@ updated: 2026-12-09
 - Migration `20261210010000_staff_calendar.sql`. `booking_groups.user_id` and `bookings.user_id` nullable; `booking_groups.guest_name text` (1–80) with check `booking_groups_member_or_guest` (exactly one of user_id / guest_name).
 - `create_booking_group(org_id, items, p_user_id default null, p_guest_name default null)`: booking for others or walk-ins needs owner/admin/staff (42501); walk-ins priced as non-member, no daily limit ([[decisions#ADR-018]]).
 - `staff_get_booking_day(org_id, facility_type, date)` → grid + `booking_id, booked_for, walk_in, block_reason` (staff only). `staff_find_members(org_id, query)` (2–80 chars, active members, 20 max). `staff_move_booking(booking_id, resource_id, start, end)` (cancel + rebook, one transaction).
+
+## Notifications (session 015)
+- Migration `20261210020000_notifications.sql`. Enum `notification_kind` (booking_confirmed, booking_cancelled, booking_moved, booking_reminder). Table `notifications (id, org_id, user_id, kind, booking_group_id, booking_id, created_at, read_at)` — ids only; RLS select own rows; no insert/update/delete grants. Unique reminder per booking.
+- Triggers `bookings_notify_created` (statement, one per group), `bookings_notify_status`, `notifications_broadcast` (private topic `notifications:<user_id>`, policy `notifications_broadcast_read`). `staff_move_booking` replaced (one moved notification).
+- RPCs `get_my_notifications(org_id?, limit)` (invoker), `mark_notifications_read(org_id, ids?)`. Cron `booking-reminders` every 5 min → `private.send_booking_reminders(p_now)` ([[decisions#ADR-019]]).
