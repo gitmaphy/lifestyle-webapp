@@ -62,6 +62,7 @@ export function MemberLayout() {
             timeZone={org.timezone}
             bookingsHref={`/c/${org.slug}/bookings`}
             membershipHref={`/c/${org.slug}/membership`}
+            sessionsHref={`/c/${org.slug}/open-plays`}
           />
         }
       />

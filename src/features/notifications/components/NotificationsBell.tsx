@@ -1,5 +1,13 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Bell, BadgeAlert, CalendarCheck, CalendarClock, CalendarX2, MoveRight } from 'lucide-react'
+import {
+  Bell,
+  BadgeAlert,
+  CalendarCheck,
+  CalendarClock,
+  CalendarX2,
+  MoveRight,
+  UserCheck,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { menuContentClass, menuItemClass } from '@/app/shell/menu-styles'
@@ -22,6 +30,10 @@ function KindIcon({ kind }: { kind: NotificationKind }) {
       return <CalendarClock aria-hidden="true" className={cls} />
     case 'membership_expiring':
       return <BadgeAlert aria-hidden="true" className={cls} />
+    case 'waitlist_promoted':
+      return <UserCheck aria-hidden="true" className={cls} />
+    case 'session_cancelled':
+      return <CalendarX2 aria-hidden="true" className={cls} />
   }
 }
 
@@ -34,6 +46,7 @@ export function NotificationsBell({
   timeZone,
   bookingsHref,
   membershipHref,
+  sessionsHref,
 }: {
   orgId: string
   timeZone: string
@@ -41,6 +54,8 @@ export function NotificationsBell({
   bookingsHref: string
   /** Where membership reminders lead (the member's Membership page); bookings page if absent. */
   membershipHref?: string
+  /** Member app: where session notifications lead (Open plays). */
+  sessionsHref?: string
 }) {
   const auth = useAuth()
   const userId = auth.status === 'signed-in' ? auth.session.user.id : null
@@ -73,8 +88,13 @@ export function NotificationsBell({
 
   function open(n: AppNotification) {
     if (!n.read) markRead.mutate([n.id])
+    const isSession = n.kind === 'waitlist_promoted' || n.kind === 'session_cancelled'
     void navigate(
-      n.kind === 'membership_expiring' && membershipHref ? membershipHref : bookingsHref,
+      n.kind === 'membership_expiring' && membershipHref
+        ? membershipHref
+        : isSession && sessionsHref
+          ? sessionsHref
+          : bookingsHref,
     )
   }
 

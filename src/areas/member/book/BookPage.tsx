@@ -100,7 +100,7 @@ export function BookPage() {
 
   return (
     <AppPage title="Book a court">
-      <BookTabs orgId={org.orgId} slug={org.slug} />
+      <BookTabs orgId={org.orgId} slug={org.slug} today={clubToday(org.timezone)} />
 
       {settings.data?.multiDayEnabled ? (
         <div className="rounded-panel border border-primary/30 bg-primary-soft px-4 py-3">

@@ -6,12 +6,15 @@ export type NotificationKind =
   | 'booking_moved'
   | 'booking_reminder'
   | 'membership_expiring'
+  | 'waitlist_promoted'
+  | 'session_cancelled'
 
 export type AppNotification = {
   id: string
   kind: NotificationKind
   createdAt: Date
   read: boolean
+  /** The court, or the session title for session notifications. */
   courtName: string
   start: Date
   end: Date

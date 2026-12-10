@@ -16,6 +16,12 @@ vi.mock('@/features/memberships/api', async (importOriginal) => {
 })
 
 // Payment state and history (staff panels, My bookings, Membership); tests override per file.
+// Sessions: nothing scheduled by default, so the Book tabs hide Open plays.
+vi.mock('@/features/sessions/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/sessions/api')>()
+  return { ...actual, getSessions: vi.fn(() => Promise.resolve([])) }
+})
+
 // Coaches: no coaches by default, so the Book tabs show only Book.
 vi.mock('@/features/coaches/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/coaches/api')>()

@@ -13,6 +13,7 @@ import {
   type LucideIcon,
   ScanLine,
   GraduationCap,
+  UsersRound,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -50,6 +51,7 @@ export function consoleNav(
   if (enabledFeatures.length > 0) {
     items.push({ to: `${base}/bookings`, label: 'Bookings', icon: CalendarDays })
     items.push({ to: `${base}/coaches`, label: 'Coaches', icon: GraduationCap })
+    items.push({ to: `${base}/sessions`, label: 'Classes & open plays', icon: UsersRound })
     if (enabledFeatures.includes('gym')) {
       items.push({ to: `${base}/check-in`, label: 'Check-in', icon: ScanLine })
     }

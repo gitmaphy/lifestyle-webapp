@@ -55,7 +55,7 @@ export function CoachesPage() {
 
   return (
     <AppPage title="Book a lesson">
-      <BookTabs orgId={org.orgId} slug={org.slug} />
+      <BookTabs orgId={org.orgId} slug={org.slug} today={clubToday(org.timezone)} />
       {coaches.isPending ? (
         <PageLoading label="Loading coaches…" />
       ) : coaches.isError ? (

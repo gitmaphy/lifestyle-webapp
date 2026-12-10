@@ -10,7 +10,7 @@ function renderTabs() {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/c/club-a/book']}>
-        <BookTabs orgId="org-1" slug="club-a" />
+        <BookTabs orgId="org-1" slug="club-a" today="2026-12-11" />
       </MemoryRouter>
     </QueryClientProvider>,
   )

@@ -240,6 +240,75 @@ export type Database = {
           },
         ]
       }
+      club_sessions: {
+        Row: {
+          cancelled_at: string | null
+          capacity: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          during: unknown
+          facility_id: string
+          id: string
+          kind: Database["public"]["Enums"]["club_session_kind"]
+          org_id: string
+          price: number
+          resource_id: string | null
+          series_id: string | null
+          title: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          capacity: number
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          description?: string | null
+          during: unknown
+          facility_id: string
+          id?: string
+          kind: Database["public"]["Enums"]["club_session_kind"]
+          org_id: string
+          price: number
+          resource_id?: string | null
+          series_id?: string | null
+          title: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          capacity?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          during?: unknown
+          facility_id?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["club_session_kind"]
+          org_id?: string
+          price?: number
+          resource_id?: string | null
+          series_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_sessions_facility_id_org_id_fkey"
+            columns: ["facility_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "facilities"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "club_sessions_resource_id_org_id_fkey"
+            columns: ["resource_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       coach_availability: {
         Row: {
           coach_id: string
@@ -683,6 +752,7 @@ export type Database = {
         Row: {
           booking_group_id: string | null
           booking_id: string | null
+          club_session_id: string | null
           created_at: string
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -694,6 +764,7 @@ export type Database = {
         Insert: {
           booking_group_id?: string | null
           booking_id?: string | null
+          club_session_id?: string | null
           created_at?: string
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -705,6 +776,7 @@ export type Database = {
         Update: {
           booking_group_id?: string | null
           booking_id?: string | null
+          club_session_id?: string | null
           created_at?: string
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
@@ -726,6 +798,13 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_club_session_id_fkey"
+            columns: ["club_session_id"]
+            isOneToOne: false
+            referencedRelation: "club_sessions"
             referencedColumns: ["id"]
           },
           {
@@ -1157,6 +1236,7 @@ export type Database = {
       }
       resource_blocks: {
         Row: {
+          club_session_id: string | null
           created_at: string
           created_by: string | null
           during: unknown
@@ -1166,6 +1246,7 @@ export type Database = {
           resource_id: string
         }
         Insert: {
+          club_session_id?: string | null
           created_at?: string
           created_by?: string | null
           during: unknown
@@ -1175,6 +1256,7 @@ export type Database = {
           resource_id: string
         }
         Update: {
+          club_session_id?: string | null
           created_at?: string
           created_by?: string | null
           during?: unknown
@@ -1184,6 +1266,13 @@ export type Database = {
           resource_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "resource_blocks_club_session_id_fkey"
+            columns: ["club_session_id"]
+            isOneToOne: false
+            referencedRelation: "club_sessions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "resource_blocks_resource_id_org_id_fkey"
             columns: ["resource_id", "org_id"]
@@ -1233,6 +1322,54 @@ export type Database = {
             columns: ["facility_id", "org_id"]
             isOneToOne: false
             referencedRelation: "facilities"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      session_attendees: {
+        Row: {
+          cancelled_at: string | null
+          id: string
+          joined_at: string
+          org_id: string
+          promoted_at: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["attendee_status"]
+          user_id: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          id?: string
+          joined_at?: string
+          org_id: string
+          promoted_at?: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["attendee_status"]
+          user_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          id?: string
+          joined_at?: string
+          org_id?: string
+          promoted_at?: string | null
+          session_id?: string
+          status?: Database["public"]["Enums"]["attendee_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_attendees_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+          {
+            foreignKeyName: "session_attendees_session_id_org_id_fkey"
+            columns: ["session_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "club_sessions"
             referencedColumns: ["id", "org_id"]
           },
         ]
@@ -1522,6 +1659,28 @@ export type Database = {
           subject_id: string
         }[]
       }
+      get_sessions: {
+        Args: { p_days?: number; p_from: string; p_org_id: string }
+        Returns: {
+          cancelled: boolean
+          capacity: number
+          currency: string
+          description: string
+          ends_at: string
+          facility_name: string
+          facility_type: string
+          id: string
+          joined: number
+          kind: Database["public"]["Enums"]["club_session_kind"]
+          my_place: number
+          my_status: Database["public"]["Enums"]["attendee_status"]
+          price: number
+          resource_name: string
+          starts_at: string
+          title: string
+          waitlisted: number
+        }[]
+      }
       has_active_membership: {
         Args: { p_org_id: string; p_user_id: string }
         Returns: boolean
@@ -1536,6 +1695,11 @@ export type Database = {
       has_support_access: { Args: { p_org_id: string }; Returns: boolean }
       is_org_member: { Args: { p_org_id: string }; Returns: boolean }
       is_super_admin: { Args: never; Returns: boolean }
+      join_session: {
+        Args: { p_session_id: string }
+        Returns: Database["public"]["Enums"]["attendee_status"]
+      }
+      leave_session: { Args: { p_session_id: string }; Returns: undefined }
       log_support_view: {
         Args: { p_org_id: string; p_reason?: string }
         Returns: undefined
@@ -1666,6 +1830,10 @@ export type Database = {
         Args: { p_active: boolean; p_plan_id: string }
         Returns: undefined
       }
+      staff_cancel_session: {
+        Args: { p_session_id: string }
+        Returns: undefined
+      }
       staff_check_in_status: {
         Args: { p_org_id: string; p_user_id: string }
         Returns: {
@@ -1684,6 +1852,22 @@ export type Database = {
           full_name: string
           user_id: string
         }[]
+      }
+      staff_create_session: {
+        Args: {
+          p_capacity: number
+          p_description?: string
+          p_end: string
+          p_facility_id: string
+          p_kind: Database["public"]["Enums"]["club_session_kind"]
+          p_org_id: string
+          p_price: number
+          p_resource_id?: string
+          p_start: string
+          p_title: string
+          p_weeks?: number
+        }
+        Returns: string
       }
       staff_find_members: {
         Args: { p_org_id: string; p_query: string }
@@ -1734,6 +1918,16 @@ export type Database = {
         }
         Returns: string
       }
+      staff_session_attendees: {
+        Args: { p_session_id: string }
+        Returns: {
+          full_name: string
+          joined_at: string
+          place: number
+          status: Database["public"]["Enums"]["attendee_status"]
+          user_id: string
+        }[]
+      }
       unfreeze_membership: {
         Args: { p_membership_id: string }
         Returns: string
@@ -1762,7 +1956,9 @@ export type Database = {
       }
     }
     Enums: {
+      attendee_status: "joined" | "waitlisted" | "cancelled"
       booking_status: "pending" | "confirmed" | "cancelled" | "expired"
+      club_session_kind: "class" | "clinic" | "open_play"
       entitlement_kind: "hours" | "visit"
       membership_plan_kind: "monthly" | "annual" | "day_pass" | "punch_card"
       membership_status: "active" | "frozen" | "cancelled"
@@ -1772,6 +1968,8 @@ export type Database = {
         | "booking_moved"
         | "booking_reminder"
         | "membership_expiring"
+        | "waitlist_promoted"
+        | "session_cancelled"
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
@@ -1904,7 +2102,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      attendee_status: ["joined", "waitlisted", "cancelled"],
       booking_status: ["pending", "confirmed", "cancelled", "expired"],
+      club_session_kind: ["class", "clinic", "open_play"],
       entitlement_kind: ["hours", "visit"],
       membership_plan_kind: ["monthly", "annual", "day_pass", "punch_card"],
       membership_status: ["active", "frozen", "cancelled"],
@@ -1914,6 +2114,8 @@ export const Constants = {
         "booking_moved",
         "booking_reminder",
         "membership_expiring",
+        "waitlist_promoted",
+        "session_cancelled",
       ],
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],

@@ -757,6 +757,79 @@ test.describe('super admin companies', () => {
     await coach.context().close()
   })
 
+  test('open play: join, waitlist, and the next in line moves in', async ({ browser }) => {
+    // The owner schedules a 1-place open play on Court 4, three days ahead.
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/sessions`)
+    await expect(
+      owner.getByRole('heading', { level: 1, name: 'Classes & open plays' }),
+    ).toBeVisible()
+    await owner.getByRole('button', { name: 'Schedule session' }).click()
+    const panel = owner.getByRole('dialog', { name: 'Schedule a session' })
+    await panel.getByLabel('Title').fill('Evening open play')
+    await panel.getByLabel('Facility').selectOption({ label: 'Pickleball Hall · Pickleball' })
+    await panel.getByLabel('Court', { exact: true }).selectOption({ label: 'Court 4' })
+    await panel.getByLabel('Date').fill(clubDate(3))
+    await panel.getByLabel('From').fill('20:00')
+    await panel.getByLabel('Until').fill('21:00')
+    await panel.getByLabel('Places').fill('1')
+    await panel.getByLabel(/Price per person/).fill('150')
+    await expectNoAxeViolations(owner)
+    await panel.getByRole('button', { name: 'Schedule session' }).click()
+    await expect(panel).toBeHidden()
+    const table = owner.getByRole('table', { name: 'Sessions' })
+    await expect(table).toContainText('Evening open play')
+    await expect(table).toContainText('1 of 1 place left')
+    await expectNoAxeViolations(owner)
+
+    // The coach takes the place; the member goes on the waitlist.
+    const coach = await signedInPage(browser, 'e2e-coach@example.test', '/login')
+    await expect(coach).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await coach.goto(`/c/${slug}/open-plays`)
+    await coach.getByRole('button', { name: /^Join Evening open play/ }).click()
+    await expect(coach.getByText('1 of 1 place left')).toHaveCount(0)
+    await expect(coach.getByText(/Full · You’re in/)).toBeVisible()
+
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await member.goto(`/c/${slug}/book`)
+    await member.getByRole('link', { name: 'Open plays' }).click()
+    await expect(
+      member.getByRole('heading', { level: 1, name: 'Open plays & classes' }),
+    ).toBeVisible()
+    await member.getByRole('button', { name: /^Join waitlist: Evening open play/ }).click()
+    await expect(
+      member.getByText(/Full · 1 waiting · On the waitlist · next in line/),
+    ).toBeVisible()
+    await expectNoAxeViolations(member)
+
+    // The coach leaves; the member moves in and is told.
+    await coach.getByRole('button', { name: /^Leave Evening open play/ }).click()
+    await coach
+      .getByRole('alertdialog', { name: 'Leave Evening open play?' })
+      .getByRole('button', { name: 'Leave session' })
+      .click()
+    await expect(
+      coach.getByRole('button', { name: /^Join waitlist: Evening open play/ }),
+    ).toBeVisible()
+    await coach.context().close()
+
+    await member.reload()
+    await expect(member.getByText(/Full · You’re in/)).toBeVisible()
+    await member.getByRole('button', { name: /^Notifications/ }).click()
+    await expect(member.getByText('You’re in: a place opened up')).toBeVisible()
+    await member.context().close()
+
+    // Staff see who's coming.
+    await owner.reload()
+    await owner.getByRole('button', { name: /^Attendees: Evening open play/ }).click()
+    const attendees = owner.getByRole('dialog', { name: 'Evening open play' })
+    await expect(attendees.getByRole('list', { name: 'Coming · 1' })).toContainText('E2E Member')
+    await expectNoAxeViolations(owner)
+    await owner.context().close()
+  })
+
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })

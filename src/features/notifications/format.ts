@@ -28,6 +28,10 @@ export function notificationText(
         title: 'Your membership ends soon',
         body: `${n.planName ?? 'Your plan'} ends on ${n.endsOn ? format(parseISO(n.endsOn), 'EEE, MMM d') : 'its end date'}. Ask the club to renew it.`,
       }
+    case 'waitlist_promoted':
+      return { title: 'You’re in: a place opened up', body: `${n.courtName}, ${when}` }
+    case 'session_cancelled':
+      return { title: 'The club cancelled a session', body: `${n.courtName}, ${when}` }
     case 'booking_reminder':
       return {
         title: `Starts at ${formatInTimeZone(n.start, timeZone, 'h:mm a')}`,
