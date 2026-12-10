@@ -587,6 +587,37 @@ test.describe('super admin companies', () => {
       grid.getByRole('button', { name: 'Court 4, 9:00 to 10:00 AM, free' }),
     ).toBeVisible()
 
+    // Session 018: take the walk-in's payment at the desk, then refund part of it.
+    await grid
+      .getByRole('button', { name: 'Court 4, 10:00 to 11:00 AM, booked by Guest Player (walk-in)' })
+      .click()
+    const paid = owner.getByRole('dialog', { name: 'Guest Player' })
+    await expect(paid.getByText('Not paid · ₱400.00 owed')).toBeVisible()
+    await paid.getByLabel('How they paid').selectOption('cash')
+    await paid.getByLabel('Reference (optional)').fill('OR-0001')
+    await expectNoAxeViolations(owner)
+    await paid.getByRole('button', { name: 'Record ₱400.00 payment' }).click()
+    const confirmPay = owner.getByRole('alertdialog', { name: 'Record a ₱400.00 payment?' })
+    await expect(confirmPay).toContainText('Cash, ref OR-0001')
+    await expectNoAxeViolations(owner)
+    await confirmPay.getByRole('button', { name: 'Record payment' }).click()
+    await expect(owner.getByText('Payment recorded')).toBeVisible()
+    await expect(paid.getByText('Paid · ₱400.00')).toBeVisible()
+    await paid.getByRole('button', { name: 'Refund…' }).click()
+    await paid.getByLabel('Refund amount').fill('100')
+    await paid.getByLabel('Reason').fill('Light out for part of the hour')
+    await paid.getByRole('button', { name: 'Review refund' }).click()
+    await owner
+      .getByRole('alertdialog', { name: 'Refund ₱100.00?' })
+      .getByRole('button', { name: 'Record refund' })
+      .click()
+    await expect(paid.getByText('Part paid · ₱100.00 owed')).toBeVisible()
+    await expect(paid.getByRole('list', { name: 'Payments and refunds' })).toContainText(
+      'Light out for part of the hour',
+    )
+    await owner.keyboard.press('Escape')
+    await expect(paid).toBeHidden()
+
     // Block a time for maintenance.
     await grid.getByRole('button', { name: 'Court 3, 11:00 AM to 12:00 PM, free' }).click()
     const blockPanel = owner.getByRole('dialog', { name: 'Book Court 3' })

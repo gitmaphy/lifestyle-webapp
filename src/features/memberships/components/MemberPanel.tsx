@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { SidePanel } from '@/components/ui/side-panel'
 import { formatMoney } from '@/lib/money'
+import { useCurrentOrg } from '@/features/auth/current-org'
+import { PaymentSection } from '@/features/payments/components/PaymentSection'
+import { usePaymentConfirm } from '@/features/payments/components/PaymentConfirmDialog'
 import {
   describeMembershipError,
   type ClubMember,
@@ -50,6 +53,8 @@ export function MemberPanel({
   const [startsOn, setStartsOn] = useState(today)
   const [problem, setProblem] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState<Membership | null>(null)
+  const org = useCurrentOrg()
+  const pay = usePaymentConfirm(orgId)
 
   if (!member) return null
   const onSale = (plans.data ?? []).filter((p) => p.active)
@@ -93,7 +98,7 @@ export function MemberPanel({
   return (
     <>
       <SidePanel
-        open={cancelling === null}
+        open={cancelling === null && !pay.open}
         onOpenChange={(open) => {
           if (!open && !busy) onClose()
         }}
@@ -144,6 +149,13 @@ export function MemberPanel({
                         {formatMoney(m.price, m.currency)}
                         {m.visitsLeft !== null ? ` · ${String(m.visitsLeft)} visits left` : ''}
                       </p>
+                      <PaymentSection
+                        orgId={orgId}
+                        timeZone={org.timezone}
+                        subject={{ kind: 'membership', id: m.id }}
+                        what={`${member.name}, ${m.planName}`}
+                        onRequest={pay.ask}
+                      />
                       {canEdit && (live || m.status === 'frozen') ? (
                         <div className="flex flex-wrap gap-2">
                           {m.status !== 'frozen' ? (
@@ -270,6 +282,7 @@ export function MemberPanel({
           )}
         </div>
       </SidePanel>
+      {pay.dialog}
       <ConfirmDialog
         open={cancelling !== null}
         onOpenChange={(open) => {

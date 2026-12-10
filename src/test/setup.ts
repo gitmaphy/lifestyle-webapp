@@ -15,6 +15,18 @@ vi.mock('@/features/memberships/api', async (importOriginal) => {
   return { ...actual, getMyEntitlements: vi.fn(() => Promise.resolve(null)) }
 })
 
+// Payment state and history (staff panels, My bookings, Membership); tests override per file.
+vi.mock('@/features/payments/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/payments/api')>()
+  return {
+    ...actual,
+    getPaymentStates: vi.fn(() => Promise.resolve(new Map())),
+    getPaymentHistory: vi.fn(() => Promise.resolve([])),
+    recordPayment: vi.fn(),
+    recordRefund: vi.fn(),
+  }
+})
+
 // jsdom lacks these browser APIs, which cmdk and Radix use for layout.
 class ResizeObserverStub {
   observe() {

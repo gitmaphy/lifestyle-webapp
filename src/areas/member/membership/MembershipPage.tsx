@@ -9,6 +9,8 @@ import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/ho
 import type { MyEntitlements } from '@/features/memberships/api'
 import { formatDay, formatHours, kindLabel } from '@/features/memberships/format'
 import { useMyEntitlements } from '@/features/memberships/hooks'
+import { memberPaymentText } from '@/features/payments/format'
+import { usePaymentStates } from '@/features/payments/hooks'
 import { clubToday } from '@/lib/zoned-time'
 
 function statusLine(m: MyEntitlements, today: string): string {
@@ -21,6 +23,9 @@ function statusLine(m: MyEntitlements, today: string): string {
 export function MembershipPage() {
   const org = useCurrentOrg()
   const mine = useMyEntitlements(org.orgId)
+  const payments = usePaymentStates(org.orgId, {
+    membershipIds: mine.data ? [mine.data.membershipId] : [],
+  })
   const types = useFacilityTypes()
   const today = clubToday(org.timezone)
 
@@ -38,6 +43,7 @@ export function MembershipPage() {
   }
   const m = mine.data
   const withHours = m ? m.sports.filter((s) => s.freeMinutes > 0) : []
+  const payment = m ? payments.data?.get(m.membershipId) : undefined
 
   return (
     <AppPage title="Membership" subtitle="Your plan and what’s left this month.">
@@ -68,7 +74,13 @@ export function MembershipPage() {
                 <dt className="text-muted-foreground">Status</dt>
                 <dd className="font-medium">{statusLine(m, today)}</dd>
               </div>
-              <div className="sm:col-span-3">
+              <div>
+                <dt className="text-muted-foreground">Payment</dt>
+                <dd className="font-medium">
+                  {payment ? memberPaymentText(payment) : 'Checking…'}
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
                 <dt className="text-muted-foreground">Sports included</dt>
                 <dd className="font-medium">
                   {m.sports.map((s) => facilityTypeName(types.data, s.facilityType)).join(', ')}

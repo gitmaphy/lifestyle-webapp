@@ -1,4 +1,12 @@
-import { CalendarCheck, CalendarPlus, CalendarX2, CircleSlash, Clock, Store } from 'lucide-react'
+import {
+  BadgeCheck,
+  CalendarCheck,
+  CalendarPlus,
+  CalendarX2,
+  CircleSlash,
+  Clock,
+  Store,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -10,6 +18,7 @@ import { useCurrentOrg } from '@/features/auth/current-org'
 import type { BookingStatus, MyBooking } from '@/features/booking/api'
 import { useCancelBooking, useMyBookings } from '@/features/booking/hooks'
 import { downloadIcs } from '@/features/booking/ics'
+import { usePaymentStates } from '@/features/payments/hooks'
 import { formatMoney } from '@/lib/money'
 import { formatSlotLabel } from '@/lib/slots'
 import { cn } from '@/lib/utils'
@@ -69,6 +78,35 @@ export function MyBookingsPage() {
     (b) => b.end.getTime() > now && (b.status === 'confirmed' || b.status === 'pending'),
   )
   const past = list.filter((b) => !upcoming.includes(b)).reverse()
+  // Paid, to pay at the club, or a refund due, per reservation. Only the member's own.
+  const payments = usePaymentStates(org.orgId, { bookingIds: list.map((b) => b.id) })
+
+  function paymentNote(b: MyBooking, active: boolean) {
+    const state = payments.data?.get(b.id)?.state
+    if (state === 'paid' && active) {
+      return (
+        <span className="inline-flex items-center gap-1 font-medium text-success">
+          <BadgeCheck aria-hidden="true" className="size-3.5" />
+          Paid
+        </span>
+      )
+    }
+    if (state === 'refund_due') {
+      return (
+        <span className="inline-flex items-center gap-1 font-medium text-warning">
+          <Store aria-hidden="true" className="size-3.5" />
+          Refund due from the club
+        </span>
+      )
+    }
+    if (!active) return null
+    return (
+      <span className="inline-flex items-center gap-1 text-muted-foreground">
+        <Store aria-hidden="true" className="size-3.5" />
+        Pay at the club
+      </span>
+    )
+  }
 
   function renderItem(b: MyBooking, isPast: boolean) {
     const { label, Icon, className } = statusStyle(b.status, isPast)
@@ -95,12 +133,7 @@ export function MyBookingsPage() {
               {label}
             </span>
             <span className="tabular-nums">{formatMoney(b.price, b.currency)}</span>
-            {active ? (
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
-                <Store aria-hidden="true" className="size-3.5" />
-                Pay at the club
-              </span>
-            ) : null}
+            {paymentNote(b, active)}
           </p>
         </div>
         {active ? (

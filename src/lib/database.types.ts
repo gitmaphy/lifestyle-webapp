@@ -56,6 +56,7 @@ export type Database = {
           guest_name: string | null
           id: string
           org_id: string
+          payment_group_id: string
           total: number
           user_id: string | null
         }
@@ -66,6 +67,7 @@ export type Database = {
           guest_name?: string | null
           id?: string
           org_id: string
+          payment_group_id: string
           total: number
           user_id?: string | null
         }
@@ -76,6 +78,7 @@ export type Database = {
           guest_name?: string | null
           id?: string
           org_id?: string
+          payment_group_id?: string
           total?: number
           user_id?: string | null
         }
@@ -86,6 +89,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_groups_payment_group_fk"
+            columns: ["payment_group_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
           },
         ]
       }
@@ -740,6 +750,70 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          booking_group_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          membership_id: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          org_id: string
+          recorded_by: string
+          reference: string | null
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          booking_group_id?: string | null
+          created_at?: string
+          currency: string
+          id?: string
+          membership_id?: string | null
+          method: Database["public"]["Enums"]["payment_method"]
+          org_id: string
+          recorded_by: string
+          reference?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          booking_group_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          membership_id?: string | null
+          method?: Database["public"]["Enums"]["payment_method"]
+          org_id?: string
+          recorded_by?: string
+          reference?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_booking_group_id_org_id_fkey"
+            columns: ["booking_group_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "payments_membership_id_org_id_fkey"
+            columns: ["membership_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "payments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           created_at: string
@@ -841,6 +915,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      refunds: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          org_id: string
+          payment_id: string
+          reason: string
+          recorded_by: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency: string
+          id?: string
+          org_id: string
+          payment_id: string
+          reason: string
+          recorded_by: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          org_id?: string
+          payment_id?: string
+          reason?: string
+          recorded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_payment_id_org_id_fkey"
+            columns: ["payment_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
       }
       resource_blocks: {
         Row: {
@@ -1136,6 +1251,38 @@ export type Database = {
           starts_at: string
         }[]
       }
+      get_payment_history: {
+        Args: { p_booking_id?: string; p_membership_id?: string }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          entry_id: string
+          entry_kind: string
+          method: Database["public"]["Enums"]["payment_method"]
+          payment_id: string
+          reason: string
+          recorded_by_name: string
+          reference: string
+          refundable: number
+        }[]
+      }
+      get_payment_states: {
+        Args: {
+          p_booking_ids?: string[]
+          p_membership_ids?: string[]
+          p_org_id: string
+        }
+        Returns: {
+          amount_due: number
+          currency: string
+          kind: string
+          paid: number
+          refunded: number
+          state: string
+          subject_id: string
+        }[]
+      }
       has_active_membership: {
         Args: { p_org_id: string; p_user_id: string }
         Returns: boolean
@@ -1206,6 +1353,20 @@ export type Database = {
           p_user_id?: string
         }
         Returns: number
+      }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_booking_id?: string
+          p_membership_id?: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_reference?: string
+        }
+        Returns: string
+      }
+      record_refund: {
+        Args: { p_amount: number; p_payment_id: string; p_reason: string }
+        Returns: string
       }
       renew_membership: { Args: { p_membership_id: string }; Returns: string }
       resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
@@ -1329,6 +1490,7 @@ export type Database = {
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
+      payment_method: "cash" | "card" | "ewallet" | "bank_transfer"
       price_audience: "member" | "non_member"
     }
     CompositeTypes: {
@@ -1471,6 +1633,7 @@ export const Constants = {
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],
       org_status: ["active", "suspended", "archived"],
+      payment_method: ["cash", "card", "ewallet", "bank_transfer"],
       price_audience: ["member", "non_member"],
     },
   },
