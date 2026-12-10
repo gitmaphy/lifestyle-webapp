@@ -31,7 +31,7 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- Six defaults waiting for Bryan's OK (see [[2026-12-11-classes-and-waitlists]])
+- Six defaults approved by Bryan ("ok", 2026-12-11)
 
 ## Sessions
 ### Planned session prompts
