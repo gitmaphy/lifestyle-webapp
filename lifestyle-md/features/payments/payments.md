@@ -2,11 +2,11 @@
 type: feature
 feature: payments
 area: [shared]
-status: planned
+status: in-progress
 milestone: M4
-tags: [feature/payments, status/planned]
+tags: [feature/payments, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 # payments
 
@@ -14,14 +14,15 @@ updated: 2026-12-03
 Booking and membership payments, refunds, receipts. Provider [Confirm] — see ISS-001.
 
 ## Scope
-- [ ] Provider decision
+- [x] v1 is pay at the club (session 018); online provider still open
 - [ ] Checkout for booking group
 - [ ] Webhook (verified, idempotent)
-- [ ] Refunds
-- [ ] Pay-at-club / mark as paid
+- [x] Refunds (owner/admin, reason, ≤ paid)
+- [x] Pay-at-club: staff record payments (session 018)
 
 ## Routes / screens
-_TBD when planned._
+- Console booking panel and member panel: Payment section
+- `/c/:orgSlug/bookings`, `/c/:orgSlug/membership`: paid / to pay at the club
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -38,6 +39,6 @@ _Define with `testing-strategy` before building._
 - [[session-019-online-checkout]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-10-pay-at-club]] (session 018)
 
 Back to [[Home]] · [[roadmap]]

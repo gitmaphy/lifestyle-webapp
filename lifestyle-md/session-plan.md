@@ -49,7 +49,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 |---|---|---|---|---|
 | 016 | [[session-016-plans-and-memberships\|Membership plans and member subscriptions (console)]] | [[memberships]] | 011 | done |
 | 017 | [[session-017-member-membership-and-entitlements\|Member membership view and entitlement use in bookings]] | [[memberships]] | 016 | done |
-| 018 | [[session-018-pay-at-club\|Pay-at-club payments and manual mark-as-paid]] | [[payments]] | 013, 016 | planned |
+| 018 | [[session-018-pay-at-club\|Pay-at-club payments and manual mark-as-paid]] | [[payments]] | 013, 016 | done |
 | 019 | [[session-019-online-checkout\|Online checkout and webhooks (blocked on provider)]] | [[payments]] | 018 | planned |
 | 020 | [[session-020-front-desk-check-in\|Gym front-desk check-in]] | [[gym-check-in]] | 016 | planned |
 

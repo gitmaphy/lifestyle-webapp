@@ -286,3 +286,17 @@ updated: 2026-12-02
 - Commit: 5b250ed chore: local ports; 3c23407 feat(memberships): free hours (pushed)
 - Issues: opened [[issues#ISS-020]]
 - Follow-ups: session 018 pay at the club
+
+## 2026-12-10 23:10 — Pay at the club: payments and refunds (session 018)
+- Feature: [[payments]] · Session: [[2026-12-10-pay-at-club]] · Prompt: [[session-018-pay-at-club]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: immutable payments and refunds recorded by staff; amount owed worked out by the DB; refunds ≤ paid; moved bookings keep their payment ([[decisions#ADR-022]]); Payment section in the booking and member panels; members see paid / to pay at the club
+- Files: supabase/migrations/20261210050000_payments.sql, supabase/tests/019_payments.test.sql, src/features/payments/**, src/features/booking/components/BookingDetailPanel.tsx, src/features/memberships/components/MemberPanel.tsx, src/areas/member/bookings/MyBookingsPage.tsx, src/areas/member/membership/MembershipPage.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 2 tables, 1 column, 1 unique key, 4 RPCs, 4 private functions, immutability triggers, `staff_move_booking` replaced; see [[schema]]
+- Tests: pgTAP 41 new (488 total), Vitest 4 new (252 total), E2E walk-in payment + part refund with axe
+- Skills run: engineering:architecture (ADR-022), engineering:testing-strategy, code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 2d58c52 feat(payments): pay at the club (pushed)
+- Issues: [[issues#ISS-004]] note added
+- Follow-ups: paid/unpaid on calendar cells; payments report (024); screenshot

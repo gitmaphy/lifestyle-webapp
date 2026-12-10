@@ -22,6 +22,7 @@ updated: 2026-12-09
 - Multi-day booking all-or-nothing vs partial; pending hold time (10 min?); cancellation cut-off and refunds.
 - 2026-12-09 (session 011) defaults built, waiting for Bryan: confirmed straight away (pay at club, holds once online payment exists); all or nothing; members cancel up to the cut-off, staff any time, no refunds; daily limit counts all courts and sports; owner/admin/staff book for members.
 - 2026-12-10: Bryan said "ok" and asked to start session 013; built on these defaults, still to be confirmed explicitly.
+- 2026-12-10 (session 018): pay at the club confirmed; bookings stay confirmed with no pending hold; refunds recorded by owner/admin (no automatic refund on cancel).
 ### ISS-005
 - **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - How companies pay the platform (plans, limits) and whether support impersonation with write access is needed.
