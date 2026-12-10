@@ -258,3 +258,17 @@ updated: 2026-12-02
 - Commit: 28c0ffc feat(notifications): in-app notifications and booking reminders (pushed)
 - Issues: opened [[issues#ISS-019]]
 - Follow-ups: retention; email/SMS after ISS-008
+
+## 2026-12-10 18:50 — Membership plans and memberships (session 016)
+- Feature: [[memberships]] · Session: [[2026-12-10-plans-and-memberships]] · Prompt: [[session-016-plans-and-memberships]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: plans (4 types, sports with free hours), memberships (one at a time, assign, renew, freeze/unfreeze, cancel) via owner/admin RPCs ([[decisions#ADR-020]]); member price needs an active membership; console Members and Membership plans pages
+- Files: supabase/migrations/20261210030000_memberships.sql, supabase/tests/016_memberships.test.sql (+ 009–015 test fixtures), src/features/memberships/**, src/areas/console/members/**, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 enums, 3 tables, 1 exclusion, 9 RPCs, 2 helpers, price audience changed; see [[schema]]
+- Tests: pgTAP 35 new (408 total), Vitest 4 new (245 total), E2E sell a plan then book with axe
+- Skills run: engineering:architecture (ADR-020), engineering:testing-strategy, code-review (2 fixed), design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: a0c1e64 feat(memberships): membership plans, memberships and member price (pushed)
+- Issues: resolved [[issues#ISS-006]]; [[issues#ISS-017]] member price updated
+- Follow-ups: session 017 member view and free hours

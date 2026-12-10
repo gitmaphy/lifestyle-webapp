@@ -47,7 +47,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 016 | [[session-016-plans-and-memberships\|Membership plans and member subscriptions (console)]] | [[memberships]] | 011 | planned |
+| 016 | [[session-016-plans-and-memberships\|Membership plans and member subscriptions (console)]] | [[memberships]] | 011 | done |
 | 017 | [[session-017-member-membership-and-entitlements\|Member membership view and entitlement use in bookings]] | [[memberships]] | 016 | planned |
 | 018 | [[session-018-pay-at-club\|Pay-at-club payments and manual mark-as-paid]] | [[payments]] | 013, 016 | planned |
 | 019 | [[session-019-online-checkout\|Online checkout and webhooks (blocked on provider)]] | [[payments]] | 018 | planned |

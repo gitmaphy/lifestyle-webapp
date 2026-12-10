@@ -130,3 +130,10 @@ updated: 2026-12-09
 - Migration `20261210020000_notifications.sql`. Enum `notification_kind` (booking_confirmed, booking_cancelled, booking_moved, booking_reminder). Table `notifications (id, org_id, user_id, kind, booking_group_id, booking_id, created_at, read_at)` — ids only; RLS select own rows; no insert/update/delete grants. Unique reminder per booking.
 - Triggers `bookings_notify_created` (statement, one per group), `bookings_notify_status`, `notifications_broadcast` (private topic `notifications:<user_id>`, policy `notifications_broadcast_read`). `staff_move_booking` replaced (one moved notification).
 - RPCs `get_my_notifications(org_id?, limit)` (invoker), `mark_notifications_read(org_id, ids?)`. Cron `booking-reminders` every 5 min → `private.send_booking_reminders(p_now)` ([[decisions#ADR-019]]).
+
+## Memberships (session 016)
+- Enums `membership_plan_kind` (monthly, annual, day_pass, punch_card), `membership_status` (active, frozen, cancelled).
+- `membership_plans` (org_id, name, kind, price numeric(12,2), currency, visits + valid_days for punch cards, description, active). `membership_plan_features` (plan_id, org_id, facility_type → org_features, free_hours). `memberships` (org_id, user_id → org_members, plan_id, starts_on, ends_on, status, frozen_on, visits_left, price, currency, created_by, cancelled_*); exclusion `memberships_no_overlap` per person (not cancelled). Audit triggers on all three.
+- RLS: select only. Plans: staff roles, active plans for members, a member's own plan, support visit. Memberships: own rows, staff roles, support visit. No direct writes.
+- RPCs (owner/admin, active club): `save_membership_plan`, `set_membership_plan_active`, `assign_membership`, `renew_membership`, `freeze_membership`, `unfreeze_membership`, `cancel_membership`. Read: `staff_list_members` (staff roles or support), `get_member_memberships`.
+- `public.has_active_membership` (internal); `private.price_audience_for` = member only with an active membership; `get_facility_from_price` shows staff the member price.

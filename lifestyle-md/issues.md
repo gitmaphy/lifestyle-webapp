@@ -28,6 +28,7 @@ updated: 2026-12-09
 ### ISS-006
 - **Type:** question · **Severity:** medium · **Feature:** [[memberships]]
 - Plan types (monthly, annual, punch card, day pass) and entitlements (free court hours, class credits).
+- **Resolved 2026-12-10** (Bryan "ok"): built in session 016 ([[decisions#ADR-020]]), commit a0c1e64. Class credits later.
 ### ISS-007
 - **Type:** question · **Severity:** low · **Feature:** [[auth-and-roles]]
 - Member self-signup per company or invite/staff-created only; waivers needed?
@@ -73,7 +74,7 @@ updated: 2026-12-09
 ### ISS-017
 - **Type:** question · **Severity:** medium · **Feature:** [[pricing-and-hours]]
 - **Found:** 2026-12-09 in [[2026-12-09-hours-and-prices]]
-- [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — built: anyone with an active role at the club (plan-based once memberships exist); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
+- [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — since session 016: only people with an active membership (Bryan "ok" 2026-12-10); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
 
 ### ISS-018
 - **Type:** question · **Severity:** medium · **Feature:** [[court-booking]]

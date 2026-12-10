@@ -111,3 +111,9 @@ updated: 2026-12-03
 - Context: session 015. Notifications must never leak personal data (CLAUDE.md §7.2) and must disappear with the booking's access (feature off, member removed).
 - Decision: `notifications` stores kind + booking/group ids. `get_my_notifications` runs as the caller and joins bookings and courts through RLS. Rows are written only by triggers and definer functions; one per reservation; a staff move writes one "moved" row. Reminders come from a pg_cron job (every 5 min, 2 hours ahead [Confirm [[issues#ISS-019]]]), idempotent via a unique index. Live updates use a payload-free private broadcast per person. Email/SMS will read the same rows through a `Notifier` adapter.
 - Consequence: no stale personal data in notifications; changing wording needs no migration. Retention to decide with [[issues#ISS-013]].
+
+## ADR-020
+**2026-12-10 — Memberships: one at a time per person, changes only through owner/admin RPCs, member price needs one**
+- Context: session 016. Bryan approved the [[issues#ISS-006]] defaults.
+- Decision: plans have a fixed type (monthly, annual, day pass, punch card) and list the sports they include with free hours a month. A person has at most one membership on any date (exclusion constraint); renewing starts the day after. Freeze applies to running monthly/annual memberships; unfreezing adds the frozen days to the end and moves later memberships. The price and currency are copied onto each membership. Only an active, running, unfrozen membership with visits left gives the member court price; staff consoles show the member price as the "from" price.
+- Consequences: clubs must sell memberships before members see member prices. Payments, proration and refunds come in session 018; free-hour use in session 017.
