@@ -2,11 +2,11 @@
 type: feature
 feature: reports-and-dashboards
 area: [admin, console]
-status: planned
+status: in-progress
 milestone: M6
-tags: [feature/reports-and-dashboards, status/planned]
+tags: [feature/reports-and-dashboards, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 # reports-and-dashboards
 
@@ -14,14 +14,15 @@ updated: 2026-12-03
 Dashboards and reports: utilisation, revenue by feature/resource, memberships, CSV export, print CSS.
 
 ## Scope
-- [ ] Company dashboard
-- [ ] Platform dashboard
-- [ ] Utilisation report
-- [ ] Revenue report
-- [ ] CSV export + print
+- [x] Company dashboard (session 024)
+- [ ] Platform dashboard (session 025)
+- [x] Utilisation report
+- [x] Revenue report (+ memberships)
+- [x] CSV export + print
 
 ## Routes / screens
-_TBD when planned._
+- Console `/app/:orgSlug` (dashboard)
+- Console `/app/:orgSlug/reports` (owner/admin)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -30,7 +31,7 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- none yet
+- Who sees revenue: defaults waiting for Bryan's OK ([[2026-12-11-company-dashboard-and-reports]])
 
 ## Sessions
 ### Planned session prompts
@@ -38,6 +39,6 @@ _Define with `testing-strategy` before building._
 - [[session-025-platform-dashboard-and-audit-viewer]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-11-company-dashboard-and-reports]] (session 024)
 
 Back to [[Home]] · [[roadmap]]

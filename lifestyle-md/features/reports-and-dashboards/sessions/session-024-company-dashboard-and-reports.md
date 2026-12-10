@@ -56,6 +56,6 @@ Charts accessible (table fallback); works at 360px.
 - [Confirm] which roles see revenue (CLAUDE.md §5.4)
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-11-company-dashboard-and-reports]]
 
 ← [[session-023-club-feed]] · [[session-plan]] · [[session-025-platform-dashboard-and-audit-viewer]] →

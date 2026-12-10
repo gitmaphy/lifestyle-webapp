@@ -356,3 +356,17 @@ updated: 2026-12-02
 - Commit: 46a05f5 feat(feed) (local; push after Bryan's OK on who can post)
 - Issues: none new
 - Follow-ups: delete removed photos from storage
+
+## 2026-12-11 05:10 — Company dashboard and reports (session 024)
+- Feature: [[reports-and-dashboards]] · Session: [[2026-12-11-company-dashboard-and-reports]] · Prompt: [[session-024-company-dashboard-and-reports]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: per-club report functions with role checks, money only for owner/admin ([[decisions#ADR-027]]); console dashboard; Reports page with range, CSV export (formula-safe) and print; side menu scrolls
+- Files: supabase/migrations/20261211030000_reports.sql, supabase/tests/025_reports.test.sql, src/features/reports/**, src/areas/console/ConsoleHomePage.tsx, src/areas/console/reports/**, src/app/shell/{nav,layouts,ConsoleShell}.ts(x), src/app/routes.tsx, src/index.css, e2e/companies.spec.ts
+- Schema/RLS: 4 RPCs, 3 private helpers; no new tables; see [[schema]]
+- Tests: pgTAP 19 new (602 total), Vitest 7 new (272 total), E2E dashboard + CSV export with axe
+- Skills run: engineering:code-review (2 fixed, 1 tracked), design:accessibility-review (axe + manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 6a8087f feat(reports) (local; push after Bryan's OK on who sees revenue)
+- Issues: opened [[issues#ISS-022]]
+- Follow-ups: payments report per method; platform dashboard (025)

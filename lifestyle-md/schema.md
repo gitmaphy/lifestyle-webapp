@@ -148,6 +148,13 @@ updated: 2026-12-09
 - `payments` (org_id, booking_group_id = payment group root | membership_id, user_id null for walk-ins, amount numeric(12,2) > 0, currency, method, reference ≤ 80, recorded_by, created_at). `refunds` (org_id, payment_id, amount > 0, currency, reason 1–200, recorded_by). Both: no update ever, delete only when the company is gone, no truncate, audited. RLS select: owner/admin/staff, support visit, member's own (refunds follow their payment).
 - RPCs: `record_payment(amount, method, booking_id | membership_id, reference)` owner/admin/staff, active club, amount must equal what is owed; `record_refund(payment_id, amount, reason)` owner/admin, ≤ what is left; `get_payment_states(org_id, booking_ids[], membership_ids[])` → amount_due, paid, refunded, state (unpaid, part_paid, paid, refund_due, nothing_due); `get_payment_history(booking_id | membership_id)` staff/support only.
 
+## Reports (session 024)
+- `report_today(org)`: today's bookings, open/used court hours, gym check-ins, active and ending memberships, unpaid reservations; money (owed, revenue today / 30 d / previous 30 d) null for front desk.
+- `report_courts(org, from, to)`: per court open hours, used hours (bookings + blocks inside opening hours), bookings, booked value (money: owner/admin/support).
+- `report_revenue(org, from, to)`: per club day and category (sport or membership): paid, refunded, net, payments. Owner/admin/support.
+- `report_memberships(org, from, to)`: per plan active today, ending in 30 days, sold in range. Owner/admin/support.
+- Private: `require_report_access(org, money)`, `open_hours(org, from, to)`, `overlap_hours(a, b)`. Ranges up to 366 days (22023 `bad_range`).
+
 ## Feed (session 023)
 - `feed_posts` (org_id, author_id, title?, body 1–5000 plain text, image_path in the club's folder of bucket `feed`, image_alt, pinned, archived_at). RLS select: support; members see live posts, staff roles also archived. No direct writes; audited.
 - RPCs: `save_feed_post(org, body, title?, image_path?, image_alt?, post_id?)` (owner/admin/staff; staff edit only own; photo needs a description), `set_feed_post_state(post, pinned?, archived?)` (pin: owner/admin; archive: owner/admin any, staff own), `get_feed(org, include_archived, limit)` (invoker, pinned first, author first name).

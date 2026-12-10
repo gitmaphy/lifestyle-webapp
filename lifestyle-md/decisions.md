@@ -130,6 +130,12 @@ updated: 2026-12-03
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
 
+## ADR-027
+**2026-12-11 — Reports come from per-club functions with a role check; money from payments only**
+- Context: session 024; dashboards and reports must stay inside a club and money must reconcile.
+- Decision: four `security definer` report functions (`report_today`, `report_courts`, `report_revenue`, `report_memberships`) check the caller's role first (owner/admin, front desk for counts, support visits) and return money columns only to owner/admin/support. Revenue is payments minus refunds on the club day recorded, each reservation payment under the sport of its highest-priced booking, so totals equal the tables. Court use counts bookings and blocks inside opening hours of enabled sports. CSV is built in the browser with formula-safe cells.
+- Consequences: no materialised views (fine for v1 sizes); [Confirm] who sees revenue (defaults in [[2026-12-11-company-dashboard-and-reports]]).
+
 ## ADR-026
 **2026-12-11 — Feed posts are plain text, not HTML**
 - Context: session 023; the prompt suggested sanitised rich text with DOMPurify.

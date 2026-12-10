@@ -92,6 +92,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-11 in [[2026-12-11-classes-and-waitlists]]
 - Session prices are shown and paid at the club, but staff can't record that payment in the app yet (payments link to bookings or memberships). Needs a payment subject for session places, or sessions as booking groups. [Confirm] before building.
 
+### ISS-022
+- **Type:** risk · **Severity:** low · **Feature:** [[reports-and-dashboards]]
+- **Found:** 2026-12-11 in [[2026-12-11-company-dashboard-and-reports]]
+- `report_today` works out "owed" across every reservation up to today, so it slows as history grows. Limit to a window (e.g. 90 days) or keep a running balance when clubs have a lot of history.
+
 ## In progress
 _none_
 

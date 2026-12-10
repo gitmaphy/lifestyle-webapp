@@ -18,7 +18,7 @@ updated: 2026-12-03
 ## M5 — Community
 - [x] [[coaches-and-lessons]] (session 021) · [x] [[classes-and-open-plays]] (session 022) · [x] [[feed]] (session 023)
 ## M6 — Insight
-- [ ] [[reports-and-dashboards]]
+- [ ] [[reports-and-dashboards]] (company dashboard + reports done, session 024)
 
 ## M7 — Operations
 - [ ] [[backups]] (session 026, free plans only)
