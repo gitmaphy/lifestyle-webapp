@@ -11,6 +11,8 @@ import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsL
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
 import { BookPage } from '@/areas/member/book/BookPage'
+import { ReviewPage } from '@/areas/member/book/ReviewPage'
+import { MyBookingsPage } from '@/areas/member/bookings/MyBookingsPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
 import { ComingSoonPage } from '@/components/layout/coming-soon'
 import { PageLoading } from '@/components/ui/page-status'
@@ -165,7 +167,8 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <MemberHomePage /> },
                   { path: 'book', element: <BookPage /> },
-                  { path: 'bookings', element: soonPage('My bookings') },
+                  { path: 'book/review', element: <ReviewPage /> },
+                  { path: 'bookings', element: <MyBookingsPage /> },
                   { path: 'profile', element: soonPage('Profile') },
                   { path: '*', element: soonPage('Page not found') },
                 ],

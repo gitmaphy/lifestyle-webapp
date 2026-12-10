@@ -9,6 +9,8 @@ export function Toaster() {
       theme={resolved}
       position="bottom-right"
       closeButton
+      // On phones, stay above the member app's bottom tab bar so neither covers the other.
+      mobileOffset={{ bottom: 88 }}
       toastOptions={{
         style: {
           background: 'var(--surface)',

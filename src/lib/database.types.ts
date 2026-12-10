@@ -702,6 +702,10 @@ export type Database = {
         Returns: string
       }
       can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
+      can_read_availability_topic: {
+        Args: { p_topic: string }
+        Returns: boolean
+      }
       cancel_booking: { Args: { p_booking_id: string }; Returns: undefined }
       create_booking_group: {
         Args: { p_items: Json; p_org_id: string; p_user_id?: string }
@@ -741,6 +745,22 @@ export type Database = {
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number
+      }
+      get_my_bookings: {
+        Args: { p_org_id: string }
+        Returns: {
+          booking_group_id: string
+          can_cancel: boolean
+          currency: string
+          ends_at: string
+          facility_name: string
+          facility_type: string
+          id: string
+          price: number
+          resource_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["booking_status"]
+        }[]
       }
       has_org_role: {
         Args: {

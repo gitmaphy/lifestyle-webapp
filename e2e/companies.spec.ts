@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
 import {
   deleteCompany,
   deleteInvitedUsers,
@@ -74,6 +74,13 @@ async function signedInPage(browser: Browser, email: string, path: string): Prom
   return page
 }
 
+/** A club date (Asia/Manila, no daylight saving) `days` from today, as yyyy-MM-dd. */
+function clubDate(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Manila',
+  })
+}
+
 // One super admin account drives this file, so its tests run in order on one project.
 test.describe.configure({ mode: 'serial' })
 
@@ -85,12 +92,18 @@ test.describe('super admin companies', () => {
   test.skip(({ isMobile }) => isMobile, 'one super admin MFA enrolment per run (desktop only)')
   test.skip(() => !localDbAvailable(), 'needs the local Supabase stack')
 
-  test.beforeAll(() => {
-    if (localDbAvailable()) removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
+  // These tests are skipped on the mobile project, but its hooks would still run there in
+  // parallel and remove the desktop run's club members mid-test, so they run on desktop only.
+  const desktopOnly = (browserName: string, info: TestInfo) =>
+    browserName === 'chromium' && info.project.use.isMobile !== true && localDbAvailable()
+
+  test.beforeAll(({ browserName }, info) => {
+    if (desktopOnly(browserName, info))
+      removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
   })
 
-  test.afterAll(() => {
-    if (!localDbAvailable()) return
+  test.afterAll(({ browserName }, info) => {
+    if (!desktopOnly(browserName, info)) return
     deleteCompany(slug)
     deleteInvitedUsers()
   })
@@ -370,6 +383,94 @@ test.describe('super admin companies', () => {
       'true',
     )
     await expectNoAxeViolations(member)
+    await member.context().close()
+  })
+
+  test('members book several dates, race for one slot, see it live and cancel by the rules', async ({
+    browser,
+  }) => {
+    test.slow()
+    // The owner allows multi-day booking and a 72-hour cut-off: tomorrow can't be cancelled
+    // online any more, five days ahead can.
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/settings/booking`)
+    await owner.getByLabel('Cancellation cut-off').fill('72')
+    await owner.getByRole('switch', { name: 'Multi-day booking' }).check()
+    await owner.getByRole('button', { name: 'Save changes' }).click()
+    await expect(owner.getByText('Changes saved').first()).toBeVisible()
+    await owner.context().close()
+
+    const book = (page: Page, days: number) =>
+      page.goto(`/c/${slug}/book?type=pickleball&date=${clubDate(days)}`)
+    // Cell names start "Court N, <time>, <price>, <state>"; a prefix is enough here.
+    const cell = (page: Page, court: number, time: string) =>
+      page.getByRole('table').getByRole('button', { name: `Court ${String(court)}, ${time}` })
+
+    // Multi-day: tomorrow and five days ahead in one booking.
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await book(member, 1)
+    await expect(member.getByText('Multi-day booking is on')).toBeVisible()
+    await cell(member, 1, '9:00 to 10:00 AM, ₱265').click()
+    await book(member, 5)
+    await cell(member, 1, '9:00 to 10:00 AM, ₱265').click()
+    await expect(member.getByRole('status')).toHaveText('2 slots on 2 dates · ₱530.00')
+    await member.getByRole('link', { name: 'Continue' }).click()
+    await expect(
+      member.getByRole('heading', { level: 1, name: 'Review your booking' }),
+    ).toBeVisible()
+    await expect(member.getByText('₱530.00')).toBeVisible()
+    await expectNoAxeViolations(member)
+    await member.getByRole('button', { name: 'Confirm 2 slots' }).click()
+    await expect(member.getByRole('heading', { level: 1, name: 'My bookings' })).toBeVisible()
+    const upcoming = member.getByRole('region', { name: 'Upcoming' })
+    await expect(upcoming.getByRole('listitem')).toHaveCount(2)
+    await expect(upcoming.getByText('Too late to cancel online. Contact the club.')).toHaveCount(1)
+    await expect(upcoming.getByRole('button', { name: /^Cancel Court 1/ })).toHaveCount(1)
+    await expectNoAxeViolations(member)
+
+    // Cancel before the cut-off.
+    await upcoming.getByRole('button', { name: /^Cancel Court 1/ }).click()
+    const dialog = member.getByRole('alertdialog', { name: 'Cancel this booking?' })
+    await expectNoAxeViolations(member)
+    await dialog.getByRole('button', { name: 'Cancel booking' }).click()
+    await expect(member.getByText('Booking cancelled')).toBeVisible()
+    await expect(upcoming.getByRole('listitem')).toHaveCount(1)
+    await expect(member.getByRole('region', { name: 'Past and cancelled' })).toContainText(
+      'Cancelled',
+    )
+    await member.setViewportSize({ width: 360, height: 740 })
+    await expectNoAxeViolations(member)
+
+    // Two browsers confirm the same slot at once: exactly one wins; a third sees it go live.
+    const racers = [
+      await signedInPage(browser, 'e2e-member@example.test', '/login'),
+      await signedInPage(browser, 'e2e-member@example.test', '/login'),
+    ]
+    for (const racer of racers) {
+      await expect(racer).toHaveURL((url) => url.pathname === `/c/${slug}`)
+      await book(racer, 2)
+      await cell(racer, 3, '10:00 to 11:00 AM, ₱265').click()
+      await racer.getByRole('link', { name: 'Continue' }).click()
+      await expect(racer.getByRole('button', { name: 'Confirm 1 slot' })).toBeEnabled()
+    }
+    await book(member, 2)
+    await expect(cell(member, 3, '10:00 to 11:00 AM, ₱265, available')).toBeVisible()
+    await Promise.all(racers.map((r) => r.getByRole('button', { name: 'Confirm 1 slot' }).click()))
+    const won = (r: Page) => r.getByRole('heading', { level: 1, name: 'My bookings' })
+    const lost = (r: Page) =>
+      r.getByRole('alert').filter({ hasText: 'was just booked by someone else' })
+    for (const racer of racers) await expect(won(racer).or(lost(racer))).toBeVisible()
+    const winners = await Promise.all(racers.map((r) => won(r).isVisible()))
+    expect(winners.filter(Boolean)).toHaveLength(1)
+    const loser = racers.at(winners.indexOf(false))
+    if (!loser) throw new Error('expected one losing browser')
+    await expect(lost(loser)).toContainText('Nothing was booked yet')
+    await expectNoAxeViolations(loser)
+    // Live availability: the slot turns Booked without a reload (refresh fallback is 60 s).
+    await expect(cell(member, 3, '10:00 to 11:00 AM, booked')).toBeVisible({ timeout: 15_000 })
+    for (const racer of racers) await racer.context().close()
     await member.context().close()
   })
 

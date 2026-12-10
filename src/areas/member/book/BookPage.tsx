@@ -11,7 +11,8 @@ import { CourtTypeSwitch } from '@/features/booking/components/CourtTypeSwitch'
 import { DateBar } from '@/features/booking/components/DateBar'
 import { SelectionBar } from '@/features/booking/components/SelectionBar'
 import { buildGrid, clampDate, courtsOf, shiftDate, slotKey } from '@/features/booking/grid'
-import { useBookingDay } from '@/features/booking/hooks'
+import { useBookingDay, useLiveAvailability } from '@/features/booking/hooks'
+import { useSelection, type SelectedSlot } from '@/features/booking/selection'
 import {
   facilityTypeConfig,
   facilityTypeName,
@@ -22,15 +23,12 @@ import { formatMoney, formatPrice } from '@/lib/money'
 import { formatSlotLabel } from '@/lib/slots'
 import { clubToday } from '@/lib/zoned-time'
 
-type Selected = DaySlot & { date: string }
-
 /** Member Book tab (CLAUDE.md §6.2, reference layout). Date and court type live in the URL. */
 export function BookPage() {
   const org = useCurrentOrg()
   const settings = useOrgSettings(org.orgId)
   const types = useFacilityTypes()
   const [params, setParams] = useSearchParams()
-  const [selected, setSelected] = useState(() => new Map<string, Selected>())
   const [courtFilter, setCourtFilter] = useState('all')
 
   const money = (amount: number) => formatPrice(amount, org.currency)
@@ -44,6 +42,8 @@ export function BookPage() {
   const maxDate = shiftDate(today, settings.data?.advanceDays ?? 0)
   const date = clampDate(params.get('date'), today, maxDate)
 
+  const selection = useSelection(org.orgId)
+  useLiveAvailability(org.orgId)
   const day = useBookingDay(org.orgId, type, date, settings.isSuccess)
   const courts = useMemo(() => courtsOf(day.data ?? []), [day.data])
   const groups = useMemo(() => buildGrid(day.data ?? [], org.timezone), [day.data, org.timezone])
@@ -54,23 +54,19 @@ export function BookPage() {
   // A selected slot that someone else just took is removed, and the member is told.
   useEffect(() => {
     if (!day.data) return
-    const lost: Selected[] = []
+    const lost: SelectedSlot[] = []
     for (const slot of day.data) {
-      const mine = selected.get(slotKey(slot))
+      const mine = selection.items.get(slotKey(slot))
       if (mine && slot.state !== 'available') lost.push(mine)
     }
     if (lost.length === 0) return
-    setSelected((current) => {
-      const next = new Map(current)
-      for (const s of lost) next.delete(slotKey(s))
-      return next
-    })
+    selection.remove(lost.map((s) => slotKey(s)))
     for (const s of lost) {
       toast.error(
         `${s.resourceName}, ${formatSlotLabel(s.start, s.end, org.timezone)} was just taken, so we removed it.`,
       )
     }
-  }, [day.data, selected, org.timezone])
+  }, [day.data, selection, org.timezone])
 
   function update(next: { type?: string; date?: string }) {
     setParams(
@@ -85,8 +81,7 @@ export function BookPage() {
   }
 
   function toggle(slot: DaySlot) {
-    setSelected((current) => {
-      const next = new Map(current)
+    selection.update((next) => {
       const key = slotKey(slot)
       if (next.has(key)) next.delete(key)
       else {
@@ -94,14 +89,13 @@ export function BookPage() {
           // One club day at a time: picking a slot on another day starts a new selection.
           for (const [k, s] of next) if (s.date !== date) next.delete(k)
         }
-        next.set(key, { ...slot, date })
+        next.set(key, { ...slot, date, typeLabel })
       }
-      return next
     })
   }
 
-  const total = [...selected.values()].reduce((sum, s) => sum + (s.price ?? 0), 0)
-  const selectedDates = new Set([...selected.values()].map((s) => s.date)).size
+  const total = selection.list.reduce((sum, s) => sum + (s.price ?? 0), 0)
+  const selectedDates = new Set(selection.list.map((s) => s.date)).size
 
   return (
     <AppPage title="Book a court">
@@ -203,18 +197,17 @@ export function BookPage() {
               groups={groups}
               timeZone={org.timezone}
               money={money}
-              isSelected={(slot) => selected.has(slotKey(slot))}
+              isSelected={(slot) => selection.has(slot)}
               onToggle={toggle}
             />
           )}
 
           <SelectionBar
-            count={selected.size}
+            count={selection.items.size}
             dates={selectedDates}
             total={formatMoney(total, org.currency)}
-            onClear={() => {
-              setSelected(new Map())
-            }}
+            reviewTo={`/c/${org.slug}/book/review`}
+            onClear={selection.clear}
           />
         </>
       )}

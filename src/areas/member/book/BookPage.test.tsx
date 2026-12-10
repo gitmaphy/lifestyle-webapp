@@ -5,6 +5,7 @@ import * as authApi from '@/features/auth/api'
 import * as bookingApi from '@/features/booking/api'
 import type { DaySlot } from '@/features/booking/api'
 import { shiftDate } from '@/features/booking/grid'
+import { resetSelection } from '@/features/booking/selection'
 import * as typesApi from '@/features/facility-types/api'
 import * as settingsApi from '@/features/org-settings/api'
 import * as pricingApi from '@/features/pricing/api'
@@ -25,7 +26,13 @@ vi.mock('@/features/auth/api', () => ({
   getVerifiedTotpFactorId: vi.fn(),
   verifyTotp: vi.fn(),
 }))
-vi.mock('@/features/booking/api', () => ({ getBookingDay: vi.fn() }))
+vi.mock('@/features/booking/api', () => ({
+  getBookingDay: vi.fn(),
+  subscribeAvailability: vi.fn(() => () => undefined),
+  createBooking: vi.fn(),
+  getMyBookings: vi.fn(),
+  cancelBooking: vi.fn(),
+}))
 vi.mock('@/features/org-settings/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/org-settings/api')>()
   return { ...actual, getOrgSettings: vi.fn() }
@@ -73,6 +80,7 @@ function settings(multiDayEnabled = false) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  resetSelection()
   auth.getSession.mockResolvedValue(fakeSession())
   auth.isPlatformAdmin.mockResolvedValue(false)
   auth.getAssuranceLevel.mockResolvedValue({ current: 'aal1', next: 'aal1' })
@@ -191,5 +199,154 @@ describe('Book tab', () => {
     await user.click(screen.getByRole('button', { name: 'Previous day' }))
     expect(await screen.findByText(/was just taken, so we removed it/)).toBeInTheDocument()
     expect(screen.queryByText('1 slot')).not.toBeInTheDocument()
+  })
+})
+
+async function selectTwoAndReview(user: ReturnType<typeof userEvent.setup>) {
+  renderApp(`/c/club-a/book?date=${tomorrow}`)
+  await user.click(await screen.findByRole('button', { name: /Court 1, 6:00 to 7:00 AM/ }))
+  await user.click(screen.getByRole('button', { name: /Court 2, 10:00 to 11:00 AM/ }))
+  await user.click(screen.getByRole('link', { name: 'Continue' }))
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Review your booking' }),
+  ).toBeInTheDocument()
+}
+
+describe('Review and confirm', () => {
+  beforeEach(() => {
+    booking.getMyBookings.mockResolvedValue([])
+  })
+
+  it('lists the slots with the total and books them once, sending only courts and times', async () => {
+    const user = userEvent.setup()
+    let finish: (id: string) => void = () => undefined
+    booking.createBooking.mockReturnValue(
+      new Promise<string>((resolve) => {
+        finish = resolve
+      }),
+    )
+    await selectTwoAndReview(user)
+    expect(screen.getByText('6:00 → 7:00 AM')).toBeInTheDocument()
+    expect(screen.getByText('Court 2 · Pickleball Court')).toBeInTheDocument()
+    expect(screen.getByText('₱530.00')).toBeInTheDocument()
+    expect(screen.getByText('Pay at the club')).toBeInTheDocument()
+    const confirm = screen.getByRole('button', { name: 'Confirm 2 slots' })
+    await user.click(confirm)
+    expect(screen.getByRole('button', { name: 'Booking…' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Booking…' }))
+    expect(booking.createBooking).toHaveBeenCalledTimes(1)
+    const [orgId, items] = booking.createBooking.mock.calls[0] ?? []
+    expect(orgId).toBe('org-a')
+    expect(items?.map((i) => i.resourceId)).toEqual(['court-1', 'court-2'])
+    expect(items?.every((i) => !('price' in i) || typeof i.price === 'number')).toBe(true)
+    finish('group-1')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'My bookings' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Booking confirmed. Pay at the club when you arrive.'),
+    ).toBeInTheDocument()
+  })
+
+  it('explains a slot someone else just booked, removes it and books nothing', async () => {
+    const user = userEvent.setup()
+    booking.createBooking.mockRejectedValue({
+      message: 'Slot 2 was just booked by someone else.',
+      hint: 'slot_taken',
+      code: '23P01',
+    })
+    await selectTwoAndReview(user)
+    await user.click(screen.getByRole('button', { name: 'Confirm 2 slots' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Court 2, .*10:00 → 11:00 AM was just booked by someone else, so we removed it\. Nothing was booked yet\./,
+    )
+    expect(screen.getByRole('button', { name: 'Confirm 1 slot' })).toBeEnabled()
+    expect(screen.getAllByText('₱265.00')).toHaveLength(2)
+  })
+
+  it('shows an empty state when nothing is selected', async () => {
+    renderApp('/c/club-a/book/review')
+    expect(await screen.findByText('Nothing selected')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Choose times' })).toHaveAttribute(
+      'href',
+      '/c/club-a/book',
+    )
+  })
+})
+
+describe('My bookings', () => {
+  const later = (days: number, hour: number) =>
+    clubTimeToDate(shiftDate(clubToday(tz), days), `${String(hour).padStart(2, '0')}:00`, tz) ??
+    new Date()
+  function mine(
+    id: string,
+    days: number,
+    canCancel: boolean,
+    status: 'confirmed' | 'cancelled' = 'confirmed',
+  ) {
+    return {
+      id,
+      groupId: 'g',
+      courtName: 'Court 1',
+      facilityName: 'Hall',
+      facilityType: 'pickleball',
+      start: later(days, 9),
+      end: later(days, 10),
+      status,
+      price: 265,
+      currency: 'PHP',
+      canCancel,
+    }
+  }
+
+  it('lists upcoming and past bookings and cancels after confirming', async () => {
+    const user = userEvent.setup()
+    booking.getMyBookings.mockResolvedValue([
+      mine('old', -3, false),
+      mine('soon', 1, false),
+      mine('later', 5, true),
+      mine('gone', 6, false, 'cancelled'),
+    ])
+    booking.cancelBooking.mockResolvedValue()
+    renderApp('/c/club-a/bookings')
+    const upcoming = await screen.findByRole('region', { name: 'Upcoming' })
+    expect(within(upcoming).getAllByRole('listitem')).toHaveLength(2)
+    expect(
+      within(upcoming).getByText('Too late to cancel online. Contact the club.'),
+    ).toBeInTheDocument()
+    expect(within(upcoming).getAllByText('Pay at the club')).toHaveLength(2)
+    const past = screen.getByRole('region', { name: 'Past and cancelled' })
+    expect(within(past).getByText('Past')).toBeInTheDocument()
+    expect(within(past).getByText('Cancelled')).toBeInTheDocument()
+
+    await user.click(within(upcoming).getByRole('button', { name: /^Cancel Court 1/ }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Cancel this booking?' })
+    expect(within(dialog).getByRole('button', { name: 'Keep booking' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel booking' }))
+    expect(booking.cancelBooking).toHaveBeenCalledWith('later')
+    expect(await screen.findByText('Booking cancelled')).toBeInTheDocument()
+  })
+
+  it('shows the reason when the club refuses a cancel', async () => {
+    const user = userEvent.setup()
+    booking.getMyBookings.mockResolvedValue([mine('later', 5, true)])
+    booking.cancelBooking.mockRejectedValue({
+      message: 'It’s too late to cancel online. Contact the club.',
+      hint: 'past_cutoff',
+    })
+    renderApp('/c/club-a/bookings')
+    await user.click(await screen.findByRole('button', { name: /^Cancel Court 1/ }))
+    await user.click(screen.getByRole('button', { name: 'Cancel booking' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('It’s too late to cancel online.')
+  })
+
+  it('invites the member to book when there is nothing upcoming', async () => {
+    booking.getMyBookings.mockResolvedValue([])
+    renderApp('/c/club-a/bookings')
+    expect(await screen.findByText('No upcoming bookings')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Book a court' })).toHaveAttribute(
+      'href',
+      '/c/club-a/book',
+    )
   })
 })
