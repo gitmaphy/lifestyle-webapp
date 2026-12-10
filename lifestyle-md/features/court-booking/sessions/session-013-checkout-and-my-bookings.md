@@ -3,10 +3,10 @@ type: session-prompt
 feature: court-booking
 session: "013"
 milestone: M3
-status: planned
+status: done
 branch: feat/court-booking-checkout
 depends-on: ["012"]
-tags: [type/session-prompt, feature/court-booking, status/planned]
+tags: [type/session-prompt, feature/court-booking, status/done]
 created: 2026-12-03
 updated: 2026-12-03
 ---
@@ -58,6 +58,6 @@ No optimistic booking; disable confirm while pending; prevent double submit.
 - [[issues#ISS-004]]
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-10-checkout-and-my-bookings]]
 
 ← [[session-012-member-booking-grid]] · [[session-plan]] · [[session-014-staff-calendar]] →

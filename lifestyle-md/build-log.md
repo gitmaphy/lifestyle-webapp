@@ -216,3 +216,17 @@ updated: 2026-12-02
 - Commit: 435a9e7 feat(court-booking): member Book tab (pushed at Bryan's request; Bryan opens the PR)
 - Issues: none new
 - Follow-ups: checkout (013); Realtime availability
+
+## 2026-12-10 09:30 — Review, confirm, live availability and My bookings (session 013)
+- Feature: [[court-booking]] · Session: [[2026-12-10-checkout-and-my-bookings]] · Prompt: [[session-013-checkout-and-my-bookings]]
+- Area(s): member, shared
+- Type: feat + schema
+- What changed: selection across dates → Review → Confirm (all or nothing, conflicts explained); private Realtime broadcast for availability ([[decisions#ADR-017]]); My bookings with cancel by cut-off and .ics; toasts above phone tab bar
+- Files: supabase/migrations/20261210000000_checkout.sql, supabase/tests/013_checkout.test.sql, src/features/booking/**, src/areas/member/book/ReviewPage.tsx, src/areas/member/bookings/**, src/components/ui/confirm-dialog.tsx, src/components/ui/toaster.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 triggers, 1 helper, 1 realtime policy, 1 RPC; see [[schema]]
+- Tests: pgTAP 11 new (334 total), Vitest 7 new (228 total), E2E multi-day, race, live update, cancel by cut-off with axe
+- Skills run: design:ux-copy, code-review, design:accessibility-review (4 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (E2E hook race from the mobile worker) → fixed → pass (10/10)
+- Commit: fbd80bb feat(court-booking): review and confirm, live availability and My bookings (pushed at Bryan's request)
+- Issues: [[issues#ISS-004]] built on defaults after Bryan's "ok"
+- Follow-ups: archived-court bookings hidden in My bookings; staff calendar (014)

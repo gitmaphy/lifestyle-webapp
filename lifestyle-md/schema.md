@@ -117,3 +117,6 @@ updated: 2026-12-09
 
 ## Booking grid (session 012)
 - Migration `20261209070000_booking_day.sql`. RPC `get_booking_day(org_id, facility_type, date) → (resource_id, resource_name, facility_id, facility_name, starts_at, ends_at, price, state)`; state in available / booked / blocked / past / unavailable; member of the club and feature on, else 42501 ([[decisions#ADR-016]]).
+
+## Checkout (session 013)
+- Migration `20261210000000_checkout.sql`. Triggers `bookings_broadcast`, `resource_blocks_broadcast` → `private.broadcast_availability()`; helper `can_read_availability_topic(topic)`; policy `availability_broadcast_read` on `realtime.messages` ([[decisions#ADR-017]]). RPC `get_my_bookings(org_id)` (invoker, own rows, `can_cancel`).

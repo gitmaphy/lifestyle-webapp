@@ -20,10 +20,10 @@ Member court booking matching the reference layout, with multi-day reservations 
 - [x] Court-type switch with 'from ₱/hr'
 - [x] Time × court grid grouped Early Morning / Morning / Afternoon / Evening
 - [x] Cell states: available, selected, booked, blocked, past
-- [ ] Sticky summary bar → review → confirm/pay
+- [x] Sticky summary bar → review → confirm (pay at the club until 019)
 - [x] create_booking_group RPC + exclusion constraint (session 011)
-- [~] Realtime availability (refresh every minute for now)
-- [~] Cancel within rules (RPC done in 011; UI in 013)
+- [x] Realtime availability (private broadcast, 60 s fallback)
+- [x] Cancel within rules; My bookings with .ics
 - [ ] Staff calendar variant (walk-ins, blocks)
 
 ## Reference layout
@@ -32,6 +32,7 @@ Full UI spec: `CLAUDE.md` §6.2. Booking rules: §5.2 and [[decisions#ADR-002]].
 
 ## Routes / screens
 - `/c/:orgSlug/book?type=&date=` member Book tab (session 012)
+- `/c/:orgSlug/book/review`, `/c/:orgSlug/bookings` (session 013)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -51,6 +52,7 @@ _Define with `testing-strategy` before building._
 ### Work sessions
 - [[2026-12-09-booking-engine]] (session 011, done)
 - [[2026-12-09-member-booking-grid]] (session 012, done)
+- [[2026-12-10-checkout-and-my-bookings]] (session 013, done)
 
 ### Work sessions
 _none yet_
