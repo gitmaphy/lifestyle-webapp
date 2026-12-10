@@ -16,6 +16,12 @@ vi.mock('@/features/memberships/api', async (importOriginal) => {
 })
 
 // Payment state and history (staff panels, My bookings, Membership); tests override per file.
+// Coaches: no coaches by default, so the Book tabs show only Book.
+vi.mock('@/features/coaches/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/coaches/api')>()
+  return { ...actual, listCoaches: vi.fn(() => Promise.resolve([])) }
+})
+
 vi.mock('@/features/payments/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/payments/api')>()
   return {

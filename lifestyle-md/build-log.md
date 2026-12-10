@@ -314,3 +314,17 @@ updated: 2026-12-02
 - Commit: de088b0 feat(gym-check-in): front-desk gym check-in (pushed)
 - Issues: none new
 - Follow-ups: hide free hours for the gym in the plan panel; undo check-in
+
+## 2026-12-11 01:30 — Coaches, weekly hours and lessons (session 021)
+- Feature: [[coaches-and-lessons]] · Session: [[2026-12-11-coaches-and-lessons]] · Prompt: [[session-021-coaches-and-lessons]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: coaches, weekly hours and lesson types (owner/admin); a lesson books the coach and a court in one transaction at the lesson price ([[decisions#ADR-024]]); member Coaches tab (hidden with no coaches); coach "My lessons"; lesson moves refused
+- Files: supabase/migrations/20261211000000_coaches_lessons.sql, supabase/tests/021_coaches_lessons.test.sql, src/features/coaches/**, src/areas/console/coaches/**, src/areas/member/coaches/**, src/areas/member/book/BookPage.tsx, src/app/routes.tsx, src/app/shell/nav.ts, src/test/setup.ts, supabase/seed.sql, e2e/**
+- Schema/RLS: 3 tables, 2 columns, 1 exclusion, 1 trigger, 6 RPCs, 4 private functions, 1 bookings policy; see [[schema]]
+- Tests: pgTAP 26 new (538 total), Vitest 4 new (259 total), E2E book a lesson + coach view with axe
+- Skills run: engineering:code-review (2 fixed), design:accessibility-review (1 fixed), design:ux-copy (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 212b6e4 feat(coaches): coaches and lessons (pushed)
+- Issues: none new
+- Follow-ups: coach name on bookings; front desk books lessons; move a lesson. Also planned [[session-026-backups]] (Bryan's request)

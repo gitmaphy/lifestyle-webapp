@@ -57,7 +57,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 021 | [[session-021-coaches-and-lessons\|Coaches, availability and lesson booking]] | [[coaches-and-lessons]] | 013 | planned |
+| 021 | [[session-021-coaches-and-lessons\|Coaches, availability and lesson booking]] | [[coaches-and-lessons]] | 013 | done |
 | 022 | [[session-022-sessions-and-waitlists\|Classes, open plays and waitlists]] | [[classes-and-open-plays]] | 013 | planned |
 | 023 | [[session-023-club-feed\|Club feed and announcements]] | [[feed]] | 004 | planned |
 
@@ -67,6 +67,12 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 |---|---|---|---|---|
 | 024 | [[session-024-company-dashboard-and-reports\|Company dashboard and reports]] | [[reports-and-dashboards]] | 018, 020 | planned |
 | 025 | [[session-025-platform-dashboard-and-audit-viewer\|Platform dashboard and audit log viewer]] | [[reports-and-dashboards]] | 024, 005 | planned |
+
+## M7 — Operations
+
+| # | Session | Feature | Depends on | Status |
+|---|---|---|---|---|
+| 026 | [[session-026-backups\|Backups: download, Google Drive and schedule (free plans)]] | [[backups]] | 025, 005 | planned |
 
 ## Blocked or waiting on answers
 - 019 online checkout → [[issues#ISS-001]] payment provider
