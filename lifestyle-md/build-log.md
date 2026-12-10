@@ -300,3 +300,17 @@ updated: 2026-12-02
 - Commit: 2d58c52 feat(payments): pay at the club (pushed)
 - Issues: [[issues#ISS-004]] note added
 - Follow-ups: paid/unpaid on calendar cells; payments report (024); screenshot
+
+## 2026-12-10 23:59 — Gym check-in at the front desk (session 020)
+- Feature: [[gym-check-in]] · Session: [[2026-12-10-front-desk-check-in]] · Prompt: [[session-020-front-desk-check-in]]
+- Area(s): console
+- Type: feat + schema
+- What changed: `check_ins` + `check_in` RPC (active membership with the gym, punch-card visit, once a club day, gym feature gate, [[decisions#ADR-023]]); phone-first Check-in page with reasons and today's list; nav item when the gym is on
+- Files: supabase/migrations/20261210060000_check_ins.sql, supabase/tests/020_check_ins.test.sql, src/features/check-ins/**, src/areas/console/check-in/CheckInPage.tsx, src/app/shell/nav.ts, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 3 RPCs, 2 private functions; see [[schema]]
+- Tests: pgTAP 24 new (512 total), Vitest 3 new (255 total), E2E check-in at 360px with axe
+- Skills run: design:ux-copy, code-review, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: de088b0 feat(gym-check-in): front-desk gym check-in (pushed)
+- Issues: none new
+- Follow-ups: hide free hours for the gym in the plan panel; undo check-in

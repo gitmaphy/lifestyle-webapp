@@ -14,7 +14,7 @@ updated: 2026-12-03
 ## M3 — Booking (core value)
 - [ ] [[court-booking]] (sessions 011–014 done) (incl. multi-day) · [ ] [[notifications]] (session 015 in-app done)
 ## M4 — Memberships & gym
-- [ ] [[memberships]] (016–017 done) · [ ] [[gym-check-in]] · [ ] [[payments]] (018 done, 019 blocked on provider)
+- [ ] [[memberships]] (016–017 done) · [x] [[gym-check-in]] (020 done) · [ ] [[payments]] (018 done, 019 blocked on provider)
 ## M5 — Community
 - [ ] [[coaches-and-lessons]] · [ ] [[classes-and-open-plays]] · [ ] [[feed]]
 ## M6 — Insight

@@ -129,3 +129,9 @@ updated: 2026-12-03
 - Context: session 018; Bryan approved the six defaults (pay at the club only, full amount, refunds ≤ paid, immutable rows).
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
+
+## ADR-023
+**2026-12-10 — Gym check-in: one per club day, decided in the database**
+- Context: session 020; Bryan approved the four defaults.
+- Decision: `check_in` re-checks eligibility after locking the membership row, uses a punch-card visit in the same transaction, and a unique (org, member, club day) constraint makes "once a day" hold even for two desks at once. Refusals return a reason code the UI turns into plain words. Check-ins are per club (not per gym facility). Disabling the gym hides check-ins and blocks new ones; nothing is deleted.
+- Consequences: no undo yet; QR lookup can call the same RPC later.
