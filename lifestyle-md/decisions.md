@@ -130,6 +130,12 @@ updated: 2026-12-03
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
 
+## ADR-025
+**2026-12-11 — Session places counted under a row lock; courts held by blocks**
+- Context: session 022 (defaults [Confirm] with Bryan).
+- Decision: `join_session` and `leave_session` lock the `club_sessions` row, so places are counted one caller at a time and never exceed capacity; a leaver's place goes to the oldest waitlisted row (joined_at, id) in the same transaction, with a notification. A session on a court inserts a `resource_blocks` row tied to it, so the existing block checks keep court bookings off that time; the hold goes only when the session is cancelled. Members see counts and their own place; names only through a staff RPC.
+- Consequences: session payments and showing sessions in My bookings are follow-ups ([[issues#ISS-021]]).
+
 ## ADR-024
 **2026-12-11 — Lessons ride on the court booking**
 - Context: session 021; Bryan approved the five defaults.

@@ -328,3 +328,17 @@ updated: 2026-12-02
 - Commit: 212b6e4 feat(coaches): coaches and lessons (pushed)
 - Issues: none new
 - Follow-ups: coach name on bookings; front desk books lessons; move a lesson. Also planned [[session-026-backups]] (Bryan's request)
+
+## 2026-12-11 02:40 — Classes, open plays and waitlists (session 022)
+- Feature: [[classes-and-open-plays]] · Session: [[2026-12-11-classes-and-waitlists]] · Prompt: [[session-022-sessions-and-waitlists]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: sessions with capacity, weekly repeat and court hold; join/leave under a row lock, waitlist auto-promote + notification ([[decisions#ADR-025]]); console Classes & open plays; member Open plays tab
+- Files: supabase/migrations/20261211010000_club_sessions.sql, supabase/tests/022_club_sessions.test.sql, supabase/tests/023_club_sessions_concurrency.test.sql, src/features/sessions/**, src/areas/console/sessions/**, src/areas/member/open-plays/**, src/features/coaches/components/BookTabs.tsx, src/features/notifications/**, src/app/**, e2e/companies.spec.ts
+- Schema/RLS: 2 enums, 2 tables, 2 columns, 2 notification kinds, 6 RPCs, 2 private functions, 1 trigger, `get_my_notifications` replaced; see [[schema]]
+- Tests: pgTAP 29 new (567 total) incl. a two-connection race, Vitest 3 new (262 total), E2E join/waitlist/promote with axe
+- Skills run: engineering:code-review, design:accessibility-review (3 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 83c9c9f feat(sessions): classes and open plays (local; push after Bryan's OK on the defaults)
+- Issues: opened [[issues#ISS-021]]
+- Follow-ups: session payments; sessions in My bookings; edit a session

@@ -87,6 +87,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-10 in [[2026-12-10-in-app-notifications]]
 - [Confirm] reminders: built 2 hours before the start, only for bookings made at least 2 hours ahead; members also get a notification for their own cancellations.
 
+### ISS-021
+- **Type:** gap · **Severity:** medium · **Feature:** [[classes-and-open-plays]]
+- **Found:** 2026-12-11 in [[2026-12-11-classes-and-waitlists]]
+- Session prices are shown and paid at the club, but staff can't record that payment in the app yet (payments link to bookings or memberships). Needs a payment subject for session places, or sessions as booking groups. [Confirm] before building.
+
 ## In progress
 _none_
 
