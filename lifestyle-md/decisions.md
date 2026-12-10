@@ -130,6 +130,12 @@ updated: 2026-12-03
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
 
+## ADR-024
+**2026-12-11 — Lessons ride on the court booking**
+- Context: session 021; Bryan approved the five defaults.
+- Decision: a lesson is a court booking with `coach_id` and `lesson_type_id`. `book_lesson` calls `create_booking_group` (every court rule, court exclusion constraint) and then sets the coach and the lesson type's price in the same transaction; a second exclusion constraint stops a coach teaching two lessons at once. Lessons don't use free court hours or punch-card visits. Cancel, payments, notifications and reminders work unchanged. Coaches read their students' names only through `coach_my_lessons`. A staff move is refused for lessons until it can keep the coach.
+- Consequences: one booking path to maintain; group lessons and moving lessons need follow-up work.
+
 ## ADR-023
 **2026-12-10 — Gym check-in: one per club day, decided in the database**
 - Context: session 020; Bryan approved the four defaults.

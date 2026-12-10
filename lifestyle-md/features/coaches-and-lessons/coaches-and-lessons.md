@@ -2,11 +2,11 @@
 type: feature
 feature: coaches-and-lessons
 area: [console, member]
-status: planned
+status: in-progress
 milestone: M5
-tags: [feature/coaches-and-lessons, status/planned]
+tags: [feature/coaches-and-lessons, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 # coaches-and-lessons
 
@@ -14,13 +14,15 @@ updated: 2026-12-03
 Coach profiles, availability and bookable lessons (Coaches tab).
 
 ## Scope
-- [ ] Coach profiles
-- [ ] Availability
-- [ ] Lesson types + prices
-- [ ] Book lesson (no coach double-booking)
+- [x] Coach profiles
+- [x] Availability (weekly, club time)
+- [x] Lesson types + prices (court included)
+- [x] Book lesson (no coach double-booking, court in the same step)
+- [ ] Coach name on My bookings / staff calendar; front desk books lessons; move a lesson
 
 ## Routes / screens
-_TBD when planned._
+- Console `/app/:orgSlug/coaches` (owner/admin edit, staff read, coach: My lessons)
+- Member `/c/:orgSlug/coaches` (Coaches tab)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -36,6 +38,6 @@ _Define with `testing-strategy` before building._
 - [[session-021-coaches-and-lessons]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-11-coaches-and-lessons]] (session 021)
 
 Back to [[Home]] · [[roadmap]]
