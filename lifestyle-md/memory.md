@@ -72,6 +72,7 @@ See [[issues]]. Open questions ISS-001…009; ISS-010 hosted projects not create
 - Premium, mobile-first, accessible UI; subtle transform/opacity animations; respect reduced motion.
 - 2026-12-03: after each session, Claude pushes the branch and sends the PR link; Bryan merges (never Claude).
 - 2026-12-10: Bryan answered "ok" to the ISS-004 booking defaults and said to start session 013; treat as go-ahead, keep flagged as defaults.
+- 2026-12-10: Bryan said "ok" to ISS-006/016 defaults: plan types monthly, annual, day pass, punch card; per-sport access + free court hours/month (class credits later); member price only with an active membership; freeze adds frozen days to the end date; one price per plan, no proration/refunds until 018. Also ok to ISS-019 (2 h reminder).
 - 2026-12-10: Bryan said "proceed to next session" after the walk-in question; taken as go-ahead on ISS-018 defaults.
 - 2026-12-10: Bryan said "ok" to no drag-to-move on the staff calendar (move from the booking panel).
 - 2026-12-09: Bryan asked Claude to push each finished session branch and keep running the next sessions in order until a limit; stop and ask on [Confirm], auth, permissions or money.
