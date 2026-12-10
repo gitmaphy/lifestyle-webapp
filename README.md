@@ -19,7 +19,7 @@ lifestyle features (gym, tennis, pickleball, …) with memberships and online bo
 ```bash
 npm install
 npx playwright install chromium chromium-headless-shell   # once, for E2E
-npm run db:start            # local Supabase on ports 573xx (see supabase/config.toml)
+npm run db:start            # local Supabase on ports 564xx (see supabase/config.toml)
 cp .env.example .env.local  # then paste the API URL and anon key from `supabase status`
 npm run dev                 # http://localhost:5173
 ```
