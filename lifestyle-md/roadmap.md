@@ -16,7 +16,7 @@ updated: 2026-12-03
 ## M4 — Memberships & gym
 - [ ] [[memberships]] (016–017 done) · [x] [[gym-check-in]] (020 done) · [ ] [[payments]] (018 done, 019 blocked on provider)
 ## M5 — Community
-- [x] [[coaches-and-lessons]] (session 021) · [x] [[classes-and-open-plays]] (session 022) · [ ] [[feed]]
+- [x] [[coaches-and-lessons]] (session 021) · [x] [[classes-and-open-plays]] (session 022) · [x] [[feed]] (session 023)
 ## M6 — Insight
 - [ ] [[reports-and-dashboards]]
 

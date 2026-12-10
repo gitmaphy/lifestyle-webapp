@@ -130,6 +130,12 @@ updated: 2026-12-03
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
 
+## ADR-026
+**2026-12-11 — Feed posts are plain text, not HTML**
+- Context: session 023; the prompt suggested sanitised rich text with DOMPurify.
+- Decision: store and render posts as plain text. Paragraphs and line breaks are kept and only http(s) addresses become links (`rel="noopener noreferrer nofollow"`). React escapes everything else, so there is no HTML to sanitise and no new dependency. Photos are re-encoded in the browser and stored in a public bucket under the club's folder; writes are allowed only by staff roles of that club. Posts are archived, never deleted.
+- Consequences: no bold or headings in posts; rich text later would need DOMPurify and a new review.
+
 ## ADR-025
 **2026-12-11 — Session places counted under a row lock; courts held by blocks**
 - Context: session 022 (defaults [Confirm] with Bryan).
