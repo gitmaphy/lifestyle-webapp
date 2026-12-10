@@ -75,6 +75,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-09 in [[2026-12-09-hours-and-prices]]
 - [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — built: anyone with an active role at the club (plan-based once memberships exist); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
 
+### ISS-018
+- **Type:** question · **Severity:** medium · **Feature:** [[court-booking]]
+- **Found:** 2026-12-10 in [[2026-12-10-staff-calendar]]
+- [Confirm] walk-ins: built — name only; non-member price (unpriced time not bookable); only staff see the name; usual rules except the member daily limit.
+
 ## In progress
 _none_
 

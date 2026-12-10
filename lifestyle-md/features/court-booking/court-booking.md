@@ -6,7 +6,7 @@ status: in-progress
 milestone: M3
 tags: [feature/court-booking, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # court-booking
 
@@ -33,6 +33,7 @@ Full UI spec: `CLAUDE.md` §6.2. Booking rules: §5.2 and [[decisions#ADR-002]].
 ## Routes / screens
 - `/c/:orgSlug/book?type=&date=` member Book tab (session 012)
 - `/c/:orgSlug/book/review`, `/c/:orgSlug/bookings` (session 013)
+- `/app/:orgSlug/bookings?type=&date=` staff calendar: walk-ins, move, cancel, block (session 014)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -42,6 +43,7 @@ _Define with `testing-strategy` before building._
 
 ## Open questions
 - [[issues#ISS-004]]
+- [[issues#ISS-018]] walk-ins
 
 ## Sessions
 ### Planned session prompts
@@ -53,6 +55,7 @@ _Define with `testing-strategy` before building._
 - [[2026-12-09-booking-engine]] (session 011, done)
 - [[2026-12-09-member-booking-grid]] (session 012, done)
 - [[2026-12-10-checkout-and-my-bookings]] (session 013, done)
+- [[2026-12-10-staff-calendar]] (session 014, done)
 
 ### Work sessions
 _none yet_

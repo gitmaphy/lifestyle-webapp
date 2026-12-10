@@ -40,7 +40,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 | 011 | [[session-011-booking-engine\|Booking engine: schema, RPCs and concurrency]] | [[court-booking]] | 008, 010 | done |
 | 012 | [[session-012-member-booking-grid\|Member booking screen (reference layout)]] | [[court-booking]] | 011, 004 | done |
 | 013 | [[session-013-checkout-and-my-bookings\|Multi-day cart, confirm, live availability and My Bookings]] | [[court-booking]] | 012 | done |
-| 014 | [[session-014-staff-calendar\|Staff bookings calendar, walk-ins and blocks]] | [[court-booking]] | 013 | planned |
+| 014 | [[session-014-staff-calendar\|Staff bookings calendar, walk-ins and blocks]] | [[court-booking]] | 013 | done |
 | 015 | [[session-015-in-app-notifications\|In-app notifications and booking reminders]] | [[notifications]] | 013 | planned |
 
 ## M4 — Memberships, gym & payments

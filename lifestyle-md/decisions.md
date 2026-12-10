@@ -99,3 +99,9 @@ updated: 2026-12-03
 - Context: session 013. Members must see taken slots live without learning who booked.
 - Decision: triggers on `bookings` and `resource_blocks` call `realtime.send` on private topic `availability:<org_id>` with court and times only; a `realtime.messages` policy lets active club members read it (`can_read_availability_topic`). Clients refetch `get_booking_day` on each message; 60 s refresh stays as fallback. Not postgres_changes, because that would stream booking rows.
 - Consequence: no names leave the database; one message per changed booking; the client never trusts the payload beyond "something changed".
+
+## ADR-018
+**2026-12-10 — Staff calendar: walk-ins by name, move = cancel + rebook**
+- Context: session 014. Front desk books for members and people without accounts, and moves bookings.
+- Decision: `booking_groups` holds either a member (`user_id`) or a walk-in (`guest_name`, 1–80 chars), never both. Only owner/admin/staff can book for others. Walk-ins pay the non-member price from `quote_price` and skip the member daily limit; every other rule applies [Confirm [[issues#ISS-018]]]. Names appear only in staff RPCs (`staff_get_booking_day`). Moving runs `cancel_booking` + `create_booking_group` in one transaction, so a failed move leaves the original booking. No drag to move.
+- Consequence: no personal data beyond a name for walk-ins (RA 10173). The price is recomputed on move; payments (018) will need to carry a payment over to the new booking.

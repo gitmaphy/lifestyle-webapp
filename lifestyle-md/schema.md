@@ -120,3 +120,8 @@ updated: 2026-12-09
 
 ## Checkout (session 013)
 - Migration `20261210000000_checkout.sql`. Triggers `bookings_broadcast`, `resource_blocks_broadcast` → `private.broadcast_availability()`; helper `can_read_availability_topic(topic)`; policy `availability_broadcast_read` on `realtime.messages` ([[decisions#ADR-017]]). RPC `get_my_bookings(org_id)` (invoker, own rows, `can_cancel`).
+
+## Staff calendar (session 014)
+- Migration `20261210010000_staff_calendar.sql`. `booking_groups.user_id` and `bookings.user_id` nullable; `booking_groups.guest_name text` (1–80) with check `booking_groups_member_or_guest` (exactly one of user_id / guest_name).
+- `create_booking_group(org_id, items, p_user_id default null, p_guest_name default null)`: booking for others or walk-ins needs owner/admin/staff (42501); walk-ins priced as non-member, no daily limit ([[decisions#ADR-018]]).
+- `staff_get_booking_day(org_id, facility_type, date)` → grid + `booking_id, booked_for, walk_in, block_reason` (staff only). `staff_find_members(org_id, query)` (2–80 chars, active members, 20 max). `staff_move_booking(booking_id, resource_id, start, end)` (cancel + rebook, one transaction).

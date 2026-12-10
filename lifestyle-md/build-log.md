@@ -230,3 +230,17 @@ updated: 2026-12-02
 - Commit: fbd80bb feat(court-booking): review and confirm, live availability and My bookings (pushed at Bryan's request)
 - Issues: [[issues#ISS-004]] built on defaults after Bryan's "ok"
 - Follow-ups: archived-court bookings hidden in My bookings; staff calendar (014)
+
+## 2026-12-10 10:00 — Staff bookings calendar, walk-ins and blocks (session 014)
+- Feature: [[court-booking]] · Session: [[2026-12-10-staff-calendar]] · Prompt: [[session-014-staff-calendar]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: console Bookings calendar (shared grid, staff variant with names); book for a member or a walk-in (name only, non-member price); move (cancel + rebook, one transaction) and cancel; owner/admin block a time ([[decisions#ADR-018]])
+- Files: supabase/migrations/20261210010000_staff_calendar.sql, supabase/tests/014_staff_calendar.test.sql, src/features/booking/staff-api.ts, src/features/booking/staff-errors.ts, src/features/booking/components/{BookingGrid,NewBookingPanel,BookingDetailPanel}.tsx, src/areas/console/bookings/**, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 column, 1 check, 3 RPCs, `create_booking_group` signature; see [[schema]]
+- Tests: pgTAP 21 new (355 total), Vitest 8 new, E2E walk-in, move, block with axe
+- Skills run: code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (local; push waits for Bryan's walk-in answer)
+- Issues: opened [[issues#ISS-018]]
+- Follow-ups: move to another day; session 015 notifications
