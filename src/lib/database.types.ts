@@ -540,6 +540,56 @@ export type Database = {
         }
         Relationships: []
       }
+      feed_posts: {
+        Row: {
+          archived_at: string | null
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          image_alt: string | null
+          image_path: string | null
+          org_id: string
+          pinned: boolean
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_path?: string | null
+          org_id: string
+          pinned?: boolean
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_path?: string | null
+          org_id?: string
+          pinned?: boolean
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_posts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_types: {
         Row: {
           active: boolean
@@ -1479,6 +1529,7 @@ export type Database = {
         Args: { p_topic: string }
         Returns: boolean
       }
+      can_write_feed_object: { Args: { p_name: string }; Returns: boolean }
       cancel_booking: { Args: { p_booking_id: string }; Returns: undefined }
       cancel_membership: {
         Args: { p_membership_id: string }
@@ -1547,6 +1598,26 @@ export type Database = {
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number
+      }
+      get_feed: {
+        Args: {
+          p_include_archived?: boolean
+          p_limit?: number
+          p_org_id: string
+        }
+        Returns: {
+          archived: boolean
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          image_alt: string
+          image_path: string
+          pinned: boolean
+          title: string
+          updated_at: string
+        }[]
       }
       get_lesson_times: {
         Args: {
@@ -1784,6 +1855,17 @@ export type Database = {
         }
         Returns: string
       }
+      save_feed_post: {
+        Args: {
+          p_body: string
+          p_image_alt?: string
+          p_image_path?: string
+          p_org_id: string
+          p_post_id?: string
+          p_title?: string
+        }
+        Returns: string
+      }
       save_lesson_type: {
         Args: {
           p_active?: boolean
@@ -1824,6 +1906,10 @@ export type Database = {
       }
       set_facility_hours: {
         Args: { p_facility_id: string; p_hours: Json; p_slot_minutes: number }
+        Returns: undefined
+      }
+      set_feed_post_state: {
+        Args: { p_archived?: boolean; p_pinned?: boolean; p_post_id: string }
         Returns: undefined
       }
       set_membership_plan_active: {
