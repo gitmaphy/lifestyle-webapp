@@ -10,6 +10,10 @@ import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesS
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
+import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
+import { BookPage } from '@/areas/member/book/BookPage'
+import { ReviewPage } from '@/areas/member/book/ReviewPage'
+import { MyBookingsPage } from '@/areas/member/bookings/MyBookingsPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
 import { ComingSoonPage } from '@/components/layout/coming-soon'
 import { PageLoading } from '@/components/ui/page-status'
@@ -137,7 +141,7 @@ export const routes: RouteObject[] = [
                 element: <OrgConsoleLayout />,
                 children: [
                   { index: true, element: <ConsoleHomePage /> },
-                  { path: 'bookings', element: soonPage('Bookings') },
+                  { path: 'bookings', element: <StaffBookingsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
                   { path: 'members', element: soonPage('Members') },
@@ -163,8 +167,9 @@ export const routes: RouteObject[] = [
                 element: <MemberLayout />,
                 children: [
                   { index: true, element: <MemberHomePage /> },
-                  { path: 'book', element: soonPage('Book a court') },
-                  { path: 'bookings', element: soonPage('My bookings') },
+                  { path: 'book', element: <BookPage /> },
+                  { path: 'book/review', element: <ReviewPage /> },
+                  { path: 'bookings', element: <MyBookingsPage /> },
                   { path: 'profile', element: soonPage('Profile') },
                   { path: '*', element: soonPage('Page not found') },
                 ],

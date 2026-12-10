@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
 import {
   deleteCompany,
   deleteInvitedUsers,
@@ -74,6 +74,13 @@ async function signedInPage(browser: Browser, email: string, path: string): Prom
   return page
 }
 
+/** A club date (Asia/Manila, no daylight saving) `days` from today, as yyyy-MM-dd. */
+function clubDate(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Manila',
+  })
+}
+
 // One super admin account drives this file, so its tests run in order on one project.
 test.describe.configure({ mode: 'serial' })
 
@@ -85,12 +92,18 @@ test.describe('super admin companies', () => {
   test.skip(({ isMobile }) => isMobile, 'one super admin MFA enrolment per run (desktop only)')
   test.skip(() => !localDbAvailable(), 'needs the local Supabase stack')
 
-  test.beforeAll(() => {
-    if (localDbAvailable()) removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
+  // These tests are skipped on the mobile project, but its hooks would still run there in
+  // parallel and remove the desktop run's club members mid-test, so they run on desktop only.
+  const desktopOnly = (browserName: string, info: TestInfo) =>
+    browserName === 'chromium' && info.project.use.isMobile !== true && localDbAvailable()
+
+  test.beforeAll(({ browserName }, info) => {
+    if (desktopOnly(browserName, info))
+      removeSeedUserMemberships(SEED_USERS.e2eOwner, SEED_USERS.e2eMember)
   })
 
-  test.afterAll(() => {
-    if (!localDbAvailable()) return
+  test.afterAll(({ browserName }, info) => {
+    if (!desktopOnly(browserName, info)) return
     deleteCompany(slug)
     deleteInvitedUsers()
   })
@@ -227,6 +240,8 @@ test.describe('super admin companies', () => {
     page,
     browser,
   }) => {
+    // Owner set-up plus the member Book tab: longer than the default timeout.
+    test.slow()
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })
 
@@ -337,7 +352,200 @@ test.describe('super admin companies', () => {
     await expectNoAxeViolations(owner)
     await owner.getByRole('link', { name: 'All Pickleball facilities' }).click()
     await expect(owner.getByText('From ₱265.00 an hour.', { exact: false })).toBeVisible()
+    await owner.context().close()
 
+    // Session 012: a member opens the Book tab (desktop, then a 360px phone).
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await member.getByRole('link', { name: 'Book a court' }).first().click()
+    await expect(member.getByRole('heading', { level: 1, name: 'Book a court' })).toBeVisible()
+    await expect(member.getByText('Today')).toBeVisible()
+    await member.getByRole('button', { name: 'Next day' }).click()
+    await expect(member.getByText('Today')).toBeHidden()
+    await expect(member.getByText('No courts open this day')).toBeVisible()
+    await member.locator('label').filter({ hasText: 'Pickleball Court' }).click()
+    await expect(member.getByRole('radio', { name: /Pickleball Court/ })).toBeChecked()
+    const grid = member.getByRole('table')
+    await expect(grid.getByRole('columnheader', { name: /Court 4/ })).toBeVisible()
+    await expect(grid.getByRole('columnheader', { name: 'Evening' })).toBeVisible()
+    const nine = grid.getByRole('button', { name: /^Court 2, 9:00 to 10:00 AM, ₱265/ })
+    await nine.click()
+    await expect(nine).toHaveAttribute('aria-pressed', 'true')
+    await nine.press('ArrowRight')
+    await member.keyboard.press('Enter')
+    await expect(member.getByRole('status').filter({ hasText: '2 slots' })).toContainText('₱530.00')
+    await expectNoAxeViolations(member)
+    await member.setViewportSize({ width: 360, height: 740 })
+    await member.getByLabel('Show').selectOption({ label: 'Court 3' })
+    await expect(grid.getByRole('columnheader', { name: /Court/ })).toHaveCount(1)
+    await expect(grid.getByRole('button', { name: /Court 3, 9:00 to 10:00 AM/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expectNoAxeViolations(member)
+    await member.context().close()
+  })
+
+  test('members book several dates, race for one slot, see it live and cancel by the rules', async ({
+    browser,
+  }) => {
+    test.slow()
+    // The owner allows multi-day booking and a 72-hour cut-off: tomorrow can't be cancelled
+    // online any more, five days ahead can.
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/settings/booking`)
+    await owner.getByLabel('Cancellation cut-off').fill('72')
+    await owner.getByRole('switch', { name: 'Multi-day booking' }).check()
+    await owner.getByRole('button', { name: 'Save changes' }).click()
+    await expect(owner.getByText('Changes saved').first()).toBeVisible()
+    await owner.context().close()
+
+    const book = (page: Page, days: number) =>
+      page.goto(`/c/${slug}/book?type=pickleball&date=${clubDate(days)}`)
+    // Cell names start "Court N, <time>, <price>, <state>"; a prefix is enough here.
+    const cell = (page: Page, court: number, time: string) =>
+      page.getByRole('table').getByRole('button', { name: `Court ${String(court)}, ${time}` })
+
+    // Multi-day: tomorrow and five days ahead in one booking.
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await book(member, 1)
+    await expect(member.getByText('Multi-day booking is on')).toBeVisible()
+    await cell(member, 1, '9:00 to 10:00 AM, ₱265').click()
+    await book(member, 5)
+    await cell(member, 1, '9:00 to 10:00 AM, ₱265').click()
+    await expect(member.getByRole('status')).toHaveText('2 slots on 2 dates · ₱530.00')
+    await member.getByRole('link', { name: 'Continue' }).click()
+    await expect(
+      member.getByRole('heading', { level: 1, name: 'Review your booking' }),
+    ).toBeVisible()
+    await expect(member.getByText('₱530.00')).toBeVisible()
+    await expectNoAxeViolations(member)
+    await member.getByRole('button', { name: 'Confirm 2 slots' }).click()
+    await expect(member.getByRole('heading', { level: 1, name: 'My bookings' })).toBeVisible()
+    const upcoming = member.getByRole('region', { name: 'Upcoming' })
+    await expect(upcoming.getByRole('listitem')).toHaveCount(2)
+    await expect(upcoming.getByText('Too late to cancel online. Contact the club.')).toHaveCount(1)
+    await expect(upcoming.getByRole('button', { name: /^Cancel Court 1/ })).toHaveCount(1)
+    await expectNoAxeViolations(member)
+
+    // Cancel before the cut-off.
+    await upcoming.getByRole('button', { name: /^Cancel Court 1/ }).click()
+    const dialog = member.getByRole('alertdialog', { name: 'Cancel this booking?' })
+    await expectNoAxeViolations(member)
+    await dialog.getByRole('button', { name: 'Cancel booking' }).click()
+    await expect(member.getByText('Booking cancelled')).toBeVisible()
+    await expect(upcoming.getByRole('listitem')).toHaveCount(1)
+    await expect(member.getByRole('region', { name: 'Past and cancelled' })).toContainText(
+      'Cancelled',
+    )
+    await member.setViewportSize({ width: 360, height: 740 })
+    await expectNoAxeViolations(member)
+
+    // Two browsers confirm the same slot at once: exactly one wins; a third sees it go live.
+    const racers = [
+      await signedInPage(browser, 'e2e-member@example.test', '/login'),
+      await signedInPage(browser, 'e2e-member@example.test', '/login'),
+    ]
+    for (const racer of racers) {
+      await expect(racer).toHaveURL((url) => url.pathname === `/c/${slug}`)
+      await book(racer, 2)
+      await cell(racer, 3, '10:00 to 11:00 AM, ₱265').click()
+      await racer.getByRole('link', { name: 'Continue' }).click()
+      await expect(racer.getByRole('button', { name: 'Confirm 1 slot' })).toBeEnabled()
+    }
+    await book(member, 2)
+    await expect(cell(member, 3, '10:00 to 11:00 AM, ₱265, available')).toBeVisible()
+    await Promise.all(racers.map((r) => r.getByRole('button', { name: 'Confirm 1 slot' }).click()))
+    const won = (r: Page) => r.getByRole('heading', { level: 1, name: 'My bookings' })
+    const lost = (r: Page) =>
+      r.getByRole('alert').filter({ hasText: 'was just booked by someone else' })
+    for (const racer of racers) await expect(won(racer).or(lost(racer))).toBeVisible()
+    const winners = await Promise.all(racers.map((r) => won(r).isVisible()))
+    expect(winners.filter(Boolean)).toHaveLength(1)
+    const loser = racers.at(winners.indexOf(false))
+    if (!loser) throw new Error('expected one losing browser')
+    await expect(lost(loser)).toContainText('Nothing was booked yet')
+    await expectNoAxeViolations(loser)
+    // Live availability: the slot turns Booked without a reload (refresh fallback is 60 s).
+    await expect(cell(member, 3, '10:00 to 11:00 AM, booked')).toBeVisible({ timeout: 15_000 })
+    for (const racer of racers) await racer.context().close()
+    await member.context().close()
+  })
+
+  test('front desk calendar: walk-in at the non-member price, move and block', async ({
+    browser,
+  }) => {
+    test.slow()
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+
+    // Walk-ins pay the non-member price, so the club adds one.
+    await owner
+      .getByRole('navigation', { name: /Club console/ })
+      .getByRole('link', { name: 'Pickleball' })
+      .click()
+    await owner.getByRole('main').getByRole('link', { name: 'Pickleball Hall' }).first().click()
+    await owner.getByRole('button', { name: 'Add price' }).first().click()
+    const pricePanel = owner.getByRole('dialog', { name: 'Add a price' })
+    await pricePanel.getByLabel('Who pays this price').selectOption('non_member')
+    await pricePanel.getByLabel('Until').fill('22:00')
+    await pricePanel.getByLabel(/Price per hour/).fill('400')
+    await pricePanel.getByRole('button', { name: 'Add price' }).click()
+    await expect(owner.getByRole('table', { name: 'Prices in Pickleball Hall' })).toContainText(
+      '₱400.00',
+    )
+
+    await owner.goto(`/app/${slug}/bookings?type=pickleball&date=${clubDate(3)}`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible()
+    const grid = owner.getByRole('table')
+    await expectNoAxeViolations(owner)
+
+    // A walk-in by name.
+    await grid.getByRole('button', { name: 'Court 4, 9:00 to 10:00 AM, free' }).click()
+    const book = owner.getByRole('dialog', { name: 'Book Court 4' })
+    await book.getByRole('radio', { name: 'A walk-in (no account)' }).check()
+    await book.getByLabel('Walk-in’s name').fill('Guest Player')
+    await expectNoAxeViolations(owner)
+    await book.getByRole('button', { name: 'Book', exact: true }).click()
+    await expect(book).toBeHidden()
+    const walkIn = grid.getByRole('button', {
+      name: 'Court 4, 9:00 to 10:00 AM, booked by Guest Player (walk-in)',
+    })
+    await expect(walkIn).toContainText('Guest Player')
+
+    // Move it an hour later on the same court.
+    await walkIn.click()
+    const detail = owner.getByRole('dialog', { name: 'Guest Player' })
+    await detail
+      .getByLabel('New court and time')
+      .selectOption({ label: 'Court 4 · 10:00 → 11:00 AM' })
+    await expectNoAxeViolations(owner)
+    await detail.getByRole('button', { name: 'Move booking' }).click()
+    await expect(owner.getByText('Moved to Court 4, 10:00 → 11:00 AM')).toBeVisible()
+    await expect(
+      grid.getByRole('button', {
+        name: 'Court 4, 10:00 to 11:00 AM, booked by Guest Player (walk-in)',
+      }),
+    ).toBeVisible()
+    await expect(
+      grid.getByRole('button', { name: 'Court 4, 9:00 to 10:00 AM, free' }),
+    ).toBeVisible()
+
+    // Block a time for maintenance.
+    await grid.getByRole('button', { name: 'Court 3, 11:00 AM to 12:00 PM, free' }).click()
+    const blockPanel = owner.getByRole('dialog', { name: 'Book Court 3' })
+    await blockPanel.getByLabel('Reason').fill('Net repair')
+    await blockPanel.getByRole('button', { name: 'Block time' }).click()
+    await expect(
+      grid.getByRole('button', { name: 'Court 3, 11:00 AM to 12:00 PM, closed: Net repair' }),
+    ).toBeVisible()
+
+    await owner.setViewportSize({ width: 360, height: 740 })
+    await owner.getByLabel('Show').selectOption({ label: 'Court 4' })
+    await expect(grid.getByRole('columnheader', { name: /Court/ })).toHaveCount(1)
+    await expectNoAxeViolations(owner)
     await owner.context().close()
   })
 

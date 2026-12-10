@@ -20,6 +20,8 @@ updated: 2026-12-09
 ### ISS-004
 - **Type:** question · **Severity:** medium · **Feature:** [[court-booking]]
 - Multi-day booking all-or-nothing vs partial; pending hold time (10 min?); cancellation cut-off and refunds.
+- 2026-12-09 (session 011) defaults built, waiting for Bryan: confirmed straight away (pay at club, holds once online payment exists); all or nothing; members cancel up to the cut-off, staff any time, no refunds; daily limit counts all courts and sports; owner/admin/staff book for members.
+- 2026-12-10: Bryan said "ok" and asked to start session 013; built on these defaults, still to be confirmed explicitly.
 ### ISS-005
 - **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - How companies pay the platform (plans, limits) and whether support impersonation with write access is needed.
@@ -72,6 +74,11 @@ updated: 2026-12-09
 - **Type:** question · **Severity:** medium · **Feature:** [[pricing-and-hours]]
 - **Found:** 2026-12-09 in [[2026-12-09-hours-and-prices]]
 - [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — built: anyone with an active role at the club (plan-based once memberships exist); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
+
+### ISS-018
+- **Type:** question · **Severity:** medium · **Feature:** [[court-booking]]
+- **Found:** 2026-12-10 in [[2026-12-10-staff-calendar]]
+- [Confirm] walk-ins: built — name only; non-member price (unpriced time not bookable); only staff see the name; usual rules except the member daily limit.
 
 ## In progress
 _none_

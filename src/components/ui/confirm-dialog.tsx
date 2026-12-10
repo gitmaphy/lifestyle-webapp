@@ -13,6 +13,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Cancel',
   pendingLabel,
   tone = 'default',
   pending = false,
@@ -24,6 +25,8 @@ export function ConfirmDialog({
   title: string
   description: ReactNode
   confirmLabel: string
+  /** The safe choice; name it after what it keeps when "Cancel" would be ambiguous. */
+  cancelLabel?: string
   pendingLabel?: string | undefined
   tone?: 'default' | 'danger'
   pending?: boolean
@@ -57,7 +60,7 @@ export function ConfirmDialog({
           <div className="flex flex-wrap justify-end gap-2">
             <Dialog.Close asChild>
               <Button variant="outline" disabled={pending}>
-                Cancel
+                {cancelLabel}
               </Button>
             </Dialog.Close>
             <Button

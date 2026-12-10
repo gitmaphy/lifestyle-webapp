@@ -29,6 +29,19 @@ export const PART_OF_DAY_LABELS: Readonly<Record<PartOfDay, string>> = {
   evening: 'Evening',
 }
 
+export function partOfDayLabel(part: PartOfDay): string {
+  switch (part) {
+    case 'early_morning':
+      return PART_OF_DAY_LABELS.early_morning
+    case 'morning':
+      return PART_OF_DAY_LABELS.morning
+    case 'afternoon':
+      return PART_OF_DAY_LABELS.afternoon
+    case 'evening':
+      return PART_OF_DAY_LABELS.evening
+  }
+}
+
 export function partOfDay(hour: number): PartOfDay {
   if (hour < PART_OF_DAY_STARTS.morning) return 'early_morning'
   if (hour < PART_OF_DAY_STARTS.afternoon) return 'morning'

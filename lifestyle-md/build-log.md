@@ -188,3 +188,59 @@ updated: 2026-12-02
 - Commit: 2fc2cfb feat(pricing): opening hours, slot length and server-side price rules (local — Bryan pushes)
 - Issues: opened [[issues#ISS-017]]
 - Follow-ups: batch quote for the booking grid (011)
+
+## 2026-12-09 22:30 — Booking engine (session 011)
+- Feature: [[court-booking]] · Session: [[2026-12-09-booking-engine]] · Prompt: [[session-011-booking-engine]]
+- Area(s): shared
+- Type: feat + schema
+- What changed: bookings and booking groups with the no-overlap constraint; `create_booking_group` (all rules, all or nothing), `get_availability` (no names), `cancel_booking`, pending-hold expiry job ([[decisions#ADR-015]])
+- Files: supabase/migrations/20261209060000_booking_engine.sql, supabase/tests/010_booking_engine.test.sql, supabase/tests/011_booking_concurrency.test.sql, src/lib/database.types.ts
+- Schema/RLS: 2 tables, 1 enum, 3 RPCs, 1 trigger, 1 cron job; see [[schema]]
+- Tests: pgTAP 54 new (313 total) incl. a two-connection race
+- Skills run: engineering:system-design, engineering:testing-strategy, code-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 3c42b23 feat(court-booking): booking engine (local — Bryan pushes)
+- Issues: [[issues#ISS-004]] defaults built, waiting for Bryan
+- Follow-ups: batch quote for the grid (012)
+
+## 2026-12-09 23:40 — Member booking screen (session 012)
+- Feature: [[court-booking]] · Session: [[2026-12-09-member-booking-grid]] · Prompt: [[session-012-member-booking-grid]]
+- Area(s): member
+- Type: feat + schema
+- What changed: `get_booking_day` (grid in one call, [[decisions#ADR-016]]); member Book tab per the reference: date bar, court-type switch, time × court grid by part of day, cell states, keyboard navigation, selection summary
+- Files: supabase/migrations/20261209070000_booking_day.sql, supabase/tests/012_booking_day.test.sql, src/features/booking/**, src/areas/member/book/**, src/lib/slots.ts, src/lib/money.ts, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 RPC; see [[schema]]
+- Tests: pgTAP 10 new (323 total), Vitest 10 new (221 total), E2E member flow desktop + 360px with axe
+- Skills run: design:design-system, design:ux-copy, code-review, design:accessibility-review (2 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 435a9e7 feat(court-booking): member Book tab (pushed at Bryan's request; Bryan opens the PR)
+- Issues: none new
+- Follow-ups: checkout (013); Realtime availability
+
+## 2026-12-10 09:30 — Review, confirm, live availability and My bookings (session 013)
+- Feature: [[court-booking]] · Session: [[2026-12-10-checkout-and-my-bookings]] · Prompt: [[session-013-checkout-and-my-bookings]]
+- Area(s): member, shared
+- Type: feat + schema
+- What changed: selection across dates → Review → Confirm (all or nothing, conflicts explained); private Realtime broadcast for availability ([[decisions#ADR-017]]); My bookings with cancel by cut-off and .ics; toasts above phone tab bar
+- Files: supabase/migrations/20261210000000_checkout.sql, supabase/tests/013_checkout.test.sql, src/features/booking/**, src/areas/member/book/ReviewPage.tsx, src/areas/member/bookings/**, src/components/ui/confirm-dialog.tsx, src/components/ui/toaster.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 triggers, 1 helper, 1 realtime policy, 1 RPC; see [[schema]]
+- Tests: pgTAP 11 new (334 total), Vitest 7 new (228 total), E2E multi-day, race, live update, cancel by cut-off with axe
+- Skills run: design:ux-copy, code-review, design:accessibility-review (4 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (E2E hook race from the mobile worker) → fixed → pass (10/10)
+- Commit: fbd80bb feat(court-booking): review and confirm, live availability and My bookings (pushed at Bryan's request)
+- Issues: [[issues#ISS-004]] built on defaults after Bryan's "ok"
+- Follow-ups: archived-court bookings hidden in My bookings; staff calendar (014)
+
+## 2026-12-10 10:00 — Staff bookings calendar, walk-ins and blocks (session 014)
+- Feature: [[court-booking]] · Session: [[2026-12-10-staff-calendar]] · Prompt: [[session-014-staff-calendar]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: console Bookings calendar (shared grid, staff variant with names); book for a member or a walk-in (name only, non-member price); move (cancel + rebook, one transaction) and cancel; owner/admin block a time ([[decisions#ADR-018]])
+- Files: supabase/migrations/20261210010000_staff_calendar.sql, supabase/tests/014_staff_calendar.test.sql, src/features/booking/staff-api.ts, src/features/booking/staff-errors.ts, src/features/booking/components/{BookingGrid,NewBookingPanel,BookingDetailPanel}.tsx, src/areas/console/bookings/**, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 column, 1 check, 3 RPCs, `create_booking_group` signature; see [[schema]]
+- Tests: pgTAP 21 new (355 total), Vitest 8 new, E2E walk-in, move, block with axe
+- Skills run: code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (local; push waits for Bryan's walk-in answer)
+- Issues: opened [[issues#ISS-018]]
+- Follow-ups: move to another day; session 015 notifications

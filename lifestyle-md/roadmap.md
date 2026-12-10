@@ -12,7 +12,7 @@ updated: 2026-12-03
 ## M2 — Platform & company setup
 - [ ] [[super-admin-companies]] · [ ] [[company-settings]] · [~] [[facilities-and-resources]] (session 009 done) · [~] [[pricing-and-hours]] (session 010 done)
 ## M3 — Booking (core value)
-- [ ] [[court-booking]] (incl. multi-day) · [ ] [[notifications]]
+- [ ] [[court-booking]] (sessions 011–014 done) (incl. multi-day) · [ ] [[notifications]]
 ## M4 — Memberships & gym
 - [ ] [[memberships]] · [ ] [[gym-check-in]] · [ ] [[payments]]
 ## M5 — Community

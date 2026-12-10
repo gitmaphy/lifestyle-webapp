@@ -105,3 +105,23 @@ updated: 2026-12-09
 - enum `price_audience` (member, non_member). `price_rules` (id, org_id, facility_id, resource_id null = all courts, weekdays smallint[] ⊆ 1–7, start_time, end_time, audience, price_per_hour numeric(12,2) ≥ 0, label ≤ 40). Trigger `check_price_rule`: court in the same facility; no same-level overlap for the same audience (23P01, hint price_overlap), locks the facility row.
 - RLS: select with `facility_readable`; insert/update/delete with `facility_manageable_by_id`. Audited.
 - RPCs: `quote_price(org_id, resource_id, during tstzrange, user_id default null) → numeric` ([[decisions#ADR-014]]; errors 22023 hints invalid_range / unavailable / outside_hours / no_price; 42501 quoting for others unless owner/admin/staff). `get_facility_from_price(org_id, facility_type) → numeric | null` (caller's audience, feature gate). `set_facility_hours(facility_id, slot_minutes, hours jsonb)` (security invoker, replaces the week).
+
+## Bookings (session 011)
+- Migration `20261209060000_booking_engine.sql`; extension pg_cron.
+- enum `booking_status` (pending, confirmed, cancelled, expired).
+- `booking_groups` (id, org_id, user_id, created_by, total numeric(12,2), currency, created_at).
+- `bookings` (id, org_id, booking_group_id, resource_id, user_id, during tstzrange, status, price numeric(12,2) ≥ 0, currency, hold_expires_at (required when pending), created_by, cancelled_at, cancelled_by). FKs `(booking_group_id, org_id)`, `(resource_id, org_id)`. **Exclusion `bookings_no_overlap`** (resource_id =, during &&) where status in (pending, confirmed).
+- RLS: select own (active member) or owner/admin/staff with the facility readable, or support visit. No insert/update/delete grants. Audited.
+- Trigger `resource_blocks_check_free`: a block can't be added or moved over active bookings (locks the court row).
+- RPCs: `create_booking_group(org_id, items jsonb, user_id default null) → uuid` ([[decisions#ADR-015]]); `get_availability(org_id, facility_type, date) → (resource_id, during, status)`; `cancel_booking(id)`. Private `expire_pending_bookings()`; cron `expire-pending-bookings` every minute.
+
+## Booking grid (session 012)
+- Migration `20261209070000_booking_day.sql`. RPC `get_booking_day(org_id, facility_type, date) → (resource_id, resource_name, facility_id, facility_name, starts_at, ends_at, price, state)`; state in available / booked / blocked / past / unavailable; member of the club and feature on, else 42501 ([[decisions#ADR-016]]).
+
+## Checkout (session 013)
+- Migration `20261210000000_checkout.sql`. Triggers `bookings_broadcast`, `resource_blocks_broadcast` → `private.broadcast_availability()`; helper `can_read_availability_topic(topic)`; policy `availability_broadcast_read` on `realtime.messages` ([[decisions#ADR-017]]). RPC `get_my_bookings(org_id)` (invoker, own rows, `can_cancel`).
+
+## Staff calendar (session 014)
+- Migration `20261210010000_staff_calendar.sql`. `booking_groups.user_id` and `bookings.user_id` nullable; `booking_groups.guest_name text` (1–80) with check `booking_groups_member_or_guest` (exactly one of user_id / guest_name).
+- `create_booking_group(org_id, items, p_user_id default null, p_guest_name default null)`: booking for others or walk-ins needs owner/admin/staff (42501); walk-ins priced as non-member, no daily limit ([[decisions#ADR-018]]).
+- `staff_get_booking_day(org_id, facility_type, date)` → grid + `booking_id, booked_for, walk_in, block_reason` (staff only). `staff_find_members(org_id, query)` (2–80 chars, active members, 20 max). `staff_move_booking(booking_id, resource_id, start, end)` (cancel + rebook, one transaction).

@@ -3,12 +3,12 @@ type: session-prompt
 feature: court-booking
 session: "011"
 milestone: M3
-status: planned
+status: done
 branch: feat/court-booking-engine
 depends-on: ["008", "010"]
-tags: [type/session-prompt, feature/court-booking, status/planned]
+tags: [type/session-prompt, feature/court-booking, status/done]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 # Session 011 — Booking engine: schema, RPCs and concurrency
 
@@ -64,6 +64,6 @@ None.
 - [[issues#ISS-004]] all-or-nothing, hold minutes, cancellation/refund rules — **do not build cancellation refunds until answered**
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-09-booking-engine]]
 
 ← [[session-010-hours-and-price-rules]] · [[session-plan]] · [[session-012-member-booking-grid]] →

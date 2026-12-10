@@ -3,7 +3,7 @@ type: session-prompt
 feature: court-booking
 session: "014"
 milestone: M3
-status: planned
+status: done
 branch: feat/court-booking-staff
 depends-on: ["013"]
 tags: [type/session-prompt, feature/court-booking, status/planned]
