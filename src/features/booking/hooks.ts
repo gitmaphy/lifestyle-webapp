@@ -8,6 +8,13 @@ import {
   subscribeAvailability,
   type BookingItem,
 } from './api'
+import {
+  findMembers,
+  getStaffBookingDay,
+  moveBooking,
+  staffCreateBooking,
+  type BookFor,
+} from './staff-api'
 
 export const bookingKeys = {
   all: ['booking'] as const,
@@ -59,6 +66,56 @@ export function useCancelBooking() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (bookingId: string) => cancelBooking(bookingId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: bookingKeys.all }),
+  })
+}
+
+export const staffBookingKeys = {
+  // Under bookingKeys.days(orgId), so live availability reloads the staff grid too.
+  day: (orgId: string, type: string, date: string) =>
+    ['booking', 'day', orgId, 'staff', type, date] as const,
+  members: (orgId: string, query: string) => ['booking', 'members', orgId, query] as const,
+}
+
+export function useStaffBookingDay(
+  orgId: string,
+  facilityType: string,
+  date: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: staffBookingKeys.day(orgId, facilityType, date),
+    queryFn: () => getStaffBookingDay(orgId, facilityType, date),
+    enabled: enabled && facilityType !== '',
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useFindMembers(orgId: string, query: string) {
+  const q = query.trim()
+  return useQuery({
+    queryKey: staffBookingKeys.members(orgId, q),
+    queryFn: () => findMembers(orgId, q),
+    enabled: q.length >= 2,
+    staleTime: 30_000,
+  })
+}
+
+export function useStaffCreateBooking(orgId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { items: readonly BookingItem[]; bookFor: BookFor }) =>
+      staffCreateBooking(orgId, input.items, input.bookFor),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: bookingKeys.all }),
+  })
+}
+
+export function useMoveBooking() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { bookingId: string; to: BookingItem }) =>
+      moveBooking(input.bookingId, input.to),
     onSettled: () => queryClient.invalidateQueries({ queryKey: bookingKeys.all }),
   })
 }

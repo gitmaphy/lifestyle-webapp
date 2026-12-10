@@ -53,28 +53,31 @@ export type Database = {
           created_at: string
           created_by: string
           currency: string
+          guest_name: string | null
           id: string
           org_id: string
           total: number
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
           created_by: string
           currency: string
+          guest_name?: string | null
           id?: string
           org_id: string
           total: number
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
           created_by?: string
           currency?: string
+          guest_name?: string | null
           id?: string
           org_id?: string
           total?: number
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -102,7 +105,7 @@ export type Database = {
           resource_id: string
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           booking_group_id: string
@@ -119,7 +122,7 @@ export type Database = {
           resource_id: string
           status: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           booking_group_id?: string
@@ -136,7 +139,7 @@ export type Database = {
           resource_id?: string
           status?: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -708,7 +711,12 @@ export type Database = {
       }
       cancel_booking: { Args: { p_booking_id: string }; Returns: undefined }
       create_booking_group: {
-        Args: { p_items: Json; p_org_id: string; p_user_id?: string }
+        Args: {
+          p_guest_name?: string
+          p_items: Json
+          p_org_id: string
+          p_user_id?: string
+        }
         Returns: string
       }
       facility_manageable: {
@@ -837,6 +845,39 @@ export type Database = {
       set_facility_hours: {
         Args: { p_facility_id: string; p_hours: Json; p_slot_minutes: number }
         Returns: undefined
+      }
+      staff_find_members: {
+        Args: { p_org_id: string; p_query: string }
+        Returns: {
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
+      staff_get_booking_day: {
+        Args: { p_date: string; p_facility_type: string; p_org_id: string }
+        Returns: {
+          block_reason: string
+          booked_for: string
+          booking_id: string
+          ends_at: string
+          facility_id: string
+          facility_name: string
+          resource_id: string
+          resource_name: string
+          starts_at: string
+          state: string
+          walk_in: boolean
+        }[]
+      }
+      staff_move_booking: {
+        Args: {
+          p_booking_id: string
+          p_end: string
+          p_resource_id: string
+          p_start: string
+        }
+        Returns: string
       }
       update_org_booking_rules: {
         Args: {
