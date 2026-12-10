@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -107,6 +107,7 @@ export function ConsoleShell({
   orgName,
   orgOptions = [],
   banner,
+  notifications,
   children,
 }: {
   areaLabel: string
@@ -115,6 +116,8 @@ export function ConsoleShell({
   orgOptions?: OrgSwitcherOption[]
   /** Strip above the page content, e.g. the read-only support view notice. */
   banner?: ReactNode
+  /** Notifications bell (club console only). */
+  notifications?: ReactNode
   children?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(readRailExpanded)
@@ -240,10 +243,7 @@ export function ConsoleShell({
                 setPaletteOpen(true)
               }}
             />
-            {/* Notifications arrive in session 015; the bell is a placeholder with no unread dot. */}
-            <Button variant="ghost" size="icon" aria-label="Notifications (none)">
-              <Bell aria-hidden="true" />
-            </Button>
+            {notifications}
             <ThemeToggle />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border sm:block" />
             <UserMenu />

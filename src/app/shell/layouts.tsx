@@ -3,6 +3,7 @@ import { CenteredFrame } from '@/components/layout/centered-frame'
 import { useCurrentOrg } from '@/features/auth/current-org'
 import { useMyOrgs } from '@/features/auth/hooks'
 import { orgHomePath } from '@/features/auth/routing'
+import { NotificationsBell } from '@/features/notifications/components/NotificationsBell'
 import { BrandScope } from '@/features/org-settings/BrandScope'
 import { useOrgSettings } from '@/features/org-settings/hooks'
 import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
@@ -33,6 +34,13 @@ export function OrgConsoleLayout() {
         )}
         orgName={org.name}
         orgOptions={options}
+        notifications={
+          <NotificationsBell
+            orgId={org.orgId}
+            timeZone={org.timezone}
+            bookingsHref={`/app/${org.slug}/bookings`}
+          />
+        }
       />
     </>
   )
@@ -48,6 +56,13 @@ export function MemberLayout() {
         clubName={org.name}
         logoUrl={settings.data?.logoUrl ?? null}
         nav={memberNav(org.slug, org.enabledFeatures)}
+        notifications={
+          <NotificationsBell
+            orgId={org.orgId}
+            timeZone={org.timezone}
+            bookingsHref={`/c/${org.slug}/bookings`}
+          />
+        }
       />
     </>
   )

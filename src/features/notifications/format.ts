@@ -1,0 +1,40 @@
+import { formatInTimeZone } from 'date-fns-tz'
+import { formatSlotLabel } from '@/lib/slots'
+import type { AppNotification } from './api'
+
+/**
+ * Notification wording. Only the member's own court and time — never other people, prices or
+ * contact details (CLAUDE.md §7.2), so it is safe in a preview.
+ */
+export function notificationText(
+  n: AppNotification,
+  timeZone: string,
+): { title: string; body: string } {
+  const when = `${formatInTimeZone(n.start, timeZone, 'EEE, MMM d')}, ${formatSlotLabel(n.start, n.end, timeZone)}`
+  const more = n.slotCount > 1 ? ` and ${String(n.slotCount - 1)} more` : ''
+  switch (n.kind) {
+    case 'booking_confirmed':
+      return { title: 'Booking confirmed', body: `${n.courtName}, ${when}${more}` }
+    case 'booking_cancelled':
+      return {
+        title: n.byStaff ? 'The club cancelled your booking' : 'Booking cancelled',
+        body: `${n.courtName}, ${when}`,
+      }
+    case 'booking_moved':
+      return { title: 'The club moved your booking', body: `Now ${n.courtName}, ${when}` }
+    case 'booking_reminder':
+      return {
+        title: `Starts at ${formatInTimeZone(n.start, timeZone, 'h:mm a')}`,
+        body: `${n.courtName}, ${when}`,
+      }
+  }
+}
+
+/** "5 min ago", "3 h ago", or the date. */
+export function timeAgo(date: Date, now: Date, timeZone: string): string {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000)
+  if (minutes < 1) return 'Just now'
+  if (minutes < 60) return `${String(minutes)} min ago`
+  if (minutes < 24 * 60) return `${String(Math.floor(minutes / 60))} h ago`
+  return formatInTimeZone(date, timeZone, 'MMM d')
+}

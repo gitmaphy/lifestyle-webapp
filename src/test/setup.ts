@@ -1,6 +1,13 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
+
+// Every shell shows the notifications bell; tests that need notifications override these.
+vi.mock('@/features/notifications/api', () => ({
+  getMyNotifications: vi.fn(() => Promise.resolve([])),
+  markNotificationsRead: vi.fn(() => Promise.resolve()),
+  subscribeNotifications: vi.fn(() => () => undefined),
+}))
 
 // jsdom lacks these browser APIs, which cmdk and Radix use for layout.
 class ResizeObserverStub {

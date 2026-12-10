@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { cn } from '@/lib/utils'
 import type { NavItem } from './nav'
@@ -12,8 +13,10 @@ export function MemberShell({
   clubName,
   logoUrl = null,
   nav,
+  notifications,
 }: {
   clubName: string
+  notifications?: ReactNode
   logoUrl?: string | null
   nav: NavItem[]
 }) {
@@ -38,6 +41,7 @@ export function MemberShell({
           </span>
         )}
         <span className="min-w-0 flex-1 truncate font-semibold">{clubName}</span>
+        {notifications}
         <ThemeToggle />
         <UserMenu />
       </header>

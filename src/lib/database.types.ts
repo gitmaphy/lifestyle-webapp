@@ -236,6 +236,61 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          booking_group_id: string | null
+          booking_id: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          org_id: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          booking_group_id?: string | null
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          org_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          booking_group_id?: string | null
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          org_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_booking_group_id_org_id_fkey"
+            columns: ["booking_group_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "booking_groups"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "notifications_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       operating_hours: {
         Row: {
           close_time: string
@@ -770,6 +825,21 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"]
         }[]
       }
+      get_my_notifications: {
+        Args: { p_limit?: number; p_org_id?: string }
+        Returns: {
+          by_staff: boolean
+          created_at: string
+          ends_at: string
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          org_id: string
+          read_at: string
+          resource_name: string
+          slot_count: number
+          starts_at: string
+        }[]
+      }
       has_org_role: {
         Args: {
           p_org_id: string
@@ -783,6 +853,10 @@ export type Database = {
       log_support_view: {
         Args: { p_org_id: string; p_reason?: string }
         Returns: undefined
+      }
+      mark_notifications_read: {
+        Args: { p_ids?: string[]; p_org_id: string }
+        Returns: number
       }
       my_orgs: {
         Args: never
@@ -904,6 +978,11 @@ export type Database = {
     }
     Enums: {
       booking_status: "pending" | "confirmed" | "cancelled" | "expired"
+      notification_kind:
+        | "booking_confirmed"
+        | "booking_cancelled"
+        | "booking_moved"
+        | "booking_reminder"
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
@@ -1036,6 +1115,12 @@ export const Constants = {
   public: {
     Enums: {
       booking_status: ["pending", "confirmed", "cancelled", "expired"],
+      notification_kind: [
+        "booking_confirmed",
+        "booking_cancelled",
+        "booking_moved",
+        "booking_reminder",
+      ],
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],
       org_status: ["active", "suspended", "archived"],

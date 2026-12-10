@@ -430,6 +430,21 @@ test.describe('super admin companies', () => {
     await expect(upcoming.getByRole('button', { name: /^Cancel Court 1/ })).toHaveCount(1)
     await expectNoAxeViolations(member)
 
+    // One notification for the two-slot reservation, delivered live to the bell.
+    const bell = member.getByRole('button', { name: 'Notifications, 1 unread' })
+    await expect(bell).toBeVisible({ timeout: 15_000 })
+    await bell.click()
+    await expect(
+      member.getByRole('menuitem', {
+        name: /^Booking confirmed, unread\. Court 1, .* and 1 more\./,
+      }),
+    ).toBeVisible()
+    await member.getByRole('menuitem', { name: 'Mark all as read' }).click()
+    await member.keyboard.press('Escape')
+    // Axe runs with the menu closed: an open Radix menu hides the page with aria-hidden.
+    await expect(member.getByRole('button', { name: 'Notifications', exact: true })).toBeFocused()
+    await expectNoAxeViolations(member)
+
     // Cancel before the cut-off.
     await upcoming.getByRole('button', { name: /^Cancel Court 1/ }).click()
     const dialog = member.getByRole('alertdialog', { name: 'Cancel this booking?' })
