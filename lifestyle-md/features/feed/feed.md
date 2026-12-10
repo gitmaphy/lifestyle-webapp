@@ -30,7 +30,7 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- Who can post: defaults waiting for Bryan's OK ([[2026-12-11-club-feed]])
+- Who can post: defaults approved by Bryan ("approve them all", 2026-12-11)
 
 ## Sessions
 ### Planned session prompts
