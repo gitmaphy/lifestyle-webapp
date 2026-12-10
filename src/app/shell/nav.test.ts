@@ -23,4 +23,13 @@ describe('consoleNav (ADR-005)', () => {
     const labels = consoleNav('/app/club-a', [], featureName).map((i) => i.label)
     expect(labels).toEqual(['Dashboard', 'Members', 'Settings'])
   })
+
+  it('adds gym check-in only when the gym is on', () => {
+    expect(consoleNav('/app/club-a', ['tennis'], featureName).map((i) => i.label)).not.toContain(
+      'Check-in',
+    )
+    expect(
+      consoleNav('/app/club-a', ['gym'], featureName).find((i) => i.label === 'Check-in')?.to,
+    ).toBe('/app/club-a/check-in')
+  })
 })

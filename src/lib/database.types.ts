@@ -168,6 +168,58 @@ export type Database = {
           },
         ]
       }
+      check_ins: {
+        Row: {
+          check_in_date: string
+          checked_in_at: string
+          checked_in_by: string
+          id: string
+          membership_id: string
+          org_id: string
+          user_id: string
+        }
+        Insert: {
+          check_in_date: string
+          checked_in_at?: string
+          checked_in_by: string
+          id?: string
+          membership_id: string
+          org_id: string
+          user_id: string
+        }
+        Update: {
+          check_in_date?: string
+          checked_in_at?: string
+          checked_in_by?: string
+          id?: string
+          membership_id?: string
+          org_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_membership_id_org_id_fkey"
+            columns: ["membership_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "check_ins_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "check_ins_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
+      }
       entitlement_usage: {
         Row: {
           booking_group_id: string
@@ -1138,6 +1190,10 @@ export type Database = {
         Args: { p_membership_id: string }
         Returns: undefined
       }
+      check_in: {
+        Args: { p_org_id: string; p_user_id: string }
+        Returns: string
+      }
       create_booking_group: {
         Args: {
           p_guest_name?: string
@@ -1399,6 +1455,25 @@ export type Database = {
       set_membership_plan_active: {
         Args: { p_active: boolean; p_plan_id: string }
         Returns: undefined
+      }
+      staff_check_in_status: {
+        Args: { p_org_id: string; p_user_id: string }
+        Returns: {
+          checked_in_at: string
+          ends_on: string
+          plan_name: string
+          reason: string
+          visits_left: number
+        }[]
+      }
+      staff_check_ins_today: {
+        Args: { p_org_id: string }
+        Returns: {
+          check_in_id: string
+          checked_in_at: string
+          full_name: string
+          user_id: string
+        }[]
       }
       staff_find_members: {
         Args: { p_org_id: string; p_query: string }

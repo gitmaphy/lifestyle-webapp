@@ -634,6 +634,54 @@ test.describe('super admin companies', () => {
     await owner.context().close()
   })
 
+  test('gym check-in at the front desk on a 360px phone', async ({ page, browser }) => {
+    test.slow()
+    // The super admin turns the gym on for this club.
+    await signInSuperAdmin(page, '/admin/companies')
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await row.getByRole('button', { name: `Edit ${name}` }).click()
+    const edit = page.getByRole('dialog', { name: `Edit ${name}` })
+    await edit.getByRole('group', { name: 'Features' }).getByLabel('Gym').setChecked(true)
+    await edit.getByRole('button', { name: 'Save changes' }).click()
+    await expect(edit).toBeHidden()
+
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.setViewportSize({ width: 360, height: 740 })
+    await owner.goto(`/app/${slug}/check-in`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Gym check-in' })).toBeVisible()
+    await owner.getByLabel('Name or email').fill('e2e-member')
+    await owner.getByRole('button', { name: /E2E Member/ }).click()
+    // Their plan has pickleball only.
+    await expect(owner.getByText('Their plan doesn’t include the gym.')).toBeVisible()
+    await expect(owner.getByRole('button', { name: /^Check in/ })).toHaveCount(0)
+    await expectNoAxeViolations(owner)
+
+    // The owner adds the gym to the plan; now the member can come in, once today.
+    await owner.goto(`/app/${slug}/members/plans`)
+    await owner.getByRole('button', { name: 'Edit Pickleball monthly' }).click()
+    const planPanel = owner.getByRole('dialog', { name: 'Edit plan' })
+    await planPanel.getByRole('checkbox', { name: 'Gym' }).check()
+    await planPanel.getByLabel('Free Gym hours a month').fill('0')
+    await planPanel.getByRole('button', { name: 'Save plan' }).click()
+    await expect(planPanel).toBeHidden()
+    await owner.goto(`/app/${slug}/check-in`)
+    await owner.getByLabel('Name or email').fill('e2e-member')
+    await owner.getByRole('button', { name: /E2E Member/ }).click()
+    await expect(owner.getByText('Can check in')).toBeVisible()
+    await owner.getByRole('button', { name: 'Check in E2E Member' }).click()
+    await expect(
+      owner.getByRole('status').filter({ hasText: 'E2E Member checked in at' }),
+    ).toHaveCount(1)
+    await expect(owner.getByRole('list', { name: 'Checked in today' })).toContainText('E2E Member')
+    await expect(owner.getByRole('heading', { name: 'Checked in today · 1' })).toBeVisible()
+    await owner.getByLabel('Name or email').fill('e2e-member')
+    await owner.getByRole('button', { name: /E2E Member/ }).click()
+    await expect(owner.getByText(/Already checked in today at/)).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await owner.context().close()
+  })
+
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })
