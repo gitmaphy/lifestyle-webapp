@@ -272,3 +272,17 @@ updated: 2026-12-02
 - Commit: a0c1e64 feat(memberships): membership plans, memberships and member price (pushed)
 - Issues: resolved [[issues#ISS-006]]; [[issues#ISS-017]] member price updated
 - Follow-ups: session 017 member view and free hours
+
+## 2026-12-10 21:40 — Free court hours, punch-card visits and Membership page (session 017)
+- Feature: [[memberships]] · Session: [[2026-12-10-free-hours-and-membership-page]] · Prompt: [[session-017-member-membership-and-entitlements]]
+- Area(s): member, shared
+- Type: feat + schema
+- What changed: free hours and visits used inside `create_booking_group` and given back on early cancel / club move ([[decisions#ADR-021]]); member Membership page; Review note; 7-day expiry reminder; contrast-safe button hover; local ports 573xx → 564xx
+- Files: supabase/migrations/20261210040000_entitlements.sql, supabase/tests/017_entitlements.test.sql, supabase/tests/018_entitlements_concurrency.test.sql, src/areas/member/membership/**, src/features/memberships/**, src/features/notifications/**, src/areas/member/book/ReviewPage.tsx, src/components/ui/button-variants.ts, supabase/config.toml, .env.example, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 1 table, 1 column, 2 private functions, 1 trigger, 2 RPCs (1 replaced), `create_booking_group` replaced, 1 cron job; see [[schema]]
+- Tests: pgTAP 35 new + race (447 total), Vitest 3 new (248 total), E2E Review note + Membership page with axe
+- Skills run: engineering:testing-strategy, code-review, design:accessibility-review (1 fixed), design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 5b250ed chore: local ports; 3c23407 feat(memberships): free hours (pushed)
+- Issues: opened [[issues#ISS-020]]
+- Follow-ups: session 018 pay at the club

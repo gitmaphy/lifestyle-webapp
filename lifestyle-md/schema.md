@@ -5,7 +5,7 @@ created: 2026-12-02
 updated: 2026-12-09
 ---
 # Schema
-> Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 57321, DB 57322.
+> Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 56421, DB 56422.
 
 ## Platform tables
 - `profiles`, `platform_admins`, `platform_plans`, `facility_types`
@@ -137,3 +137,8 @@ updated: 2026-12-09
 - RLS: select only. Plans: staff roles, active plans for members, a member's own plan, support visit. Memberships: own rows, staff roles, support visit. No direct writes.
 - RPCs (owner/admin, active club): `save_membership_plan`, `set_membership_plan_active`, `assign_membership`, `renew_membership`, `freeze_membership`, `unfreeze_membership`, `cancel_membership`. Read: `staff_list_members` (staff roles or support), `get_member_memberships`.
 - `public.has_active_membership` (internal); `private.price_audience_for` = member only with an active membership; `get_facility_from_price` shows staff the member price.
+
+## Entitlements (session 017)
+- Enum `entitlement_kind` (hours, visit). `entitlement_usage` (org_id, membership_id, user_id, facility_type, kind, period_start = club month for hours / club day for visits, booking_group_id, booking_id for hours, minutes, released_at). One hours row per booking; one open visit per membership + reservation + day. RLS select: own rows, owner/admin/staff, support visit; no direct writes; audited.
+- `private.apply_entitlements(booking_id)` (called by `create_booking_group`, locks the membership row) and trigger `bookings_release_entitlements` (early cancel, club move, expiry give back).
+- `get_my_entitlements(org_id)` (definer, caller's own rows). Notifications: kind `membership_expiring`, column `membership_id` (one per membership), cron `membership-expiry-reminders` daily 01:00 UTC; `get_my_notifications` adds `plan_name`, `ends_on`.

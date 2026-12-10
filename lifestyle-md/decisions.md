@@ -35,7 +35,7 @@ updated: 2026-12-03
 ## ADR-006
 **2026-12-03 — Toolchain versions and local ports**
 - Context: CLAUDE.md fixes React 18; several current packages need React 19 or cap their peers.
-- Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx.
+- Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx. Update 2026-12-10: moved to 564xx after Windows reserved 57253–57452.
 - Consequence: plan React 19 + Router 8 as one upgrade later ([[issues#ISS-011]]).
 
 ## ADR-008
@@ -117,3 +117,9 @@ updated: 2026-12-03
 - Context: session 016. Bryan approved the [[issues#ISS-006]] defaults.
 - Decision: plans have a fixed type (monthly, annual, day pass, punch card) and list the sports they include with free hours a month. A person has at most one membership on any date (exclusion constraint); renewing starts the day after. Freeze applies to running monthly/annual memberships; unfreezing adds the frozen days to the end and moves later memberships. The price and currency are copied onto each membership. Only an active, running, unfrozen membership with visits left gives the member court price; staff consoles show the member price as the "from" price.
 - Consequences: clubs must sell memberships before members see member prices. Payments, proration and refunds come in session 018; free-hour use in session 017.
+
+## ADR-021
+**2026-12-10 — Free hours and punch-card visits are used inside the booking transaction**
+- Context: session 017; Bryan approved the six defaults.
+- Decision: a usage ledger (`entitlement_usage`) rather than counters, so give-backs are a `released_at` and history stays. `create_booking_group` calls `private.apply_entitlements` for each slot after insert; it locks the membership row so concurrent bookings (member and front desk) can't use the same minutes, takes free minutes off at the slot's own price, and the reservation total is what is charged. A status trigger gives back on a cancel before the cut-off, a club move or an expired hold; late cancels keep usage. Free hours are per sport per club month (booking's month); a punch card uses one visit per reservation per club day.
+- Consequences: grid and Review show prices before free hours (Review says so); refunds and payments in 018.

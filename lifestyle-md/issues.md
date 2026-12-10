@@ -90,6 +90,11 @@ updated: 2026-12-09
 _none_
 
 ## Resolved
+### ISS-020
+- **Type:** risk · **Severity:** low · **Feature:** [[design-system-and-theme]]
+- **Found:** 2026-12-10 in [[2026-12-10-free-hours-and-membership-page]]
+- Five member tabs are tight on a 375px phone ("My bookings" beside "Membership"). Consider shorter labels.
+
 ### ISS-014
 - **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]
