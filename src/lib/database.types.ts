@@ -236,6 +236,167 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_plan_features: {
+        Row: {
+          facility_type: string
+          free_hours: number
+          org_id: string
+          plan_id: string
+        }
+        Insert: {
+          facility_type: string
+          free_hours?: number
+          org_id: string
+          plan_id: string
+        }
+        Update: {
+          facility_type?: string
+          free_hours?: number
+          org_id?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_plan_features_org_id_facility_type_fkey"
+            columns: ["org_id", "facility_type"]
+            isOneToOne: false
+            referencedRelation: "org_features"
+            referencedColumns: ["org_id", "facility_type"]
+          },
+          {
+            foreignKeyName: "membership_plan_features_plan_id_org_id_fkey"
+            columns: ["plan_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      membership_plans: {
+        Row: {
+          active: boolean
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          kind: Database["public"]["Enums"]["membership_plan_kind"]
+          name: string
+          org_id: string
+          price: number
+          updated_at: string
+          valid_days: number | null
+          visits: number | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          currency: string
+          description?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["membership_plan_kind"]
+          name: string
+          org_id: string
+          price: number
+          updated_at?: string
+          valid_days?: number | null
+          visits?: number | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["membership_plan_kind"]
+          name?: string
+          org_id?: string
+          price?: number
+          updated_at?: string
+          valid_days?: number | null
+          visits?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_plans_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      memberships: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          ends_on: string
+          frozen_on: string | null
+          id: string
+          org_id: string
+          plan_id: string
+          price: number
+          starts_on: string
+          status: Database["public"]["Enums"]["membership_status"]
+          updated_at: string
+          user_id: string
+          visits_left: number | null
+        }
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          ends_on: string
+          frozen_on?: string | null
+          id?: string
+          org_id: string
+          plan_id: string
+          price: number
+          starts_on: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+          user_id: string
+          visits_left?: number | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          ends_on?: string
+          frozen_on?: string | null
+          id?: string
+          org_id?: string
+          plan_id?: string
+          price?: number
+          starts_on?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+          user_id?: string
+          visits_left?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memberships_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+          {
+            foreignKeyName: "memberships_plan_id_org_id_fkey"
+            columns: ["plan_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           booking_group_id: string | null
@@ -759,12 +920,25 @@ export type Database = {
         }
         Returns: string
       }
+      assign_membership: {
+        Args: {
+          p_org_id: string
+          p_plan_id: string
+          p_starts_on: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       can_manage_branding_object: { Args: { p_name: string }; Returns: boolean }
       can_read_availability_topic: {
         Args: { p_topic: string }
         Returns: boolean
       }
       cancel_booking: { Args: { p_booking_id: string }; Returns: undefined }
+      cancel_membership: {
+        Args: { p_membership_id: string }
+        Returns: undefined
+      }
       create_booking_group: {
         Args: {
           p_guest_name?: string
@@ -784,6 +958,10 @@ export type Database = {
       }
       facility_readable: { Args: { p_facility_id: string }; Returns: boolean }
       facility_type_config_valid: { Args: { p_config: Json }; Returns: boolean }
+      freeze_membership: {
+        Args: { p_membership_id: string }
+        Returns: undefined
+      }
       get_availability: {
         Args: { p_date: string; p_facility_type: string; p_org_id: string }
         Returns: {
@@ -808,6 +986,22 @@ export type Database = {
       get_facility_from_price: {
         Args: { p_facility_type: string; p_org_id: string }
         Returns: number
+      }
+      get_member_memberships: {
+        Args: { p_org_id: string; p_user_id: string }
+        Returns: {
+          currency: string
+          ends_on: string
+          frozen_on: string
+          id: string
+          plan_id: string
+          plan_kind: Database["public"]["Enums"]["membership_plan_kind"]
+          plan_name: string
+          price: number
+          starts_on: string
+          status: Database["public"]["Enums"]["membership_status"]
+          visits_left: number
+        }[]
       }
       get_my_bookings: {
         Args: { p_org_id: string }
@@ -839,6 +1033,10 @@ export type Database = {
           slot_count: number
           starts_at: string
         }[]
+      }
+      has_active_membership: {
+        Args: { p_org_id: string; p_user_id: string }
+        Returns: boolean
       }
       has_org_role: {
         Args: {
@@ -907,7 +1105,22 @@ export type Database = {
         }
         Returns: number
       }
+      renew_membership: { Args: { p_membership_id: string }; Returns: string }
       resource_manageable: { Args: { p_resource_id: string }; Returns: boolean }
+      save_membership_plan: {
+        Args: {
+          p_description?: string
+          p_features: Json
+          p_kind: Database["public"]["Enums"]["membership_plan_kind"]
+          p_name: string
+          p_org_id: string
+          p_plan_id?: string
+          p_price: number
+          p_valid_days?: number
+          p_visits?: number
+        }
+        Returns: string
+      }
       service_find_user_id_by_email: {
         Args: { p_email: string }
         Returns: string
@@ -918,6 +1131,10 @@ export type Database = {
       }
       set_facility_hours: {
         Args: { p_facility_id: string; p_hours: Json; p_slot_minutes: number }
+        Returns: undefined
+      }
+      set_membership_plan_active: {
+        Args: { p_active: boolean; p_plan_id: string }
         Returns: undefined
       }
       staff_find_members: {
@@ -944,6 +1161,22 @@ export type Database = {
           walk_in: boolean
         }[]
       }
+      staff_list_members: {
+        Args: { p_org_id: string }
+        Returns: {
+          email: string
+          ends_on: string
+          full_name: string
+          membership_id: string
+          plan_kind: Database["public"]["Enums"]["membership_plan_kind"]
+          plan_name: string
+          role: Database["public"]["Enums"]["org_role"]
+          starts_on: string
+          state: string
+          user_id: string
+          visits_left: number
+        }[]
+      }
       staff_move_booking: {
         Args: {
           p_booking_id: string
@@ -951,6 +1184,10 @@ export type Database = {
           p_resource_id: string
           p_start: string
         }
+        Returns: string
+      }
+      unfreeze_membership: {
+        Args: { p_membership_id: string }
         Returns: string
       }
       update_org_booking_rules: {
@@ -978,6 +1215,8 @@ export type Database = {
     }
     Enums: {
       booking_status: "pending" | "confirmed" | "cancelled" | "expired"
+      membership_plan_kind: "monthly" | "annual" | "day_pass" | "punch_card"
+      membership_status: "active" | "frozen" | "cancelled"
       notification_kind:
         | "booking_confirmed"
         | "booking_cancelled"
@@ -1115,6 +1354,8 @@ export const Constants = {
   public: {
     Enums: {
       booking_status: ["pending", "confirmed", "cancelled", "expired"],
+      membership_plan_kind: ["monthly", "annual", "day_pass", "punch_card"],
+      membership_status: ["active", "frozen", "cancelled"],
       notification_kind: [
         "booking_confirmed",
         "booking_cancelled",

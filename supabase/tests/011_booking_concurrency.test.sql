@@ -43,6 +43,11 @@ select extensions.dblink_exec('setup', $$
     from generate_series(1, 7) d;
   insert into public.price_rules (org_id, facility_id, weekdays, start_time, end_time, audience, price_per_hour)
     values ('dc000000-0000-0000-0000-0000000000cc', 'ec000000-0000-0000-0000-0000000000cc', '{1,2,3,4,5,6,7}', '06:00', '22:00', 'member', 200);
+  insert into public.membership_plans (id, org_id, name, kind, price, currency)
+    values ('9c000000-0000-0000-0000-0000000000cc', 'dc000000-0000-0000-0000-0000000000cc', 'Test plan', 'annual', 0, 'PHP');
+  insert into public.memberships (org_id, user_id, plan_id, starts_on, ends_on, price, currency)
+    select 'dc000000-0000-0000-0000-0000000000cc', u, '9c000000-0000-0000-0000-0000000000cc', current_date - 30, current_date + 300, 0, 'PHP'
+    from unnest(array['cc000000-0000-0000-0000-0000000000c1', 'cc000000-0000-0000-0000-0000000000c2']::uuid[]) u;
 $$);
 
 -- The same slot, 3 days ahead at 9:00 club time.

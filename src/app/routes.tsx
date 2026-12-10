@@ -10,6 +10,8 @@ import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesS
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
+import { MembersPage } from '@/areas/console/members/MembersPage'
+import { PlansPage } from '@/areas/console/members/PlansPage'
 import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
 import { BookPage } from '@/areas/member/book/BookPage'
 import { ReviewPage } from '@/areas/member/book/ReviewPage'
@@ -118,7 +120,8 @@ export const routes: RouteObject[] = [
                   { path: 'bookings', element: soonPage('Bookings') },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
-                  { path: 'members', element: soonPage('Members') },
+                  { path: 'members', element: <MembersPage /> },
+                  { path: 'members/plans', element: <PlansPage /> },
                   {
                     path: 'settings',
                     element: <ConsoleSettingsLayout />,
@@ -144,7 +147,8 @@ export const routes: RouteObject[] = [
                   { path: 'bookings', element: <StaffBookingsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
-                  { path: 'members', element: soonPage('Members') },
+                  { path: 'members', element: <MembersPage /> },
+                  { path: 'members/plans', element: <PlansPage /> },
                   {
                     path: 'settings',
                     element: <ConsoleSettingsLayout />,

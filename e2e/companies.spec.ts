@@ -352,6 +352,35 @@ test.describe('super admin companies', () => {
     await expectNoAxeViolations(owner)
     await owner.getByRole('link', { name: 'All Pickleball facilities' }).click()
     await expect(owner.getByText('From ₱265.00 an hour.', { exact: false })).toBeVisible()
+
+    // Session 016: the member price needs an active membership. Add a plan and sell it.
+    await owner.goto(`/app/${slug}/members/plans`)
+    await owner.getByRole('button', { name: 'Add plan' }).click()
+    const planPanel = owner.getByRole('dialog', { name: 'Add a plan' })
+    await planPanel.getByLabel('Name').fill('Pickleball monthly')
+    await planPanel.getByLabel('Price (PHP)').fill('1500')
+    await planPanel.getByRole('checkbox', { name: 'Pickleball' }).check()
+    await planPanel.getByLabel('Free Pickleball hours a month').fill('4')
+    await expectNoAxeViolations(owner)
+    await planPanel.getByRole('button', { name: 'Add plan' }).click()
+    const plans = owner.getByRole('table', { name: 'Membership plans' })
+    await expect(plans).toContainText('Pickleball monthly')
+    await expect(plans).toContainText('₱1,500.00')
+    await owner.getByRole('link', { name: 'Members', exact: true }).first().click()
+    await owner.getByRole('button', { name: 'Open E2E Member' }).click()
+    const memberPanel = owner.getByRole('dialog', { name: 'E2E Member' })
+    await memberPanel
+      .getByLabel('Plan')
+      .selectOption({ label: 'Pickleball monthly · 1 month · ₱1,500.00' })
+    await memberPanel.getByRole('button', { name: 'Add membership' }).click()
+    await expect(memberPanel.getByText('Pickleball monthly (Monthly)')).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await memberPanel.getByRole('button', { name: 'Close panel' }).click()
+    await expect(
+      owner
+        .getByRole('table', { name: 'Members and their memberships' })
+        .getByRole('row', { name: /E2E Member/ }),
+    ).toContainText('Active')
     await owner.context().close()
 
     // Session 012: a member opens the Book tab (desktop, then a 360px phone).
@@ -450,7 +479,7 @@ test.describe('super admin companies', () => {
     const dialog = member.getByRole('alertdialog', { name: 'Cancel this booking?' })
     await expectNoAxeViolations(member)
     await dialog.getByRole('button', { name: 'Cancel booking' }).click()
-    await expect(member.getByText('Booking cancelled')).toBeVisible()
+    await expect(member.getByText('Booking cancelled', { exact: true })).toBeVisible()
     await expect(upcoming.getByRole('listitem')).toHaveCount(1)
     await expect(member.getByRole('region', { name: 'Past and cancelled' })).toContainText(
       'Cancelled',

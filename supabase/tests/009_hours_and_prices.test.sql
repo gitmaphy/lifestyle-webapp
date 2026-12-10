@@ -27,6 +27,15 @@ insert into public.resources (id, org_id, facility_id, name) values
   ('fa000000-0000-0000-0000-000000000001', 'da000000-0000-0000-0000-00000000000a', 'ea000000-0000-0000-0000-000000000001', 'Court 1'),
   ('fa000000-0000-0000-0000-000000000002', 'da000000-0000-0000-0000-00000000000a', 'ea000000-0000-0000-0000-000000000001', 'Court 2');
 
+-- Session 016: the member price needs an active membership; every 'member' gets one.
+insert into public.membership_plans (org_id, name, kind, price, currency)
+  select distinct m.org_id, 'Test plan', 'annual'::public.membership_plan_kind, 0, 'PHP'
+  from public.org_members m where m.role = 'member';
+insert into public.memberships (org_id, user_id, plan_id, starts_on, ends_on, price, currency)
+  select m.org_id, m.user_id, p.id, current_date - 30, current_date + 300, 0, 'PHP'
+  from public.org_members m join public.membership_plans p on p.org_id = m.org_id and p.name = 'Test plan'
+  where m.role = 'member';
+
 create function pg_temp.act_as(p_user uuid, p_aal text default 'aal1') returns void
 language sql as $$
   select set_config('request.jwt.claims',
