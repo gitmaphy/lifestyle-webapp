@@ -427,3 +427,17 @@ updated: 2026-12-02
 - Issues: [[issues#ISS-005]] partly resolved
 - Follow-ups: plan limits; email reminders after ISS-008; online payment after ISS-001
 
+
+## 2026-12-11 17:50 — Super admin opens club links as support view (small change)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-11-platform-subscriptions]]
+- Area(s): admin, shared
+- Type: feat
+- What changed: a super admin opening `/c/<slug>` or `/app/<slug>` of a club they don't belong to goes to that club's read-only support view (logged, [[decisions#ADR-011]]) instead of "no access"; Links dialog says so; E2E waits for the New company button before axe (flake fix)
+- Files: src/features/support/OpenClubAsSupport.tsx (+ test), src/features/auth/guards.tsx, src/app/routes.tsx, src/features/companies/components/CompanyLinksDialog.tsx, e2e/companies.spec.ts
+- Schema/RLS: none (support view rules unchanged; no club role for the super admin)
+- Tests: Vitest 2 new
+- Skills run: code-review (manual), accessibility-review (manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (axe caught a button mid-fade) → fixed → pass (10/10)
+- Commit: see git log on feat/platform-subscriptions (pushed)
+- Issues: none; write access for the super admin stays [Confirm] (ISS-005)
+- Follow-ups: none

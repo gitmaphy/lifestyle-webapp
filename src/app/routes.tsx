@@ -41,6 +41,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { StartPage } from '@/features/auth/pages/StartPage'
 import { NoAccessPage } from '@/features/auth/pages/StatusPages'
 import { SignedInLayout } from '@/features/auth/SignedInLayout'
+import { OpenClubAsSupport } from '@/features/support/OpenClubAsSupport'
 import { SupportConsoleLayout } from '@/features/support/SupportConsoleLayout'
 import { LandingPage } from './pages/LandingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -127,6 +128,7 @@ export const routes: RouteObject[] = [
           {
             element: <RequireSuperAdmin />,
             children: [
+              { path: '/admin/open/:orgSlug', element: <OpenClubAsSupport /> },
               {
                 path: '/admin/companies/:orgId/support',
                 element: <SupportConsoleLayout />,

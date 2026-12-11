@@ -69,8 +69,9 @@ export function RequireSuperAdmin() {
 export function RequireOrgArea({ area }: { area: 'console' | 'member' }) {
   const { orgSlug } = useParams()
   const orgs = useMyOrgs()
+  const admin = useIsPlatformAdmin()
 
-  if (orgs.isPending)
+  if (orgs.isPending || admin.isPending)
     return (
       <CenteredFrame>
         <PageLoading label={authCopy.loading} />
@@ -89,6 +90,10 @@ export function RequireOrgArea({ area }: { area: 'console' | 'member' }) {
   }
 
   const org = orgs.data.find((o) => o.slug === orgSlug)
+  if (!org && admin.data === true && orgSlug) {
+    // Super admin opening a club link: read-only support view (logged), never a club role.
+    return <Navigate to={`/admin/open/${encodeURIComponent(orgSlug)}`} replace />
+  }
   if (!org) {
     return (
       <CenteredFrame>
