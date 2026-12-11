@@ -384,3 +384,17 @@ updated: 2026-12-02
 - Commit: d0d0b07 feat(platform) (pushed)
 - Issues: none new
 - Follow-ups: tech-debt phase 1 with session 026
+
+## 2026-12-11 12:30 — Backups: download, Google Drive and schedule (session 026)
+- Feature: [[backups]] · Session: [[2026-12-11-backups]] · Prompt: [[session-026-backups]]
+- Area(s): admin, shared
+- Type: feat + schema + security
+- What changed: super-admin backups, downloaded or sent to Google Drive, for all companies or one; data-only files locked with a passphrase; secrets in Vault; pg_cron schedule (daily 03:00 Asia/Manila, keep 14); history; restore script and runbook ([[decisions#ADR-029]])
+- Files: supabase/migrations/20261211050000_backups.sql, supabase/tests/027_backups.test.sql, supabase/functions/{backup-export,backup-run,google-drive-connect,google-drive-callback,_backup}/**, supabase/functions/_shared/{backup-*,google-drive,backups.test}.ts, src/features/backups/**, src/areas/admin/BackupsPage.tsx, scripts/restore-backup.mjs, README.md, supabase/config.toml, e2e/companies.spec.ts
+- Schema/RLS: 2 tables + 1 private table, 6 admin RPCs, 9 service RPCs, Vault secrets, 1 cron job; see [[schema]]
+- Tests: pgTAP 20 new, Vitest 12 new (287 total), E2E downloads + history with axe light/dark; restore dry run
+- Skills run: engineering:code-review (manual checklist), design:accessibility-review (axe + manual), design:ux-copy (manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (pgTAP saw a passphrase left by E2E) → fixed → pass (10/10)
+- Commit: 57f0929 feat(backups) (pushed)
+- Issues: none new; tech-debt row 12 (in-memory backup)
+- Follow-ups: connect a real Google account on staging; deploy-checklist

@@ -72,7 +72,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 026 | [[session-026-backups\|Backups: download, Google Drive and schedule (free plans)]] | [[backups]] | 025, 005 | planned |
+| 026 | [[session-026-backups\|Backups: download, Google Drive and schedule (free plans)]] | [[backups]] | 025, 005 | done |
 
 ## Blocked or waiting on answers
 - 019 online checkout → [[issues#ISS-001]] payment provider

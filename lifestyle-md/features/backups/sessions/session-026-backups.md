@@ -1,9 +1,9 @@
 ---
 type: session
-status: planned
+status: done
 feature: backups
 area: admin
-tags: [type/session, feature/backups, area/admin, status/planned]
+tags: [type/session, feature/backups, area/admin, status/done]
 created: 2026-12-11
 updated: 2026-12-11
 ---
