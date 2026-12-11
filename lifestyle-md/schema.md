@@ -177,3 +177,14 @@ updated: 2026-12-09
 ## Check-ins (session 020)
 - `check_ins` (org_id, user_id, membership_id, check_in_date = club day, checked_in_at, checked_in_by); unique (org_id, user_id, check_in_date); FKs to org_members and memberships (cascade). RLS select: support visit; or gym on and (owner/admin/staff or own). No direct writes; audited.
 - RPCs: `check_in(org_id, user_id)` (owner/admin/staff, active club, gym on; locks the membership; punch card visits_left − 1; hint = refusal reason), `staff_check_in_status(org_id, user_id)` (plan, ends_on, visits_left, checked_in_at, reason), `staff_check_ins_today(org_id)`. Reasons: not_member, no_membership, not_started, expired, frozen, no_gym, no_visits, already_today.
+
+## Backups (session 026)
+Platform-global (no `org_id`, super admin only): [[decisions#ADR-029]].
+- `backup_settings` (one row): schedule on/off, `frequency` daily/weekly, `weekday`, `time_of_day`, `timezone` (default 03:00 Asia/Manila), `keep_count` (14), `scope_org_id` (null = all), `per_company_files`, `folder_name`, `google_client_id`, `drive_connected`, `drive_folder_id`, `run_url`. RLS select: `is_super_admin()`; no write policies (RPCs only). Audited.
+- `backup_runs`: started/finished, `started_by`, `kind` manual/scheduled, `target` download/drive, `org_id`, `status` running/succeeded/failed, `file_name`, `size_bytes`, `row_count`, `error` (short code). RLS select super admin. Audited.
+- `private.backup_oauth_states` (state, PKCE verifier, user, return origin; 10 minutes, one use).
+- Vault secrets `lifestyle_backup_passphrase`, `lifestyle_google_client_secret`, `lifestyle_google_refresh_token`, `lifestyle_backup_cron_secret` via `private.set_backup_secret` / `private.get_backup_secret` (no API role can read).
+- Super admin RPCs: `admin_backup_check`, `admin_get_backup_settings` (shows only whether secrets are set), `admin_save_backup_schedule`, `admin_save_drive_settings`, `admin_set_backup_secret` (passphrase ≥ 12, client secret; audited without the value), `admin_disconnect_drive`.
+- Service-role RPCs (Edge Functions only): `service_backup_secret`, `service_backup_settings`, `service_backup_users` (ids + emails), `service_backup_run_start/finish`, `service_oauth_state_save/take`, `service_drive_connected`, `service_drive_folder`.
+- Cron `backup-tick` every 15 min → `private.backup_tick()` (closes runs stuck > 30 min; posts to `run_url` with `x-backup-secret` when due, slot from `private.backup_latest_slot`).
+- Edge Functions: `backup-export` (JWT), `google-drive-connect` (JWT), `backup-run` (cron secret), `google-drive-callback` (one-time state).

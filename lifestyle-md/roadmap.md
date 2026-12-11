@@ -21,4 +21,4 @@ updated: 2026-12-03
 - [x] [[reports-and-dashboards]] (sessions 024–025)
 
 ## M7 — Operations
-- [ ] [[backups]] (session 026, free plans only)
+- [x] [[backups]] (session 026, free plans only)

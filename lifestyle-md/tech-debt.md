@@ -21,5 +21,6 @@ Priority = (Impact + Risk) × (6 − Effort). Back to [[Home]] · [[issues]]
 | 9 | Bundle not split ([[issues#ISS-012]]) | Perf | 2 | 2 | 2 | 16 | Lazy routes per area |
 | 10 | Invite/limit race ([[issues#ISS-015]]), tab bar at 375px ([[issues#ISS-020]]) | Code | 1 | 2 | 2 | 12 | With the next related session |
 | 11 | React 19 ([[issues#ISS-011]]) | Dependency | 1 | 1 | 4 | 4 | After v1 launch |
+| 12 | Backup built in memory ([[decisions#ADR-029]]) | Architecture | 2 | 3 | 3 | 15 | Stream per table to Drive (resumable upload) when a backup nears the Edge Function memory limit |
 
 **Phase 1 (with session 026):** 2, 4, 7. **Phase 2 (before production):** 1, 3, 6, 8. **Later:** 5, 9, 10, 11.

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
+import { BackupsPage } from '@/areas/admin/BackupsPage'
 import { AdminAuditLogPage } from '@/areas/admin/AuditLogPage'
 import { AuditLogSettingsPage } from '@/areas/console/settings/AuditLogSettingsPage'
 import { CompaniesPage } from '@/areas/admin/CompaniesPage'
@@ -115,6 +116,7 @@ export const routes: RouteObject[] = [
                   { path: 'companies', element: <CompaniesPage /> },
                   { path: 'companies/:orgId/users', element: <CompanyUsersPage /> },
                   { path: 'audit-log', element: <AdminAuditLogPage /> },
+                  { path: 'backups', element: <BackupsPage /> },
                   { path: '*', element: soonPage('Page not found') },
                 ],
               },

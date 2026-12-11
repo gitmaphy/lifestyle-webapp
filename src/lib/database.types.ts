@@ -48,6 +48,121 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_runs: {
+        Row: {
+          error: string | null
+          file_name: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          org_id: string | null
+          row_count: number | null
+          size_bytes: number | null
+          started_at: string
+          started_by: string | null
+          status: string
+          target: string
+        }
+        Insert: {
+          error?: string | null
+          file_name?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: string
+          org_id?: string | null
+          row_count?: number | null
+          size_bytes?: number | null
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          target: string
+        }
+        Update: {
+          error?: string | null
+          file_name?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          org_id?: string | null
+          row_count?: number | null
+          size_bytes?: number | null
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          target?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backup_runs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      backup_settings: {
+        Row: {
+          drive_connected: boolean
+          drive_folder_id: string | null
+          folder_name: string
+          frequency: string
+          google_client_id: string | null
+          id: boolean
+          keep_count: number
+          per_company_files: boolean
+          run_url: string | null
+          schedule_enabled: boolean
+          scope_org_id: string | null
+          time_of_day: string
+          timezone: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          drive_connected?: boolean
+          drive_folder_id?: string | null
+          folder_name?: string
+          frequency?: string
+          google_client_id?: string | null
+          id?: boolean
+          keep_count?: number
+          per_company_files?: boolean
+          run_url?: string | null
+          schedule_enabled?: boolean
+          scope_org_id?: string | null
+          time_of_day?: string
+          timezone?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Update: {
+          drive_connected?: boolean
+          drive_folder_id?: string | null
+          folder_name?: string
+          frequency?: string
+          google_client_id?: string | null
+          id?: boolean
+          keep_count?: number
+          per_company_files?: boolean
+          run_url?: string | null
+          schedule_enabled?: boolean
+          scope_org_id?: string | null
+          time_of_day?: string
+          timezone?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backup_settings_scope_org_id_fkey"
+            columns: ["scope_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_groups: {
         Row: {
           created_at: string
@@ -1438,9 +1553,30 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_backup_check: { Args: never; Returns: undefined }
       admin_check_can_add_org_member: {
         Args: { p_org_id: string }
         Returns: undefined
+      }
+      admin_disconnect_drive: { Args: never; Returns: undefined }
+      admin_get_backup_settings: {
+        Args: never
+        Returns: {
+          drive_connected: boolean
+          folder_name: string
+          frequency: string
+          google_client_id: string
+          has_client_secret: boolean
+          has_passphrase: boolean
+          keep_count: number
+          per_company_files: boolean
+          run_url: string
+          schedule_enabled: boolean
+          scope_org_id: string
+          time_of_day: string
+          timezone: string
+          weekday: number
+        }[]
       }
       admin_list_companies: {
         Args: never
@@ -1460,6 +1596,31 @@ export type Database = {
         }[]
       }
       admin_list_timezones: { Args: never; Returns: string[] }
+      admin_save_backup_schedule: {
+        Args: {
+          p_enabled: boolean
+          p_frequency: string
+          p_keep: number
+          p_run_url: string
+          p_scope_org_id?: string
+          p_time: string
+          p_timezone: string
+          p_weekday: number
+        }
+        Returns: undefined
+      }
+      admin_save_drive_settings: {
+        Args: {
+          p_client_id: string
+          p_folder_name: string
+          p_per_company: boolean
+        }
+        Returns: undefined
+      }
+      admin_set_backup_secret: {
+        Args: { p_name: string; p_value: string }
+        Returns: undefined
+      }
       admin_set_max_users: {
         Args: { p_max_users: number; p_org_id: string }
         Returns: undefined
@@ -1983,9 +2144,89 @@ export type Database = {
         }
         Returns: string
       }
+      service_backup_run_finish: {
+        Args: {
+          p_error: string
+          p_file_name: string
+          p_ok: boolean
+          p_rows: number
+          p_run_id: string
+          p_size: number
+        }
+        Returns: undefined
+      }
+      service_backup_run_start: {
+        Args: {
+          p_by: string
+          p_kind: string
+          p_org_id: string
+          p_target: string
+        }
+        Returns: string
+      }
+      service_backup_secret: { Args: { p_name: string }; Returns: string }
+      service_backup_settings: {
+        Args: never
+        Returns: {
+          drive_connected: boolean
+          drive_folder_id: string | null
+          folder_name: string
+          frequency: string
+          google_client_id: string | null
+          id: boolean
+          keep_count: number
+          per_company_files: boolean
+          run_url: string | null
+          schedule_enabled: boolean
+          scope_org_id: string | null
+          time_of_day: string
+          timezone: string
+          updated_at: string
+          weekday: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "backup_settings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      service_backup_users: {
+        Args: { p_org_id?: string }
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+        }[]
+      }
+      service_drive_connected: {
+        Args: { p_by: string; p_refresh_token: string }
+        Returns: undefined
+      }
+      service_drive_folder: {
+        Args: { p_folder_id: string }
+        Returns: undefined
+      }
       service_find_user_id_by_email: {
         Args: { p_email: string }
         Returns: string
+      }
+      service_oauth_state_save: {
+        Args: {
+          p_return_to: string
+          p_state: string
+          p_user: string
+          p_verifier: string
+        }
+        Returns: undefined
+      }
+      service_oauth_state_take: {
+        Args: { p_state: string }
+        Returns: {
+          code_verifier: string
+          created_by: string
+          return_to: string
+        }[]
       }
       service_rate_limit_hit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
