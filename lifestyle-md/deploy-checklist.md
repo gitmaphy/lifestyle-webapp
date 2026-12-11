@@ -40,7 +40,7 @@ Do every step on **staging first**, then repeat on production. Steps marked 🔒
 
 ## 5. Vercel
 - [ ] Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` per environment (anon key only; the service role key never goes to Vercel).
-- [ ] `vercel.json` headers check after deploy: CSP, HSTS, `frame-ancestors 'none'` (e.g. securityheaders.com). Add the Supabase project URL to CSP `connect-src` (https + wss) if it isn't already.
+- [ ] `vercel.json` headers check after deploy: CSP, HSTS, `frame-ancestors 'none'` (e.g. securityheaders.com). `connect-src` already allows `*.supabase.co` (https + wss).
 - [ ] SPA rewrites: deep links like `/admin/backups` reload without 404.
 
 ## 6. Staging smoke test (by hand, ~30 min)
