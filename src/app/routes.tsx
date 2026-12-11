@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
+import { AdminAuditLogPage } from '@/areas/admin/AuditLogPage'
+import { AuditLogSettingsPage } from '@/areas/console/settings/AuditLogSettingsPage'
 import { CompaniesPage } from '@/areas/admin/CompaniesPage'
 import { CompanyUsersPage } from '@/areas/admin/CompanyUsersPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
@@ -112,7 +114,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <AdminHomePage /> },
                   { path: 'companies', element: <CompaniesPage /> },
                   { path: 'companies/:orgId/users', element: <CompanyUsersPage /> },
-                  { path: 'audit-log', element: soonPage('Audit log') },
+                  { path: 'audit-log', element: <AdminAuditLogPage /> },
                   { path: '*', element: soonPage('Page not found') },
                 ],
               },
@@ -143,6 +145,7 @@ export const routes: RouteObject[] = [
                       { index: true, element: <GeneralSettingsPage /> },
                       { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
+                      { path: 'audit-log', element: <AuditLogSettingsPage /> },
                     ],
                   },
                   { path: '*', element: soonPage('Page not found') },
@@ -175,6 +178,7 @@ export const routes: RouteObject[] = [
                       { index: true, element: <GeneralSettingsPage /> },
                       { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
+                      { path: 'audit-log', element: <AuditLogSettingsPage /> },
                     ],
                   },
                   { path: '*', element: soonPage('Page not found') },

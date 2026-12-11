@@ -928,6 +928,47 @@ test.describe('super admin companies', () => {
     await expect(page).toHaveURL(/\/admin\/companies$/)
   })
 
+  test('platform dashboard and audit log: filter by company and action; owners see their own club', async ({
+    page,
+    browser,
+  }) => {
+    await signInSuperAdmin(page, '/admin')
+    await expect(page.getByRole('heading', { level: 1, name: 'Super admin console' })).toBeVisible()
+    await expect(
+      page.getByRole('table', { name: 'Companies' }).getByRole('link', { name }),
+    ).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    await page.goto('/admin/audit-log')
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible()
+    await page.getByLabel('Company').selectOption({ label: name })
+    await page.getByLabel('Action').selectOption({ label: 'Support visit' })
+    const log = page.getByRole('table', { name: 'Audit log, newest first' })
+    await expect(log.getByRole('row').nth(1)).toContainText('Support visit')
+    await expect(log.getByRole('cell', { name: 'Changed: Company' })).toHaveCount(0)
+    // Filters are ids and keys only: no names in the address.
+    expect(page.url()).toMatch(/company=[0-9a-f-]{36}/)
+    expect(page.url()).toContain('action=support_view')
+    expect(decodeURIComponent(page.url())).not.toContain(name)
+    await expectNoAxeViolations(page)
+
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/settings/audit-log`)
+    await owner.getByLabel('What changed').selectOption({ label: 'Feed post' })
+    const ownerLog = owner.getByRole('table', { name: 'Audit log, newest first' })
+    await expect(ownerLog.getByRole('row').nth(1)).toContainText('Feed post')
+    await ownerLog
+      .getByRole('button', { name: /^Show details: / })
+      .first()
+      .click()
+    await expect(owner.getByRole('table', { name: /^Changes: / })).toBeVisible()
+    // Typed text (the post itself) is never shown in the audit log.
+    await expect(owner.getByText('Courts 1 to 4 are ready.')).toHaveCount(0)
+    await expectNoAxeViolations(owner)
+    await owner.context().close()
+  })
+
   test('the companies list works on a 360px phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 })
     await signInSuperAdmin(page, '/admin/companies')

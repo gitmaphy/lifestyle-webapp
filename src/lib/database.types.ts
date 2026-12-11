@@ -1574,6 +1574,31 @@ export type Database = {
         Args: { p_membership_id: string }
         Returns: undefined
       }
+      get_audit_log: {
+        Args: {
+          p_action?: string
+          p_before_id?: number
+          p_entity?: string
+          p_limit?: number
+          p_org_id?: string
+          p_since?: string
+          p_until?: string
+        }
+        Returns: {
+          action: string
+          actor_id: string
+          actor_name: string
+          after: Json
+          before: Json
+          changed_fields: string[]
+          created_at: string
+          entity: string
+          entity_id: string
+          id: number
+          org_id: string
+          org_name: string
+        }[]
+      }
       get_availability: {
         Args: { p_date: string; p_facility_type: string; p_org_id: string }
         Returns: {
@@ -1817,6 +1842,21 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           status: Database["public"]["Enums"]["org_member_status"]
           user_id: string
+        }[]
+      }
+      platform_overview: {
+        Args: never
+        Returns: {
+          bookings_today: number
+          enabled_features: string[]
+          max_users: number
+          name: string
+          org_id: string
+          paid_until: string
+          past_due: boolean
+          slug: string
+          status: Database["public"]["Enums"]["org_status"]
+          users_active: number
         }[]
       }
       quote_price: {
