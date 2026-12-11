@@ -66,7 +66,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
 | 024 | [[session-024-company-dashboard-and-reports\|Company dashboard and reports]] | [[reports-and-dashboards]] | 018, 020 | done |
-| 025 | [[session-025-platform-dashboard-and-audit-viewer\|Platform dashboard and audit log viewer]] | [[reports-and-dashboards]] | 024, 005 | planned |
+| 025 | [[session-025-platform-dashboard-and-audit-viewer\|Platform dashboard and audit log viewer]] | [[reports-and-dashboards]] | 024, 005 | done |
 
 ## M7 — Operations
 

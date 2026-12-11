@@ -13,6 +13,7 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 - [[memory]] — living summary (read first)
 - [[build-log]] — every build, newest at the bottom
 - [[issues]] — open bugs and risks
+- [[tech-debt]] — prioritised tech debt (milestone ends)
 - [[decisions]] — architecture and product decisions
 - [[schema]] — tables, RPCs, RLS matrix
 - [[roadmap]] — milestones and status

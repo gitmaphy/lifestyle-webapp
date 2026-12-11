@@ -370,3 +370,17 @@ updated: 2026-12-02
 - Commit: 6a8087f feat(reports) (local; push after Bryan's OK on who sees revenue)
 - Issues: opened [[issues#ISS-022]]
 - Follow-ups: payments report per method; platform dashboard (025)
+
+## 2026-12-11 06:30 — Platform dashboard and audit log viewer (session 025)
+- Feature: [[reports-and-dashboards]], [[audit-log]] · Session: [[2026-12-11-platform-dashboard-and-audit-viewer]] · Prompt: [[session-025-platform-dashboard-and-audit-viewer]]
+- Area(s): admin, console
+- Type: feat + schema
+- What changed: super-admin platform figures; audit log viewer for super admin (all) and club owner/admin (own club), names and typed text hidden ([[decisions#ADR-028]]); milestone [[tech-debt]] list
+- Files: supabase/migrations/20261211040000_platform_reports.sql, supabase/tests/026_platform_reports.test.sql, src/features/{audit,platform}/**, src/areas/admin/{AdminHomePage,AuditLogPage}.tsx, src/areas/console/settings/{AuditLogSettingsPage,ConsoleSettingsLayout}.tsx, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 RPCs; no new tables; see [[schema]]
+- Tests: pgTAP 13 new (615 total), Vitest 3 new (275 total), E2E audit filters + owner view with axe
+- Skills run: engineering:code-review, design:accessibility-review (axe + manual), engineering:tech-debt, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: d0d0b07 feat(platform) (pushed)
+- Issues: none new
+- Follow-ups: tech-debt phase 1 with session 026

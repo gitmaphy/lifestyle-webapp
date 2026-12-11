@@ -55,6 +55,6 @@ Studio-style table, filters, no PII in URL.
 - [[issues#ISS-005]]
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-11-platform-dashboard-and-audit-viewer]]
 
 ← [[session-024-company-dashboard-and-reports]] · [[session-plan]]

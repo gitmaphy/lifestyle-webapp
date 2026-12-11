@@ -148,6 +148,10 @@ updated: 2026-12-09
 - `payments` (org_id, booking_group_id = payment group root | membership_id, user_id null for walk-ins, amount numeric(12,2) > 0, currency, method, reference ≤ 80, recorded_by, created_at). `refunds` (org_id, payment_id, amount > 0, currency, reason 1–200, recorded_by). Both: no update ever, delete only when the company is gone, no truncate, audited. RLS select: owner/admin/staff, support visit, member's own (refunds follow their payment).
 - RPCs: `record_payment(amount, method, booking_id | membership_id, reference)` owner/admin/staff, active club, amount must equal what is owed; `record_refund(payment_id, amount, reason)` owner/admin, ≤ what is left; `get_payment_states(org_id, booking_ids[], membership_ids[])` → amount_due, paid, refunded, state (unpaid, part_paid, paid, refund_due, nothing_due); `get_payment_history(booking_id | membership_id)` staff/support only.
 
+## Platform and audit viewer (session 025)
+- `platform_overview()`: super admin (MFA) only; per company status, paid_until, past_due, users_active, max_users, enabled_features, bookings_today.
+- `get_audit_log(org?, entity?, action?, since?, until?, before_id?, limit ≤ 200)`: security invoker (audit_log RLS), newest first, keyset by id; before/after without names, contact details and typed text.
+
 ## Reports (session 024)
 - `report_today(org)`: today's bookings, open/used court hours, gym check-ins, active and ending memberships, unpaid reservations; money (owed, revenue today / 30 d / previous 30 d) null for front desk.
 - `report_courts(org, from, to)`: per court open hours, used hours (bookings + blocks inside opening hours), bookings, booked value (money: owner/admin/support).
