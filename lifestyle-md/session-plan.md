@@ -59,7 +59,7 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 |---|---|---|---|---|
 | 021 | [[session-021-coaches-and-lessons\|Coaches, availability and lesson booking]] | [[coaches-and-lessons]] | 013 | done |
 | 022 | [[session-022-sessions-and-waitlists\|Classes, open plays and waitlists]] | [[classes-and-open-plays]] | 013 | done |
-| 023 | [[session-023-club-feed\|Club feed and announcements]] | [[feed]] | 004 | planned |
+| 023 | [[session-023-club-feed\|Club feed and announcements]] | [[feed]] | 004 | done |
 
 ## M6 — Insight
 

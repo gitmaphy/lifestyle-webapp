@@ -830,6 +830,56 @@ test.describe('super admin companies', () => {
     await owner.context().close()
   })
 
+  test('feed: the owner posts with a photo and pins it; the member reads it safely', async ({
+    browser,
+  }) => {
+    const owner = await signedInPage(browser, 'e2e-owner@example.test', '/login')
+    await expect(owner).toHaveURL((url) => url.pathname === `/app/${slug}`)
+    await owner.goto(`/app/${slug}/feed`)
+    await expect(owner.getByRole('heading', { level: 1, name: 'Feed' })).toBeVisible()
+    await owner.getByRole('button', { name: 'New post' }).click()
+    const panel = owner.getByRole('dialog', { name: 'New post' })
+    await panel.getByLabel('Title (optional)').fill('Courts resurfaced')
+    await panel
+      .getByLabel('Message')
+      .fill(
+        'Courts 1 to 4 are ready.\n\nDetails at https://club.example/news <script>alert(1)</script>',
+      )
+    await panel.getByLabel('Photo (optional)').setInputFiles({
+      name: 'courts.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(TINY_PNG, 'base64'),
+    })
+    await expect(panel.getByLabel('Photo description')).toBeVisible()
+    await panel.getByRole('button', { name: 'Post' }).click()
+    await expect(panel.getByText('Describe the photo for people who can’t see it.')).toBeVisible()
+    await panel.getByLabel('Photo description').fill('Fresh blue courts')
+    await expectNoAxeViolations(owner)
+    await panel.getByRole('button', { name: 'Post' }).click()
+    await expect(panel).toBeHidden()
+    await owner.getByRole('button', { name: 'Pin Courts resurfaced' }).click()
+    await expect(owner.getByText('Pinned', { exact: true })).toBeVisible()
+    await expectNoAxeViolations(owner)
+    await owner.context().close()
+
+    const member = await signedInPage(browser, 'e2e-member@example.test', '/login')
+    await expect(member).toHaveURL((url) => url.pathname === `/c/${slug}`)
+    await member.goto(`/c/${slug}/book`)
+    await member.getByRole('link', { name: 'Feed' }).click()
+    const post = member.getByRole('article', { name: 'Courts resurfaced' })
+    await expect(post).toContainText('Courts 1 to 4 are ready.')
+    // Markup shows as text and never runs; the web address is a real link.
+    await expect(post).toContainText('<script>alert(1)</script>')
+    await expect(post.locator('script')).toHaveCount(0)
+    await expect(post.getByRole('link', { name: 'https://club.example/news' })).toHaveAttribute(
+      'href',
+      'https://club.example/news',
+    )
+    await expect(post.getByRole('img', { name: 'Fresh blue courts' })).toBeVisible()
+    await expectNoAxeViolations(member)
+    await member.context().close()
+  })
+
   test('support view opens the club console read-only and is recorded', async ({ page }) => {
     await signInSuperAdmin(page, '/admin/companies')
     const row = page.getByRole('row').filter({ hasText: slug })

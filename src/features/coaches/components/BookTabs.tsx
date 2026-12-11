@@ -1,16 +1,19 @@
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
+import { useFeed } from '@/features/feed/hooks'
 import { useSessions } from '@/features/sessions/hooks'
 import { useCoaches } from '../hooks'
 
 /**
- * Book · Coaches · Open plays tabs above the member booking pages. Coaches shows only when the
- * club has coaches, Open plays only when something is scheduled.
+ * Book · Coaches · Open plays · Feed tabs above the member booking pages. Coaches shows only when the
+ * club has coaches, Open plays only when something is scheduled, Feed only when there are posts.
  */
 export function BookTabs({ orgId, slug, today }: { orgId: string; slug: string; today: string }) {
   const coaches = useCoaches(orgId)
   const sessions = useSessions(orgId, today)
   const hasSessions = (sessions.data ?? []).some((s) => !s.cancelled)
+  const feed = useFeed(orgId)
+  const hasPosts = (feed.data ?? []).length > 0
   const hasCoaches = (coaches.data ?? []).some((c) => c.active)
   const tab = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -38,6 +41,13 @@ export function BookTabs({ orgId, slug, today }: { orgId: string; slug: string; 
           <li>
             <NavLink to={`/c/${slug}/open-plays`} className={tab}>
               Open plays
+            </NavLink>
+          </li>
+        ) : null}
+        {hasPosts ? (
+          <li>
+            <NavLink to={`/c/${slug}/feed`} className={tab}>
+              Feed
             </NavLink>
           </li>
         ) : null}

@@ -2,11 +2,11 @@
 type: feature
 feature: feed
 area: [console, member]
-status: planned
+status: in-progress
 milestone: M5
-tags: [feature/feed, status/planned]
+tags: [feature/feed, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 # feed
 
@@ -14,12 +14,14 @@ updated: 2026-12-03
 Company posts and announcements (Feed tab).
 
 ## Scope
-- [ ] Create post (sanitised rich text, image)
-- [ ] Member feed
-- [ ] Pin / archive
+- [x] Create / edit post (plain text with links, photo with description)
+- [x] Member feed (pinned first)
+- [x] Pin / archive (never deleted)
+- [ ] Clean up removed photos in storage
 
 ## Routes / screens
-_TBD when planned._
+- Console `/app/:orgSlug/feed`
+- Member `/c/:orgSlug/feed` (Feed tab)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -28,13 +30,13 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- none yet
+- Who can post: defaults approved by Bryan ("approve them all", 2026-12-11)
 
 ## Sessions
 ### Planned session prompts
 - [[session-023-club-feed]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-11-club-feed]] (session 023)
 
 Back to [[Home]] · [[roadmap]]

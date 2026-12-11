@@ -342,3 +342,17 @@ updated: 2026-12-02
 - Commit: 83c9c9f feat(sessions): classes and open plays (local; push after Bryan's OK on the defaults)
 - Issues: opened [[issues#ISS-021]]
 - Follow-ups: session payments; sessions in My bookings; edit a session
+
+## 2026-12-11 03:40 — Club feed and announcements (session 023)
+- Feature: [[feed]] · Session: [[2026-12-11-club-feed]] · Prompt: [[session-023-club-feed]]
+- Area(s): console, member
+- Type: feat + schema
+- What changed: feed posts (plain text + photo), staff roles post, owner/admin pin, archive never deletes ([[decisions#ADR-026]]); console Feed; member Feed tab
+- Files: supabase/migrations/20261211020000_feed.sql, supabase/tests/024_feed.test.sql, src/features/feed/**, src/areas/console/feed/**, src/areas/member/feed/**, src/features/coaches/components/BookTabs.tsx, src/app/**, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 3 RPCs, 1 private + 1 public helper, 1 bucket, 3 storage policies; see [[schema]]
+- Tests: pgTAP 16 new (583 total), Vitest 3 new (265 total), E2E post → member reads it, markup stays text, with axe
+- Skills run: engineering:code-review, design:accessibility-review (via axe + manual), design:ux-copy (manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 46a05f5 feat(feed) (local; push after Bryan's OK on who can post)
+- Issues: none new
+- Follow-ups: delete removed photos from storage
