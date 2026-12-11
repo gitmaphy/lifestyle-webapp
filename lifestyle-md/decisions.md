@@ -7,6 +7,12 @@ updated: 2026-12-03
 # Decisions
 > Short ADR-style entries. Template: [[tpl-decision]].
 
+## ADR-030
+**2026-12-11 — Platform subscriptions: plans, hand-recorded payments, reminders, optional auto-suspend**
+- Context: session 027; Bryan said "ok" to the four defaults ([[issues#ISS-005]]).
+- Decision: platform-global `platform_plans` (price, currency, monthly / every 3 months / yearly); one plan per company (`organizations.platform_plan_id`). Only the super admin records payments, through `admin_record_platform_payment`: the amount and currency come from the plan in the database, the company row is locked, and paid_until moves one cycle from the day after the old paid_until (or from the payment day when never paid). `platform_payments` are immutable and audited. A daily pg_cron job (09:00 Manila) sends owners/admins an in-app reminder 7 days before, 1 day before, on the due day and the day after (ids + due date only), and suspends overdue companies after the grace period only when the super admin turns auto-suspend on (off by default, grace 7 days). Suspension never deletes. Owners/admins see a console banner from 7 days before via `get_my_subscription`.
+- Consequences: no online payment and no email until a provider is chosen ([[issues#ISS-001]], [[issues#ISS-008]]); a wrong payment is corrected by setting paid_until in the company's Edit panel (both changes in the audit log); plans are never deleted, only made unavailable.
+
 ## ADR-001
 **2026-12-02 — Single multi-tenant deployment, `org_id` everywhere**
 - Context: many clubs on one platform, managed by a super admin.

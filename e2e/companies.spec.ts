@@ -1031,6 +1031,35 @@ test.describe('super admin companies', () => {
     await page.getByRole('menuitemradio', { name: 'Light' }).click()
   })
 
+  test('subscriptions: create a plan, give it to the company, record a payment', async ({
+    page,
+  }) => {
+    await signInSuperAdmin(page, '/admin/subscriptions')
+    await expect(page.getByRole('heading', { level: 1, name: 'Subscriptions' })).toBeVisible()
+
+    const planName = `E2E plan ${String(Date.now())}`
+    await page.getByRole('button', { name: 'New plan' }).click()
+    const planPanel = page.getByRole('dialog', { name: 'New plan' })
+    await planPanel.getByLabel('Name').fill(planName)
+    await planPanel.getByLabel('Price').fill('1500')
+    await planPanel.getByRole('button', { name: 'Create plan' }).click()
+    await expect(page.getByText('Plan created')).toBeVisible()
+
+    await page.getByRole('button', { name: `Billing for ${name}` }).click()
+    const billing = page.getByRole('dialog', { name: `Billing for ${name}` })
+    await billing
+      .getByLabel(`Plan for ${name}`)
+      .selectOption({ label: `${planName} · ₱1,500.00 / month` })
+    await billing.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByText('Plan saved')).toBeVisible()
+    await expect(billing.getByText(/Amount: ₱1,500\.00/)).toBeVisible()
+    await billing.getByLabel('Reference').fill('E2E-REF')
+    await billing.getByRole('button', { name: 'Record payment' }).click()
+    await expect(page.getByText(/Payment recorded\. Paid until/)).toBeVisible()
+    await expect(billing.getByText(/E2E-REF/)).toBeVisible()
+    await expectNoAxeViolations(page)
+  })
+
   test('the companies list works on a 360px phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 })
     await signInSuperAdmin(page, '/admin/companies')

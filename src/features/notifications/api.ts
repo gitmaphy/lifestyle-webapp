@@ -8,6 +8,7 @@ export type NotificationKind =
   | 'membership_expiring'
   | 'waitlist_promoted'
   | 'session_cancelled'
+  | 'subscription_due'
 
 export type AppNotification = {
   id: string
@@ -25,6 +26,9 @@ export type AppNotification = {
   /** Membership reminders only: the plan and its last day (yyyy-MM-dd). */
   planName: string | null
   endsOn: string | null
+  /** Subscription reminders only: the due date (yyyy-MM-dd) and days left when sent. */
+  dueOn: string | null
+  daysLeft: number | null
 }
 
 export async function getMyNotifications(orgId: string): Promise<AppNotification[]> {
@@ -49,6 +53,8 @@ export async function getMyNotifications(orgId: string): Promise<AppNotification
       byStaff: row.by_staff,
       planName: text(row.plan_name),
       endsOn: text(row.ends_on),
+      dueOn: text(row.due_on),
+      daysLeft: typeof row.days_left === 'number' ? row.days_left : null,
     }
   })
 }

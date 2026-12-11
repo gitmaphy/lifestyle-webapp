@@ -188,3 +188,13 @@ Platform-global (no `org_id`, super admin only): [[decisions#ADR-029]].
 - Service-role RPCs (Edge Functions only): `service_backup_secret`, `service_backup_settings`, `service_backup_users` (ids + emails), `service_backup_run_start/finish`, `service_oauth_state_save/take`, `service_drive_connected`, `service_drive_folder`.
 - Cron `backup-tick` every 15 min → `private.backup_tick()` (closes runs stuck > 30 min; posts to `run_url` with `x-backup-secret` when due, slot from `private.backup_latest_slot`).
 - Edge Functions: `backup-export` (JWT), `google-drive-connect` (JWT), `backup-run` (cron secret), `google-drive-callback` (one-time state).
+
+## Platform subscriptions (session 027)
+[[decisions#ADR-030]]. Platform-global tables (no `org_id`) except payments.
+- `platform_plans`: name (unique, any case), description, `price numeric(12,2)` ≥ 0, `currency`, `billing_cycle` enum monthly/quarterly/annual, `active`. RLS select super admin only. Audited.
+- `organizations.platform_plan_id` → `platform_plans` (restrict).
+- `platform_billing_settings` (one row): `auto_suspend` (false), `grace_days` (7, 0–90). RLS select super admin. Audited.
+- `platform_payments`: org_id (cascade only if the company is deleted by the DB owner), plan_id, amount, currency, `method` enum (bank_transfer, cash, e_wallet, card, other), reference, paid_on, period_from/to. Immutable (`private.money_rows_are_immutable`), audited. RLS select: super admin, or owner/admin of that company.
+- `notifications` + `due_on date`, `days_left smallint`; kind `subscription_due`; one per person, company, due date and step (unique index).
+- RPCs (super admin, MFA): `admin_upsert_platform_plan`, `admin_set_company_plan`, `admin_record_platform_payment` (returns new paid_until), `admin_save_billing_settings`, `admin_billing_overview`. Owner/admin: `get_my_subscription(org_id)`. `get_my_notifications` replaced (adds due_on, days_left; subscription rows only while still owner/admin).
+- Cron `platform-billing-tick` daily 01:00 UTC → `private.platform_billing_tick()` (reminders at 7, 1, 0, −1 days; auto-suspend when on).

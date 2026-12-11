@@ -26,6 +26,7 @@ updated: 2026-12-09
 ### ISS-005
 - **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - How companies pay the platform (plans, limits) and whether support impersonation with write access is needed.
+- **Partly resolved 2026-12-11** (Bryan "ok"): subscriptions built in session 027 ([[decisions#ADR-030]]): plans, hand-recorded payments, reminders, optional auto-suspend. Still open: plan limits (courts, users per plan) and write impersonation.
 ### ISS-006
 - **Type:** question · **Severity:** medium · **Feature:** [[memberships]]
 - Plan types (monthly, annual, punch card, day pass) and entitlements (free court hours, class credits).

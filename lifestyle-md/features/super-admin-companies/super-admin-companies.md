@@ -50,3 +50,7 @@ _Define with `testing-strategy` before building._
 - [[2026-12-09-company-users-and-support]] (session 007, done)
 
 Back to [[Home]] · [[roadmap]]
+
+## Session 027 — Platform subscriptions (done 2026-12-11)
+- Route `/admin/subscriptions`; tables `platform_plans`, `platform_payments`, `platform_billing_settings`; console banner for owners/admins. See [[2026-12-11-platform-subscriptions]] and [[decisions#ADR-030]].
+- Quick member/staff links per company on `/admin/companies`.

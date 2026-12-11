@@ -919,6 +919,8 @@ export type Database = {
           booking_id: string | null
           club_session_id: string | null
           created_at: string
+          days_left: number | null
+          due_on: string | null
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
           membership_id: string | null
@@ -931,6 +933,8 @@ export type Database = {
           booking_id?: string | null
           club_session_id?: string | null
           created_at?: string
+          days_left?: number | null
+          due_on?: string | null
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
           membership_id?: string | null
@@ -943,6 +947,8 @@ export type Database = {
           booking_id?: string | null
           club_session_id?: string | null
           created_at?: string
+          days_left?: number | null
+          due_on?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
           membership_id?: string | null
@@ -1158,6 +1164,7 @@ export type Database = {
           max_users: number | null
           name: string
           paid_until: string | null
+          platform_plan_id: string | null
           seat_version: number
           slug: string
           status: Database["public"]["Enums"]["org_status"]
@@ -1171,6 +1178,7 @@ export type Database = {
           max_users?: number | null
           name: string
           paid_until?: string | null
+          platform_plan_id?: string | null
           seat_version?: number
           slug: string
           status?: Database["public"]["Enums"]["org_status"]
@@ -1184,13 +1192,22 @@ export type Database = {
           max_users?: number | null
           name?: string
           paid_until?: string | null
+          platform_plan_id?: string | null
           seat_version?: number
           slug?: string
           status?: Database["public"]["Enums"]["org_status"]
           timezone?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "organizations_platform_plan_id_fkey"
+            columns: ["platform_plan_id"]
+            isOneToOne: false
+            referencedRelation: "platform_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -1268,6 +1285,123 @@ export type Database = {
         Update: {
           created_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      platform_billing_settings: {
+        Row: {
+          auto_suspend: boolean
+          grace_days: number
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          auto_suspend?: boolean
+          grace_days?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          auto_suspend?: boolean
+          grace_days?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          method: Database["public"]["Enums"]["platform_payment_method"]
+          org_id: string
+          paid_on: string
+          period_from: string
+          period_to: string
+          plan_id: string
+          recorded_by: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency: string
+          id?: string
+          method: Database["public"]["Enums"]["platform_payment_method"]
+          org_id: string
+          paid_on: string
+          period_from: string
+          period_to: string
+          plan_id: string
+          recorded_by: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          method?: Database["public"]["Enums"]["platform_payment_method"]
+          org_id?: string
+          paid_on?: string
+          period_from?: string
+          period_to?: string
+          plan_id?: string
+          recorded_by?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_payments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_payments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "platform_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_plans: {
+        Row: {
+          active: boolean
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          name: string
+          price: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          billing_cycle?: Database["public"]["Enums"]["billing_cycle"]
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name: string
+          price: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          billing_cycle?: Database["public"]["Enums"]["billing_cycle"]
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name?: string
+          price?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1554,6 +1688,23 @@ export type Database = {
         Returns: undefined
       }
       admin_backup_check: { Args: never; Returns: undefined }
+      admin_billing_overview: {
+        Args: never
+        Returns: {
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          currency: string
+          days_left: number
+          last_paid_on: string
+          name: string
+          org_id: string
+          paid_until: string
+          plan_id: string
+          plan_name: string
+          price: number
+          slug: string
+          status: Database["public"]["Enums"]["org_status"]
+        }[]
+      }
       admin_check_can_add_org_member: {
         Args: { p_org_id: string }
         Returns: undefined
@@ -1596,6 +1747,15 @@ export type Database = {
         }[]
       }
       admin_list_timezones: { Args: never; Returns: string[] }
+      admin_record_platform_payment: {
+        Args: {
+          p_method: Database["public"]["Enums"]["platform_payment_method"]
+          p_org_id: string
+          p_paid_on: string
+          p_reference: string
+        }
+        Returns: string
+      }
       admin_save_backup_schedule: {
         Args: {
           p_enabled: boolean
@@ -1609,6 +1769,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_save_billing_settings: {
+        Args: { p_auto_suspend: boolean; p_grace_days: number }
+        Returns: undefined
+      }
       admin_save_drive_settings: {
         Args: {
           p_client_id: string
@@ -1619,6 +1783,10 @@ export type Database = {
       }
       admin_set_backup_secret: {
         Args: { p_name: string; p_value: string }
+        Returns: undefined
+      }
+      admin_set_company_plan: {
+        Args: { p_org_id: string; p_plan_id?: string }
         Returns: undefined
       }
       admin_set_max_users: {
@@ -1662,6 +1830,18 @@ export type Database = {
           p_org_id: string
           p_slug: string
           p_timezone: string
+        }
+        Returns: string
+      }
+      admin_upsert_platform_plan: {
+        Args: {
+          p_active: boolean
+          p_billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          p_currency: string
+          p_description: string
+          p_id?: string
+          p_name: string
+          p_price: number
         }
         Returns: string
       }
@@ -1872,6 +2052,8 @@ export type Database = {
         Returns: {
           by_staff: boolean
           created_at: string
+          days_left: number
+          due_on: string
           ends_at: string
           ends_on: string
           id: string
@@ -1882,6 +2064,17 @@ export type Database = {
           resource_name: string
           slot_count: number
           starts_at: string
+        }[]
+      }
+      get_my_subscription: {
+        Args: { p_org_id: string }
+        Returns: {
+          billing_cycle: Database["public"]["Enums"]["billing_cycle"]
+          currency: string
+          days_left: number
+          paid_until: string
+          plan_name: string
+          price: number
         }[]
       }
       get_payment_history: {
@@ -2375,6 +2568,7 @@ export type Database = {
     }
     Enums: {
       attendee_status: "joined" | "waitlisted" | "cancelled"
+      billing_cycle: "monthly" | "quarterly" | "annual"
       booking_status: "pending" | "confirmed" | "cancelled" | "expired"
       club_session_kind: "class" | "clinic" | "open_play"
       entitlement_kind: "hours" | "visit"
@@ -2388,10 +2582,17 @@ export type Database = {
         | "membership_expiring"
         | "waitlist_promoted"
         | "session_cancelled"
+        | "subscription_due"
       org_member_status: "active" | "inactive"
       org_role: "owner" | "admin" | "staff" | "coach" | "member"
       org_status: "active" | "suspended" | "archived"
       payment_method: "cash" | "card" | "ewallet" | "bank_transfer"
+      platform_payment_method:
+        | "bank_transfer"
+        | "cash"
+        | "e_wallet"
+        | "card"
+        | "other"
       price_audience: "member" | "non_member"
     }
     CompositeTypes: {
@@ -2521,6 +2722,7 @@ export const Constants = {
   public: {
     Enums: {
       attendee_status: ["joined", "waitlisted", "cancelled"],
+      billing_cycle: ["monthly", "quarterly", "annual"],
       booking_status: ["pending", "confirmed", "cancelled", "expired"],
       club_session_kind: ["class", "clinic", "open_play"],
       entitlement_kind: ["hours", "visit"],
@@ -2534,11 +2736,19 @@ export const Constants = {
         "membership_expiring",
         "waitlist_promoted",
         "session_cancelled",
+        "subscription_due",
       ],
       org_member_status: ["active", "inactive"],
       org_role: ["owner", "admin", "staff", "coach", "member"],
       org_status: ["active", "suspended", "archived"],
       payment_method: ["cash", "card", "ewallet", "bank_transfer"],
+      platform_payment_method: [
+        "bank_transfer",
+        "cash",
+        "e_wallet",
+        "card",
+        "other",
+      ],
       price_audience: ["member", "non_member"],
     },
   },

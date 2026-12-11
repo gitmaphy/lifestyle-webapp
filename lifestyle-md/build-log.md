@@ -412,3 +412,18 @@ updated: 2026-12-02
 - Commit: see git log (pushed on feat/backups, PR 12)
 - Issues: platform subscriptions questions asked (plans, recording payments, due reminders, auto-suspend) → [[issues#ISS-005]]
 - Follow-ups: subscriptions session after Bryan's answers
+
+## 2026-12-11 17:30 — Platform subscriptions (session 027)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-11-platform-subscriptions]]
+- Area(s): admin, console, shared
+- Type: feat + schema
+- What changed: platform plans; one plan per company; super admin records payments (plan price from the DB, paid until + one cycle, immutable); reminders to owners/admins 7/1/0/−1 days + console banner; overdue list with Suspend/Reactivate; auto-suspend switch (off, grace 7) ([[decisions#ADR-030]])
+- Files: supabase/migrations/20261211060000_platform_subscriptions.sql, supabase/tests/028_platform_subscriptions.test.sql, supabase/tests/015_notifications.test.sql, src/features/subscriptions/**, src/areas/admin/SubscriptionsPage.tsx (+ test), src/features/notifications/**, src/app/shell/{layouts,nav}.ts(x), src/app/routes.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 3 tables, 2 enums, 2 columns on notifications + 1 on organizations, 6 RPCs, 1 private job, 1 cron job, `get_my_notifications` replaced; see [[schema]]
+- Tests: pgTAP 29 new, Vitest 6 new, E2E plan → payment with axe
+- Skills run: code-review (manual checklist: tenancy, money from DB, immutability, RLS), accessibility-review (labels, status text + icon, banner role=status, axe), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (old notifications column test, E2E cleanup FK, audit count scope; one axe mid-animation flake) → fixed → pass (10/10)
+- Commit: see git log on feat/platform-subscriptions (pushed)
+- Issues: [[issues#ISS-005]] partly resolved
+- Follow-ups: plan limits; email reminders after ISS-008; online payment after ISS-001
+

@@ -7,6 +7,7 @@ import {
   CalendarX2,
   MoveRight,
   UserCheck,
+  Receipt,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -34,6 +35,8 @@ function KindIcon({ kind }: { kind: NotificationKind }) {
       return <UserCheck aria-hidden="true" className={cls} />
     case 'session_cancelled':
       return <CalendarX2 aria-hidden="true" className={cls} />
+    case 'subscription_due':
+      return <Receipt aria-hidden="true" className={cls} />
   }
 }
 
@@ -88,6 +91,8 @@ export function NotificationsBell({
 
   function open(n: AppNotification) {
     if (!n.read) markRead.mutate([n.id])
+    // Subscription reminders have no page of their own; the console banner says the same.
+    if (n.kind === 'subscription_due') return
     const isSession = n.kind === 'waitlist_promoted' || n.kind === 'session_cancelled'
     void navigate(
       n.kind === 'membership_expiring' && membershipHref

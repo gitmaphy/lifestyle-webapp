@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ClipboardList,
   DatabaseBackup,
+  Receipt,
   Building2,
   Dumbbell,
   Home,
@@ -32,6 +33,7 @@ export function adminNav(): NavItem[] {
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/admin/companies', label: 'Companies', icon: Building2 },
     { to: '/admin/audit-log', label: 'Audit log', icon: ClipboardList },
+    { to: '/admin/subscriptions', label: 'Subscriptions', icon: Receipt },
     { to: '/admin/backups', label: 'Backups', icon: DatabaseBackup },
   ]
 }

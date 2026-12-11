@@ -15,6 +15,8 @@ const base: AppNotification = {
   byStaff: false,
   planName: null,
   endsOn: null,
+  dueOn: null,
+  daysLeft: null,
 }
 
 describe('notificationText', () => {
@@ -47,6 +49,18 @@ describe('notificationText', () => {
       title: 'Your membership ends soon',
       body: 'Annual ends on Thu, Dec 17. Ask the club to renew it.',
     })
+  })
+})
+
+describe('subscription reminders', () => {
+  it('say when the platform payment is due, or that it is overdue', () => {
+    const sub = { ...base, kind: 'subscription_due' as const, dueOn: '2026-12-17' }
+    expect(notificationText({ ...sub, daysLeft: 7 }, tz)).toEqual({
+      title: 'Platform payment due soon',
+      body: 'The club’s subscription is due on Thu, Dec 17.',
+    })
+    expect(notificationText({ ...sub, daysLeft: 0 }, tz).title).toBe('Platform payment due today')
+    expect(notificationText({ ...sub, daysLeft: -1 }, tz).title).toBe('Platform payment overdue')
   })
 })
 

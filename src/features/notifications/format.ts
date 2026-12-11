@@ -32,6 +32,19 @@ export function notificationText(
       return { title: 'You’re in: a place opened up', body: `${n.courtName}, ${when}` }
     case 'session_cancelled':
       return { title: 'The club cancelled a session', body: `${n.courtName}, ${when}` }
+    case 'subscription_due': {
+      const due = n.dueOn ? format(parseISO(n.dueOn), 'EEE, MMM d') : 'soon'
+      const days = n.daysLeft ?? 0
+      if (days < 0)
+        return {
+          title: 'Platform payment overdue',
+          body: `The club’s subscription was due on ${due}. Please pay to keep the club open.`,
+        }
+      return {
+        title: days === 0 ? 'Platform payment due today' : 'Platform payment due soon',
+        body: `The club’s subscription is due on ${due}.`,
+      }
+    }
     case 'booking_reminder':
       return {
         title: `Starts at ${formatInTimeZone(n.start, timeZone, 'h:mm a')}`,

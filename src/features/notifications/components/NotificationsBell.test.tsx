@@ -57,6 +57,8 @@ function note(id: string, extra: Partial<AppNotification> = {}): AppNotification
     byStaff: false,
     planName: null,
     endsOn: null,
+    dueOn: null,
+    daysLeft: null,
     ...extra,
   }
 }

@@ -45,6 +45,23 @@ vi.mock('@/features/payments/api', async (importOriginal) => {
   }
 })
 
+// Platform subscription (console banner for owners/admins): none by default; tests override.
+vi.mock('@/features/subscriptions/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/subscriptions/api')>()
+  return {
+    ...actual,
+    getMySubscription: vi.fn(() => Promise.resolve(null)),
+    listPlans: vi.fn(() => Promise.resolve([])),
+    getBillingOverview: vi.fn(() => Promise.resolve([])),
+    getBillingSettings: vi.fn(() => Promise.resolve({ autoSuspend: false, graceDays: 7 })),
+    listPayments: vi.fn(() => Promise.resolve([])),
+    upsertPlan: vi.fn(),
+    setCompanyPlan: vi.fn(),
+    recordPayment: vi.fn(),
+    saveBillingSettings: vi.fn(),
+  }
+})
+
 // jsdom lacks these browser APIs, which cmdk and Radix use for layout.
 class ResizeObserverStub {
   observe() {

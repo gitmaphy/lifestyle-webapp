@@ -4,6 +4,7 @@ import { useCurrentOrg } from '@/features/auth/current-org'
 import { useMyOrgs } from '@/features/auth/hooks'
 import { orgHomePath } from '@/features/auth/routing'
 import { NotificationsBell } from '@/features/notifications/components/NotificationsBell'
+import { SubscriptionBanner } from '@/features/subscriptions/components/SubscriptionBanner'
 import { BrandScope } from '@/features/org-settings/BrandScope'
 import { useOrgSettings } from '@/features/org-settings/hooks'
 import { facilityTypeName, useFacilityTypes } from '@/features/facility-types/hooks'
@@ -37,6 +38,12 @@ export function OrgConsoleLayout() {
         )}
         orgName={org.name}
         orgOptions={options}
+        banner={
+          <SubscriptionBanner
+            orgId={org.orgId}
+            enabled={org.role === 'owner' || org.role === 'admin'}
+          />
+        }
         notifications={
           <NotificationsBell
             orgId={org.orgId}

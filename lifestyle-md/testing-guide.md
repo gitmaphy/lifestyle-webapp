@@ -5,7 +5,7 @@ tags: [type/runbook, area/shared]
 created: 2026-12-11
 updated: 2026-12-11
 ---
-# Local testing guide (sessions 001–026)
+# Local testing guide (sessions 001–027)
 How to run the whole app on your PC and test every feature by role. Everything here is **local test data only**. See also [[deploy-checklist]].
 
 ## 1. Run it locally (Windows, PowerShell)
@@ -57,6 +57,8 @@ Tick each line. ✗ = should be refused or hidden.
 - [ ] **Company users** (Companies → Club A → Users): add `e2e-owner@example.test` as **admin**, `e2e-coach@example.test` as **coach**, `e2e-member@example.test` as **member**. Change a role, remove and restore a person. In Club C (max 3) add until the limit → the 4th is refused. A brand-new email gets an invite in Mailpit. (007, ADR-005)
 - [ ] **Support view** (Companies → a club → Support view): give a reason → opens the club console **read-only**; the visit shows in the audit log. (007)
 - [ ] **Audit log** `/admin/audit-log`: filter by company, "what changed" and action; open a row's details; no names or typed text are shown. (005, 025)
+- [ ] **Subscriptions** `/admin/subscriptions`: create a plan (e.g. Basic, ₱1,500 monthly); open Billing for Club A, choose the plan, record a payment → "Paid until" moves one month; the payment shows in history and can't be edited. In Club A's Edit panel set Paid until to 3 days from today → Club A shows "Due in 3 days" and owner-a sees a yellow banner in the console; set it to the past → "overdue", a Suspend button appears. Turn on "Suspend automatically" with grace 0 to let the daily 09:00 job suspend overdue companies. (027)
+- [ ] **Links** on `/admin/companies`: copy the member and staff console links for a club. (027)
 - [ ] **Backups** `/admin/backups`: set a passphrase (12+ characters); download Club A only and all companies; History shows both as Done. Drive buttons stay disabled until Google Drive is set up (needs your Google Cloud OAuth client; optional locally). (026)
 - [ ] **Theme:** top bar → Theme → Dark / Light / System; survives reload. (004)
 - [ ] ✗ Sign in as `owner-a` and open `/admin` → refused.
@@ -78,6 +80,7 @@ Set Club A up in this order:
 - [ ] **Check-in** (gym on, needs a member with a gym plan): find the member, check in; a second check-in the same day is refused with a reason. (020)
 - [ ] **Dashboard** (console home) and **Reports**: today's figures, court use, money taken; change the range; export CSV; print. (024)
 - [ ] **Settings → Audit log:** only Club A's changes. (025)
+- [ ] **Subscription banner:** when the platform payment is due within 7 days or overdue, a banner shows at the top of the console (owner/admin only; front desk doesn't see it). (027)
 - [ ] **Notifications bell:** shows booking changes live. (015)
 - [ ] ✗ No Backups, Companies or other clubs anywhere.
 

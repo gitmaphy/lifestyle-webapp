@@ -22,3 +22,4 @@ updated: 2026-12-03
 
 ## M7 — Operations
 - [x] [[backups]] (session 026, free plans only)
+- [x] Platform subscriptions (session 027, [[super-admin-companies]]): plans, payments, reminders, auto-suspend switch
