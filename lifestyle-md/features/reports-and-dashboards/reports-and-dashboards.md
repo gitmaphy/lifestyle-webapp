@@ -31,7 +31,7 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- Who sees revenue: defaults waiting for Bryan's OK ([[2026-12-11-company-dashboard-and-reports]])
+- Who sees revenue: defaults taken as approved when Bryan said "please proceed to next session" (2026-12-11)
 
 ## Sessions
 ### Planned session prompts
