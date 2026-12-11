@@ -7,6 +7,12 @@ updated: 2026-12-03
 # Decisions
 > Short ADR-style entries. Template: [[tpl-decision]].
 
+## ADR-030
+**2026-12-11 — Platform subscriptions: plans, hand-recorded payments, reminders, optional auto-suspend**
+- Context: session 027; Bryan said "ok" to the four defaults ([[issues#ISS-005]]).
+- Decision: platform-global `platform_plans` (price, currency, monthly / every 3 months / yearly); one plan per company (`organizations.platform_plan_id`). Only the super admin records payments, through `admin_record_platform_payment`: the amount and currency come from the plan in the database, the company row is locked, and paid_until moves one cycle from the day after the old paid_until (or from the payment day when never paid). `platform_payments` are immutable and audited. A daily pg_cron job (09:00 Manila) sends owners/admins an in-app reminder 7 days before, 1 day before, on the due day and the day after (ids + due date only), and suspends overdue companies after the grace period only when the super admin turns auto-suspend on (off by default, grace 7 days). Suspension never deletes. Owners/admins see a console banner from 7 days before via `get_my_subscription`.
+- Consequences: no online payment and no email until a provider is chosen ([[issues#ISS-001]], [[issues#ISS-008]]); a wrong payment is corrected by setting paid_until in the company's Edit panel (both changes in the audit log); plans are never deleted, only made unavailable.
+
 ## ADR-001
 **2026-12-02 — Single multi-tenant deployment, `org_id` everywhere**
 - Context: many clubs on one platform, managed by a super admin.
@@ -35,7 +41,7 @@ updated: 2026-12-03
 ## ADR-006
 **2026-12-03 — Toolchain versions and local ports**
 - Context: CLAUDE.md fixes React 18; several current packages need React 19 or cap their peers.
-- Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx.
+- Decision: React 18.3.1 + React Router 7.18.7 (v8 needs React 19), TypeScript 5.9.3 (typescript-eslint needs < 6.1), ESLint 9.39.5 (jsx-a11y supports up to 9), Vite 8, Vitest 5, Tailwind v4 (`@tailwindcss/vite`), Zod 4, eslint-plugin-react-hooks 5.2.0 (v7 pulls a broken Babel release). All versions pinned exactly. Local Supabase on ports 573xx because other local projects hold the defaults and Windows reserves most of 58xxx. Update 2026-12-10: moved to 564xx after Windows reserved 57253–57452.
 - Consequence: plan React 19 + Router 8 as one upgrade later ([[issues#ISS-011]]).
 
 ## ADR-008
@@ -105,3 +111,69 @@ updated: 2026-12-03
 - Context: session 014. Front desk books for members and people without accounts, and moves bookings.
 - Decision: `booking_groups` holds either a member (`user_id`) or a walk-in (`guest_name`, 1–80 chars), never both. Only owner/admin/staff can book for others. Walk-ins pay the non-member price from `quote_price` and skip the member daily limit; every other rule applies [Confirm [[issues#ISS-018]]]. Names appear only in staff RPCs (`staff_get_booking_day`). Moving runs `cancel_booking` + `create_booking_group` in one transaction, so a failed move leaves the original booking. No drag to move.
 - Consequence: no personal data beyond a name for walk-ins (RA 10173). The price is recomputed on move; payments (018) will need to carry a payment over to the new booking.
+
+## ADR-019
+**2026-12-10 — Notifications hold ids only; text is built at read time**
+- Context: session 015. Notifications must never leak personal data (CLAUDE.md §7.2) and must disappear with the booking's access (feature off, member removed).
+- Decision: `notifications` stores kind + booking/group ids. `get_my_notifications` runs as the caller and joins bookings and courts through RLS. Rows are written only by triggers and definer functions; one per reservation; a staff move writes one "moved" row. Reminders come from a pg_cron job (every 5 min, 2 hours ahead [Confirm [[issues#ISS-019]]]), idempotent via a unique index. Live updates use a payload-free private broadcast per person. Email/SMS will read the same rows through a `Notifier` adapter.
+- Consequence: no stale personal data in notifications; changing wording needs no migration. Retention to decide with [[issues#ISS-013]].
+
+## ADR-020
+**2026-12-10 — Memberships: one at a time per person, changes only through owner/admin RPCs, member price needs one**
+- Context: session 016. Bryan approved the [[issues#ISS-006]] defaults.
+- Decision: plans have a fixed type (monthly, annual, day pass, punch card) and list the sports they include with free hours a month. A person has at most one membership on any date (exclusion constraint); renewing starts the day after. Freeze applies to running monthly/annual memberships; unfreezing adds the frozen days to the end and moves later memberships. The price and currency are copied onto each membership. Only an active, running, unfrozen membership with visits left gives the member court price; staff consoles show the member price as the "from" price.
+- Consequences: clubs must sell memberships before members see member prices. Payments, proration and refunds come in session 018; free-hour use in session 017.
+
+## ADR-021
+**2026-12-10 — Free hours and punch-card visits are used inside the booking transaction**
+- Context: session 017; Bryan approved the six defaults.
+- Decision: a usage ledger (`entitlement_usage`) rather than counters, so give-backs are a `released_at` and history stays. `create_booking_group` calls `private.apply_entitlements` for each slot after insert; it locks the membership row so concurrent bookings (member and front desk) can't use the same minutes, takes free minutes off at the slot's own price, and the reservation total is what is charged. A status trigger gives back on a cancel before the cut-off, a club move or an expired hold; late cancels keep usage. Free hours are per sport per club month (booking's month); a punch card uses one visit per reservation per club day.
+- Consequences: grid and Review show prices before free hours (Review says so); refunds and payments in 018.
+
+## ADR-022
+**2026-12-10 — Pay at the club: immutable payments, amount owed worked out by the database**
+- Context: session 018; Bryan approved the six defaults (pay at the club only, full amount, refunds ≤ paid, immutable rows).
+- Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
+- Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
+
+## ADR-029
+**2026-12-11 — Backups: encrypted data-only files, super admin only, Drive via the app's own OAuth client, schedule by pg_cron**
+- Context: session 026; Supabase Free has no downloadable backups or PITR (CLAUDE.md §7.7). Bryan's answers (2026-12-11): passphrase yes, super admin only, daily 03:00 Asia/Manila keep 14, data only.
+- Decision: Edge Function `backup-export` checks the caller with their own JWT (`admin_backup_check`, MFA through `is_super_admin()`) before the service role reads anything; it pages through every public table (company backups filter by `org_id`) plus sign-in ids/emails (no password hashes) into one JSON document with a manifest, gzips it and encrypts it with AES-256-GCM (PBKDF2-SHA-256, 600k iterations). The passphrase, Google client secret, refresh token and cron secret live in **Vault**; the page can only replace them. Google Drive uses the `drive.file` scope (the app sees only what it created), OAuth code flow with one-time state + PKCE, return address checked against `ALLOWED_ORIGINS`. pg_cron runs `private.backup_tick()` every 15 minutes; when a slot (daily/weekly at a time in a chosen time zone) has no scheduled run, pg_net posts to `backup-run` with the cron secret; runs stuck for 30 minutes are marked failed. Drive keeps the newest N files per folder; older ones go to the Drive trash. Restore is never from the app: `scripts/restore-backup.mjs` writes a one-transaction `restore.sql` for a fresh staging project first.
+- Consequences: a lost passphrase means unreadable backups; changing it leaves old files on the old one. The whole backup is built in memory, fine for v1 sizes but must move to streaming per table if a backup nears the Edge Function memory limit ([[tech-debt]]). "Use an existing Drive folder" means one the app created (scope limit). Photos and logos are not backed up.
+
+## ADR-028
+**2026-12-11 — Platform figures are super-admin aggregates; the audit viewer reads through RLS and hides typed text**
+- Context: session 025.
+- Decision: `platform_overview()` (security definer, `is_super_admin()` so MFA is required) returns per-company counts only: status, paid until / past due, active users vs `max_users`, enabled features, bookings today in each club's own day. `get_audit_log()` is security invoker, so the existing `audit_log` RLS decides (super admin all; owner/admin own club; others none); it never returns names, contact details or typed text (`guest_name`, `full_name`, `body`, `reference`, `reason`, …). Filters in the URL are ids and keys only. MRR stays out until [[issues#ISS-005]].
+- Consequences: the audit details show ids and settings, not people's words; a new personal or free-text column must be added to the hidden list.
+
+## ADR-027
+**2026-12-11 — Reports come from per-club functions with a role check; money from payments only**
+- Context: session 024; dashboards and reports must stay inside a club and money must reconcile.
+- Decision: four `security definer` report functions (`report_today`, `report_courts`, `report_revenue`, `report_memberships`) check the caller's role first (owner/admin, front desk for counts, support visits) and return money columns only to owner/admin/support. Revenue is payments minus refunds on the club day recorded, each reservation payment under the sport of its highest-priced booking, so totals equal the tables. Court use counts bookings and blocks inside opening hours of enabled sports. CSV is built in the browser with formula-safe cells.
+- Consequences: no materialised views (fine for v1 sizes); [Confirm] who sees revenue (defaults in [[2026-12-11-company-dashboard-and-reports]]).
+
+## ADR-026
+**2026-12-11 — Feed posts are plain text, not HTML**
+- Context: session 023; the prompt suggested sanitised rich text with DOMPurify.
+- Decision: store and render posts as plain text. Paragraphs and line breaks are kept and only http(s) addresses become links (`rel="noopener noreferrer nofollow"`). React escapes everything else, so there is no HTML to sanitise and no new dependency. Photos are re-encoded in the browser and stored in a public bucket under the club's folder; writes are allowed only by staff roles of that club. Posts are archived, never deleted.
+- Consequences: no bold or headings in posts; rich text later would need DOMPurify and a new review.
+
+## ADR-025
+**2026-12-11 — Session places counted under a row lock; courts held by blocks**
+- Context: session 022 (defaults [Confirm] with Bryan).
+- Decision: `join_session` and `leave_session` lock the `club_sessions` row, so places are counted one caller at a time and never exceed capacity; a leaver's place goes to the oldest waitlisted row (joined_at, id) in the same transaction, with a notification. A session on a court inserts a `resource_blocks` row tied to it, so the existing block checks keep court bookings off that time; the hold goes only when the session is cancelled. Members see counts and their own place; names only through a staff RPC.
+- Consequences: session payments and showing sessions in My bookings are follow-ups ([[issues#ISS-021]]).
+
+## ADR-024
+**2026-12-11 — Lessons ride on the court booking**
+- Context: session 021; Bryan approved the five defaults.
+- Decision: a lesson is a court booking with `coach_id` and `lesson_type_id`. `book_lesson` calls `create_booking_group` (every court rule, court exclusion constraint) and then sets the coach and the lesson type's price in the same transaction; a second exclusion constraint stops a coach teaching two lessons at once. Lessons don't use free court hours or punch-card visits. Cancel, payments, notifications and reminders work unchanged. Coaches read their students' names only through `coach_my_lessons`. A staff move is refused for lessons until it can keep the coach.
+- Consequences: one booking path to maintain; group lessons and moving lessons need follow-up work.
+
+## ADR-023
+**2026-12-10 — Gym check-in: one per club day, decided in the database**
+- Context: session 020; Bryan approved the four defaults.
+- Decision: `check_in` re-checks eligibility after locking the membership row, uses a punch-card visit in the same transaction, and a unique (org, member, club day) constraint makes "once a day" hold even for two desks at once. Refusals return a reason code the UI turns into plain words. Check-ins are per club (not per gym facility). Disabling the gym hides check-ins and blocks new ones; nothing is deleted.
+- Consequences: no undo yet; QR lookup can call the same RPC later.

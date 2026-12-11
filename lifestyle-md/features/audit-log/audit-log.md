@@ -2,11 +2,11 @@
 type: feature
 feature: audit-log
 area: [shared]
-status: in-progress
+status: done
 milestone: M1
-tags: [feature/audit-log, status/in-progress]
+tags: [feature/audit-log, status/done]
 created: 2026-12-02
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 # audit-log
 
@@ -16,10 +16,10 @@ Append-only audit log for admin, staff and money actions; support access logged.
 ## Scope
 - [x] audit_log table (append-only)
 - [x] Write from triggers + `log_support_view()` (bookings/money tables attach the same trigger later)
-- [ ] Viewer in consoles
+- [x] Viewer in consoles (session 025: `/admin/audit-log`, club Settings → Audit log)
 
 ## Routes / screens
-- Viewer arrives in [[session-025-platform-dashboard-and-audit-viewer]]
+- `/admin/audit-log` (super admin), `/app/:orgSlug/settings/audit-log` (owner/admin) — [[2026-12-11-platform-dashboard-and-audit-viewer]]
 
 ## Tables / RPCs / RLS
 See [[schema]].

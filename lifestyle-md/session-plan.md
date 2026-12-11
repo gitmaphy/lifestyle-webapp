@@ -41,32 +41,39 @@ Numbered, self-contained build prompts. Run them **in order** (a session may sta
 | 012 | [[session-012-member-booking-grid\|Member booking screen (reference layout)]] | [[court-booking]] | 011, 004 | done |
 | 013 | [[session-013-checkout-and-my-bookings\|Multi-day cart, confirm, live availability and My Bookings]] | [[court-booking]] | 012 | done |
 | 014 | [[session-014-staff-calendar\|Staff bookings calendar, walk-ins and blocks]] | [[court-booking]] | 013 | done |
-| 015 | [[session-015-in-app-notifications\|In-app notifications and booking reminders]] | [[notifications]] | 013 | planned |
+| 015 | [[session-015-in-app-notifications\|In-app notifications and booking reminders]] | [[notifications]] | 013 | done |
 
 ## M4 — Memberships, gym & payments
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 016 | [[session-016-plans-and-memberships\|Membership plans and member subscriptions (console)]] | [[memberships]] | 011 | planned |
-| 017 | [[session-017-member-membership-and-entitlements\|Member membership view and entitlement use in bookings]] | [[memberships]] | 016 | planned |
-| 018 | [[session-018-pay-at-club\|Pay-at-club payments and manual mark-as-paid]] | [[payments]] | 013, 016 | planned |
+| 016 | [[session-016-plans-and-memberships\|Membership plans and member subscriptions (console)]] | [[memberships]] | 011 | done |
+| 017 | [[session-017-member-membership-and-entitlements\|Member membership view and entitlement use in bookings]] | [[memberships]] | 016 | done |
+| 018 | [[session-018-pay-at-club\|Pay-at-club payments and manual mark-as-paid]] | [[payments]] | 013, 016 | done |
 | 019 | [[session-019-online-checkout\|Online checkout and webhooks (blocked on provider)]] | [[payments]] | 018 | planned |
-| 020 | [[session-020-front-desk-check-in\|Gym front-desk check-in]] | [[gym-check-in]] | 016 | planned |
+| 020 | [[session-020-front-desk-check-in\|Gym front-desk check-in]] | [[gym-check-in]] | 016 | done |
 
 ## M5 — Community
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 021 | [[session-021-coaches-and-lessons\|Coaches, availability and lesson booking]] | [[coaches-and-lessons]] | 013 | planned |
-| 022 | [[session-022-sessions-and-waitlists\|Classes, open plays and waitlists]] | [[classes-and-open-plays]] | 013 | planned |
-| 023 | [[session-023-club-feed\|Club feed and announcements]] | [[feed]] | 004 | planned |
+| 021 | [[session-021-coaches-and-lessons\|Coaches, availability and lesson booking]] | [[coaches-and-lessons]] | 013 | done |
+| 022 | [[session-022-sessions-and-waitlists\|Classes, open plays and waitlists]] | [[classes-and-open-plays]] | 013 | done |
+| 023 | [[session-023-club-feed\|Club feed and announcements]] | [[feed]] | 004 | done |
 
 ## M6 — Insight
 
 | # | Session | Feature | Depends on | Status |
 |---|---|---|---|---|
-| 024 | [[session-024-company-dashboard-and-reports\|Company dashboard and reports]] | [[reports-and-dashboards]] | 018, 020 | planned |
-| 025 | [[session-025-platform-dashboard-and-audit-viewer\|Platform dashboard and audit log viewer]] | [[reports-and-dashboards]] | 024, 005 | planned |
+| 024 | [[session-024-company-dashboard-and-reports\|Company dashboard and reports]] | [[reports-and-dashboards]] | 018, 020 | done |
+| 025 | [[session-025-platform-dashboard-and-audit-viewer\|Platform dashboard and audit log viewer]] | [[reports-and-dashboards]] | 024, 005 | done |
+
+## M7 — Operations
+
+| # | Session | Feature | Depends on | Status |
+|---|---|---|---|---|
+| 026 | [[session-026-backups\|Backups: download, Google Drive and schedule (free plans)]] | [[backups]] | 025, 005 | done |
+| 027 | [[2026-12-11-platform-subscriptions\|Platform subscriptions: plans, payments, reminders, auto-suspend]] | [[super-admin-companies]] | 006, 015 | done |
 
 ## Blocked or waiting on answers
 - 019 online checkout → [[issues#ISS-001]] payment provider

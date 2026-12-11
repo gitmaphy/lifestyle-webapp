@@ -2,11 +2,11 @@
 type: feature
 feature: classes-and-open-plays
 area: [console, member]
-status: planned
+status: in-progress
 milestone: M5
-tags: [feature/classes-and-open-plays, status/planned]
+tags: [feature/classes-and-open-plays, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 # classes-and-open-plays
 
@@ -14,13 +14,15 @@ updated: 2026-12-03
 Scheduled sessions with capacity: gym classes, tennis clinics, pickleball open play; waitlists (Open Plays tab).
 
 ## Scope
-- [ ] Sessions CRUD with capacity
-- [ ] Join / leave
-- [ ] Waitlist auto-promote
-- [ ] Attendance
+- [x] Schedule (weekly repeat) and cancel, with capacity and optional court hold
+- [x] Join / leave (cut-off)
+- [x] Waitlist auto-promote + notification
+- [x] Attendees list for staff
+- [ ] Record session payments ([[issues#ISS-021]]); show sessions in My bookings; edit a session
 
 ## Routes / screens
-_TBD when planned._
+- Console `/app/:orgSlug/sessions` (Classes & open plays)
+- Member `/c/:orgSlug/open-plays` (Open plays tab)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -29,13 +31,13 @@ See [[schema]].
 _Define with `testing-strategy` before building._
 
 ## Open questions
-- none yet
+- Six defaults approved by Bryan ("ok", 2026-12-11)
 
 ## Sessions
 ### Planned session prompts
 - [[session-022-sessions-and-waitlists]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-11-classes-and-waitlists]] (session 022)
 
 Back to [[Home]] · [[roadmap]]

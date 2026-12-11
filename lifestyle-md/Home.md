@@ -13,6 +13,9 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 - [[memory]] — living summary (read first)
 - [[build-log]] — every build, newest at the bottom
 - [[issues]] — open bugs and risks
+- [[testing-guide]] — run locally and test every feature by role
+- [[deploy-checklist]] — first production launch, step by step
+- [[tech-debt]] — prioritised tech debt (milestone ends)
 - [[decisions]] — architecture and product decisions
 - [[schema]] — tables, RPCs, RLS matrix
 - [[roadmap]] — milestones and status
@@ -37,6 +40,7 @@ Stack: React + TypeScript, Supabase, Vercel. Rules live in `CLAUDE.md`.
 | [[payments]] | shared | planned |
 | [[notifications]] | shared | planned |
 | [[reports-and-dashboards]] | admin + console | planned |
+| [[backups]] | admin | planned |
 | [[audit-log]] | shared | in progress |
 
 ## How this vault works

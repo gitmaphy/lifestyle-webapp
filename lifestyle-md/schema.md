@@ -5,7 +5,7 @@ created: 2026-12-02
 updated: 2026-12-09
 ---
 # Schema
-> Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 57321, DB 57322.
+> Update on every migration. Baseline from CLAUDE.md §5. Local stack: API 56421, DB 56422.
 
 ## Platform tables
 - `profiles`, `platform_admins`, `platform_plans`, `facility_types`
@@ -125,3 +125,76 @@ updated: 2026-12-09
 - Migration `20261210010000_staff_calendar.sql`. `booking_groups.user_id` and `bookings.user_id` nullable; `booking_groups.guest_name text` (1–80) with check `booking_groups_member_or_guest` (exactly one of user_id / guest_name).
 - `create_booking_group(org_id, items, p_user_id default null, p_guest_name default null)`: booking for others or walk-ins needs owner/admin/staff (42501); walk-ins priced as non-member, no daily limit ([[decisions#ADR-018]]).
 - `staff_get_booking_day(org_id, facility_type, date)` → grid + `booking_id, booked_for, walk_in, block_reason` (staff only). `staff_find_members(org_id, query)` (2–80 chars, active members, 20 max). `staff_move_booking(booking_id, resource_id, start, end)` (cancel + rebook, one transaction).
+
+## Notifications (session 015)
+- Migration `20261210020000_notifications.sql`. Enum `notification_kind` (booking_confirmed, booking_cancelled, booking_moved, booking_reminder). Table `notifications (id, org_id, user_id, kind, booking_group_id, booking_id, created_at, read_at)` — ids only; RLS select own rows; no insert/update/delete grants. Unique reminder per booking.
+- Triggers `bookings_notify_created` (statement, one per group), `bookings_notify_status`, `notifications_broadcast` (private topic `notifications:<user_id>`, policy `notifications_broadcast_read`). `staff_move_booking` replaced (one moved notification).
+- RPCs `get_my_notifications(org_id?, limit)` (invoker), `mark_notifications_read(org_id, ids?)`. Cron `booking-reminders` every 5 min → `private.send_booking_reminders(p_now)` ([[decisions#ADR-019]]).
+
+## Memberships (session 016)
+- Enums `membership_plan_kind` (monthly, annual, day_pass, punch_card), `membership_status` (active, frozen, cancelled).
+- `membership_plans` (org_id, name, kind, price numeric(12,2), currency, visits + valid_days for punch cards, description, active). `membership_plan_features` (plan_id, org_id, facility_type → org_features, free_hours). `memberships` (org_id, user_id → org_members, plan_id, starts_on, ends_on, status, frozen_on, visits_left, price, currency, created_by, cancelled_*); exclusion `memberships_no_overlap` per person (not cancelled). Audit triggers on all three.
+- RLS: select only. Plans: staff roles, active plans for members, a member's own plan, support visit. Memberships: own rows, staff roles, support visit. No direct writes.
+- RPCs (owner/admin, active club): `save_membership_plan`, `set_membership_plan_active`, `assign_membership`, `renew_membership`, `freeze_membership`, `unfreeze_membership`, `cancel_membership`. Read: `staff_list_members` (staff roles or support), `get_member_memberships`.
+- `public.has_active_membership` (internal); `private.price_audience_for` = member only with an active membership; `get_facility_from_price` shows staff the member price.
+
+## Entitlements (session 017)
+- Enum `entitlement_kind` (hours, visit). `entitlement_usage` (org_id, membership_id, user_id, facility_type, kind, period_start = club month for hours / club day for visits, booking_group_id, booking_id for hours, minutes, released_at). One hours row per booking; one open visit per membership + reservation + day. RLS select: own rows, owner/admin/staff, support visit; no direct writes; audited.
+- `private.apply_entitlements(booking_id)` (called by `create_booking_group`, locks the membership row) and trigger `bookings_release_entitlements` (early cancel, club move, expiry give back).
+- `get_my_entitlements(org_id)` (definer, caller's own rows). Notifications: kind `membership_expiring`, column `membership_id` (one per membership), cron `membership-expiry-reminders` daily 01:00 UTC; `get_my_notifications` adds `plan_name`, `ends_on`.
+
+## Payments (session 018)
+- Enum `payment_method` (cash, card, ewallet, bank_transfer). `booking_groups.payment_group_id` (defaults to its own id; a group created by a staff move joins the old one's). `memberships` unique (id, org_id).
+- `payments` (org_id, booking_group_id = payment group root | membership_id, user_id null for walk-ins, amount numeric(12,2) > 0, currency, method, reference ≤ 80, recorded_by, created_at). `refunds` (org_id, payment_id, amount > 0, currency, reason 1–200, recorded_by). Both: no update ever, delete only when the company is gone, no truncate, audited. RLS select: owner/admin/staff, support visit, member's own (refunds follow their payment).
+- RPCs: `record_payment(amount, method, booking_id | membership_id, reference)` owner/admin/staff, active club, amount must equal what is owed; `record_refund(payment_id, amount, reason)` owner/admin, ≤ what is left; `get_payment_states(org_id, booking_ids[], membership_ids[])` → amount_due, paid, refunded, state (unpaid, part_paid, paid, refund_due, nothing_due); `get_payment_history(booking_id | membership_id)` staff/support only.
+
+## Platform and audit viewer (session 025)
+- `platform_overview()`: super admin (MFA) only; per company status, paid_until, past_due, users_active, max_users, enabled_features, bookings_today.
+- `get_audit_log(org?, entity?, action?, since?, until?, before_id?, limit ≤ 200)`: security invoker (audit_log RLS), newest first, keyset by id; before/after without names, contact details and typed text.
+
+## Reports (session 024)
+- `report_today(org)`: today's bookings, open/used court hours, gym check-ins, active and ending memberships, unpaid reservations; money (owed, revenue today / 30 d / previous 30 d) null for front desk.
+- `report_courts(org, from, to)`: per court open hours, used hours (bookings + blocks inside opening hours), bookings, booked value (money: owner/admin/support).
+- `report_revenue(org, from, to)`: per club day and category (sport or membership): paid, refunded, net, payments. Owner/admin/support.
+- `report_memberships(org, from, to)`: per plan active today, ending in 30 days, sold in range. Owner/admin/support.
+- Private: `require_report_access(org, money)`, `open_hours(org, from, to)`, `overlap_hours(a, b)`. Ranges up to 366 days (22023 `bad_range`).
+
+## Feed (session 023)
+- `feed_posts` (org_id, author_id, title?, body 1–5000 plain text, image_path in the club's folder of bucket `feed`, image_alt, pinned, archived_at). RLS select: support; members see live posts, staff roles also archived. No direct writes; audited.
+- RPCs: `save_feed_post(org, body, title?, image_path?, image_alt?, post_id?)` (owner/admin/staff; staff edit only own; photo needs a description), `set_feed_post_state(post, pinned?, archived?)` (pin: owner/admin; archive: owner/admin any, staff own), `get_feed(org, include_archived, limit)` (invoker, pinned first, author first name).
+- Storage: public bucket `feed` (2 MB, PNG/WebP); insert/select/delete only via `can_write_feed_object(name)` (staff roles of the folder's club, active club).
+
+## Classes and open plays (session 022)
+- Enums `club_session_kind` (class, clinic, open_play), `attendee_status` (joined, waitlisted, cancelled); notification kinds `waitlist_promoted`, `session_cancelled`; `notifications.club_session_id`.
+- `club_sessions` (org_id, facility_id, resource_id?, kind, title, description, during, capacity 1–200, price numeric(12,2), currency, series_id, cancelled_at). `resource_blocks.club_session_id` (unique; delete refused unless the session is cancelled). `session_attendees` (session_id, user_id → org_members, status, joined_at, promoted_at, cancelled_at; one active row per person). RLS select only: sessions for members when the facility is readable; attendees for staff roles or own row. Audited.
+- RPCs: `staff_create_session(…, p_weeks)` (owner/admin, holds the court each week), `staff_cancel_session`, `get_sessions(org, from, days)` (counts, my status and place; no names), `join_session`, `leave_session` (cut-off for places, promotes first waitlisted), `staff_session_attendees` (staff, support). Private: `lock_open_session`, `keep_session_block`.
+
+## Coaches and lessons (session 021)
+- `coaches` (org_id, user_id → org_members, display_name, bio, facility_types[], active; unique per person per club), `coach_availability` (weekday 1–7, start_time, end_time), `lesson_types` (facility_type → org_features, name, minutes 30–240 step 30, price numeric(12,2) incl. court, currency, active). RLS select only: support, staff roles, own coach row, members see active; lesson types gated by the sport being on. Audited.
+- `bookings.coach_id`, `bookings.lesson_type_id` (both or neither); exclusion `bookings_coach_no_overlap` (coach_id, during) for active bookings; policy `bookings_coach_select` (a coach reads own lessons); trigger `bookings_no_lesson_move` refuses staff moves of lessons.
+- RPCs: `save_coach`, `set_coach_availability`, `save_lesson_type` (owner/admin, active club), `get_lesson_times(org, coach, lesson_type, date)` (start, end, first free court; no names), `book_lesson(org, coach, lesson_type, resource, start, user?)`, `coach_my_lessons(org, from, days)`. Private: `require_coach_editor`, `coach_is_current`, `coach_available`, `no_lesson_move`.
+
+## Check-ins (session 020)
+- `check_ins` (org_id, user_id, membership_id, check_in_date = club day, checked_in_at, checked_in_by); unique (org_id, user_id, check_in_date); FKs to org_members and memberships (cascade). RLS select: support visit; or gym on and (owner/admin/staff or own). No direct writes; audited.
+- RPCs: `check_in(org_id, user_id)` (owner/admin/staff, active club, gym on; locks the membership; punch card visits_left − 1; hint = refusal reason), `staff_check_in_status(org_id, user_id)` (plan, ends_on, visits_left, checked_in_at, reason), `staff_check_ins_today(org_id)`. Reasons: not_member, no_membership, not_started, expired, frozen, no_gym, no_visits, already_today.
+
+## Backups (session 026)
+Platform-global (no `org_id`, super admin only): [[decisions#ADR-029]].
+- `backup_settings` (one row): schedule on/off, `frequency` daily/weekly, `weekday`, `time_of_day`, `timezone` (default 03:00 Asia/Manila), `keep_count` (14), `scope_org_id` (null = all), `per_company_files`, `folder_name`, `google_client_id`, `drive_connected`, `drive_folder_id`, `run_url`. RLS select: `is_super_admin()`; no write policies (RPCs only). Audited.
+- `backup_runs`: started/finished, `started_by`, `kind` manual/scheduled, `target` download/drive, `org_id`, `status` running/succeeded/failed, `file_name`, `size_bytes`, `row_count`, `error` (short code). RLS select super admin. Audited.
+- `private.backup_oauth_states` (state, PKCE verifier, user, return origin; 10 minutes, one use).
+- Vault secrets `lifestyle_backup_passphrase`, `lifestyle_google_client_secret`, `lifestyle_google_refresh_token`, `lifestyle_backup_cron_secret` via `private.set_backup_secret` / `private.get_backup_secret` (no API role can read).
+- Super admin RPCs: `admin_backup_check`, `admin_get_backup_settings` (shows only whether secrets are set), `admin_save_backup_schedule`, `admin_save_drive_settings`, `admin_set_backup_secret` (passphrase ≥ 12, client secret; audited without the value), `admin_disconnect_drive`.
+- Service-role RPCs (Edge Functions only): `service_backup_secret`, `service_backup_settings`, `service_backup_users` (ids + emails), `service_backup_run_start/finish`, `service_oauth_state_save/take`, `service_drive_connected`, `service_drive_folder`.
+- Cron `backup-tick` every 15 min → `private.backup_tick()` (closes runs stuck > 30 min; posts to `run_url` with `x-backup-secret` when due, slot from `private.backup_latest_slot`).
+- Edge Functions: `backup-export` (JWT), `google-drive-connect` (JWT), `backup-run` (cron secret), `google-drive-callback` (one-time state).
+
+## Platform subscriptions (session 027)
+[[decisions#ADR-030]]. Platform-global tables (no `org_id`) except payments.
+- `platform_plans`: name (unique, any case), description, `price numeric(12,2)` ≥ 0, `currency`, `billing_cycle` enum monthly/quarterly/annual, `active`. RLS select super admin only. Audited.
+- `organizations.platform_plan_id` → `platform_plans` (restrict).
+- `platform_billing_settings` (one row): `auto_suspend` (false), `grace_days` (7, 0–90). RLS select super admin. Audited.
+- `platform_payments`: org_id (cascade only if the company is deleted by the DB owner), plan_id, amount, currency, `method` enum (bank_transfer, cash, e_wallet, card, other), reference, paid_on, period_from/to. Immutable (`private.money_rows_are_immutable`), audited. RLS select: super admin, or owner/admin of that company.
+- `notifications` + `due_on date`, `days_left smallint`; kind `subscription_due`; one per person, company, due date and step (unique index).
+- RPCs (super admin, MFA): `admin_upsert_platform_plan`, `admin_set_company_plan`, `admin_record_platform_payment` (returns new paid_until), `admin_save_billing_settings`, `admin_billing_overview`. Owner/admin: `get_my_subscription(org_id)`. `get_my_notifications` replaced (adds due_on, days_left; subscription rows only while still owner/admin).
+- Cron `platform-billing-tick` daily 01:00 UTC → `private.platform_billing_tick()` (reminders at 7, 1, 0, −1 days; auto-suspend when on).

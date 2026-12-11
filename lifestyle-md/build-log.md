@@ -241,6 +241,189 @@ updated: 2026-12-02
 - Tests: pgTAP 21 new (355 total), Vitest 8 new, E2E walk-in, move, block with axe
 - Skills run: code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
 - Gatekeeper: pass (10/10)
-- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (local; push waits for Bryan's walk-in answer)
+- Commit: 05b53cc feat(court-booking): staff bookings calendar with walk-ins, move and block (pushed after Bryan's "proceed")
 - Issues: opened [[issues#ISS-018]]
 - Follow-ups: move to another day; session 015 notifications
+
+## 2026-12-10 11:30 — In-app notifications and booking reminders (session 015)
+- Feature: [[notifications]] · Session: [[2026-12-10-in-app-notifications]] · Prompt: [[session-015-in-app-notifications]]
+- Area(s): member, console, shared
+- Type: feat + schema
+- What changed: ids-only notifications for confirmed / cancelled / moved bookings and reminders (cron, 2 h ahead); bell in console and member app, live; email/SMS `Notifier` type only ([[decisions#ADR-019]])
+- Files: supabase/migrations/20261210020000_notifications.sql, supabase/tests/015_notifications.test.sql, supabase/functions/_shared/notifier.ts, src/features/notifications/**, src/app/shell/{ConsoleShell,MemberShell,layouts}.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 1 table, 3 triggers, 1 realtime policy, 2 RPCs, 1 cron job, `staff_move_booking` replaced; see [[schema]]
+- Tests: pgTAP 18 new (373 total), Vitest 5 new (241 total), E2E live notification
+- Skills run: design:ux-copy, code-review, design:accessibility-review (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (lint: interface → type) → fixed → pass (10/10)
+- Commit: 28c0ffc feat(notifications): in-app notifications and booking reminders (pushed)
+- Issues: opened [[issues#ISS-019]]
+- Follow-ups: retention; email/SMS after ISS-008
+
+## 2026-12-10 18:50 — Membership plans and memberships (session 016)
+- Feature: [[memberships]] · Session: [[2026-12-10-plans-and-memberships]] · Prompt: [[session-016-plans-and-memberships]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: plans (4 types, sports with free hours), memberships (one at a time, assign, renew, freeze/unfreeze, cancel) via owner/admin RPCs ([[decisions#ADR-020]]); member price needs an active membership; console Members and Membership plans pages
+- Files: supabase/migrations/20261210030000_memberships.sql, supabase/tests/016_memberships.test.sql (+ 009–015 test fixtures), src/features/memberships/**, src/areas/console/members/**, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 enums, 3 tables, 1 exclusion, 9 RPCs, 2 helpers, price audience changed; see [[schema]]
+- Tests: pgTAP 35 new (408 total), Vitest 4 new (245 total), E2E sell a plan then book with axe
+- Skills run: engineering:architecture (ADR-020), engineering:testing-strategy, code-review (2 fixed), design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: a0c1e64 feat(memberships): membership plans, memberships and member price (pushed)
+- Issues: resolved [[issues#ISS-006]]; [[issues#ISS-017]] member price updated
+- Follow-ups: session 017 member view and free hours
+
+## 2026-12-10 21:40 — Free court hours, punch-card visits and Membership page (session 017)
+- Feature: [[memberships]] · Session: [[2026-12-10-free-hours-and-membership-page]] · Prompt: [[session-017-member-membership-and-entitlements]]
+- Area(s): member, shared
+- Type: feat + schema
+- What changed: free hours and visits used inside `create_booking_group` and given back on early cancel / club move ([[decisions#ADR-021]]); member Membership page; Review note; 7-day expiry reminder; contrast-safe button hover; local ports 573xx → 564xx
+- Files: supabase/migrations/20261210040000_entitlements.sql, supabase/tests/017_entitlements.test.sql, supabase/tests/018_entitlements_concurrency.test.sql, src/areas/member/membership/**, src/features/memberships/**, src/features/notifications/**, src/areas/member/book/ReviewPage.tsx, src/components/ui/button-variants.ts, supabase/config.toml, .env.example, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 1 table, 1 column, 2 private functions, 1 trigger, 2 RPCs (1 replaced), `create_booking_group` replaced, 1 cron job; see [[schema]]
+- Tests: pgTAP 35 new + race (447 total), Vitest 3 new (248 total), E2E Review note + Membership page with axe
+- Skills run: engineering:testing-strategy, code-review, design:accessibility-review (1 fixed), design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 5b250ed chore: local ports; 3c23407 feat(memberships): free hours (pushed)
+- Issues: opened [[issues#ISS-020]]
+- Follow-ups: session 018 pay at the club
+
+## 2026-12-10 23:10 — Pay at the club: payments and refunds (session 018)
+- Feature: [[payments]] · Session: [[2026-12-10-pay-at-club]] · Prompt: [[session-018-pay-at-club]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: immutable payments and refunds recorded by staff; amount owed worked out by the DB; refunds ≤ paid; moved bookings keep their payment ([[decisions#ADR-022]]); Payment section in the booking and member panels; members see paid / to pay at the club
+- Files: supabase/migrations/20261210050000_payments.sql, supabase/tests/019_payments.test.sql, src/features/payments/**, src/features/booking/components/BookingDetailPanel.tsx, src/features/memberships/components/MemberPanel.tsx, src/areas/member/bookings/MyBookingsPage.tsx, src/areas/member/membership/MembershipPage.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 enum, 2 tables, 1 column, 1 unique key, 4 RPCs, 4 private functions, immutability triggers, `staff_move_booking` replaced; see [[schema]]
+- Tests: pgTAP 41 new (488 total), Vitest 4 new (252 total), E2E walk-in payment + part refund with axe
+- Skills run: engineering:architecture (ADR-022), engineering:testing-strategy, code-review, design:accessibility-review, design:ux-copy, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 2d58c52 feat(payments): pay at the club (pushed)
+- Issues: [[issues#ISS-004]] note added
+- Follow-ups: paid/unpaid on calendar cells; payments report (024); screenshot
+
+## 2026-12-10 23:59 — Gym check-in at the front desk (session 020)
+- Feature: [[gym-check-in]] · Session: [[2026-12-10-front-desk-check-in]] · Prompt: [[session-020-front-desk-check-in]]
+- Area(s): console
+- Type: feat + schema
+- What changed: `check_ins` + `check_in` RPC (active membership with the gym, punch-card visit, once a club day, gym feature gate, [[decisions#ADR-023]]); phone-first Check-in page with reasons and today's list; nav item when the gym is on
+- Files: supabase/migrations/20261210060000_check_ins.sql, supabase/tests/020_check_ins.test.sql, src/features/check-ins/**, src/areas/console/check-in/CheckInPage.tsx, src/app/shell/nav.ts, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 3 RPCs, 2 private functions; see [[schema]]
+- Tests: pgTAP 24 new (512 total), Vitest 3 new (255 total), E2E check-in at 360px with axe
+- Skills run: design:ux-copy, code-review, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: de088b0 feat(gym-check-in): front-desk gym check-in (pushed)
+- Issues: none new
+- Follow-ups: hide free hours for the gym in the plan panel; undo check-in
+
+## 2026-12-11 01:30 — Coaches, weekly hours and lessons (session 021)
+- Feature: [[coaches-and-lessons]] · Session: [[2026-12-11-coaches-and-lessons]] · Prompt: [[session-021-coaches-and-lessons]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: coaches, weekly hours and lesson types (owner/admin); a lesson books the coach and a court in one transaction at the lesson price ([[decisions#ADR-024]]); member Coaches tab (hidden with no coaches); coach "My lessons"; lesson moves refused
+- Files: supabase/migrations/20261211000000_coaches_lessons.sql, supabase/tests/021_coaches_lessons.test.sql, src/features/coaches/**, src/areas/console/coaches/**, src/areas/member/coaches/**, src/areas/member/book/BookPage.tsx, src/app/routes.tsx, src/app/shell/nav.ts, src/test/setup.ts, supabase/seed.sql, e2e/**
+- Schema/RLS: 3 tables, 2 columns, 1 exclusion, 1 trigger, 6 RPCs, 4 private functions, 1 bookings policy; see [[schema]]
+- Tests: pgTAP 26 new (538 total), Vitest 4 new (259 total), E2E book a lesson + coach view with axe
+- Skills run: engineering:code-review (2 fixed), design:accessibility-review (1 fixed), design:ux-copy (1 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 212b6e4 feat(coaches): coaches and lessons (pushed)
+- Issues: none new
+- Follow-ups: coach name on bookings; front desk books lessons; move a lesson. Also planned [[session-026-backups]] (Bryan's request)
+
+## 2026-12-11 02:40 — Classes, open plays and waitlists (session 022)
+- Feature: [[classes-and-open-plays]] · Session: [[2026-12-11-classes-and-waitlists]] · Prompt: [[session-022-sessions-and-waitlists]]
+- Area(s): console, member, shared
+- Type: feat + schema
+- What changed: sessions with capacity, weekly repeat and court hold; join/leave under a row lock, waitlist auto-promote + notification ([[decisions#ADR-025]]); console Classes & open plays; member Open plays tab
+- Files: supabase/migrations/20261211010000_club_sessions.sql, supabase/tests/022_club_sessions.test.sql, supabase/tests/023_club_sessions_concurrency.test.sql, src/features/sessions/**, src/areas/console/sessions/**, src/areas/member/open-plays/**, src/features/coaches/components/BookTabs.tsx, src/features/notifications/**, src/app/**, e2e/companies.spec.ts
+- Schema/RLS: 2 enums, 2 tables, 2 columns, 2 notification kinds, 6 RPCs, 2 private functions, 1 trigger, `get_my_notifications` replaced; see [[schema]]
+- Tests: pgTAP 29 new (567 total) incl. a two-connection race, Vitest 3 new (262 total), E2E join/waitlist/promote with axe
+- Skills run: engineering:code-review, design:accessibility-review (3 fixed), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 83c9c9f feat(sessions): classes and open plays (local; push after Bryan's OK on the defaults)
+- Issues: opened [[issues#ISS-021]]
+- Follow-ups: session payments; sessions in My bookings; edit a session
+
+## 2026-12-11 03:40 — Club feed and announcements (session 023)
+- Feature: [[feed]] · Session: [[2026-12-11-club-feed]] · Prompt: [[session-023-club-feed]]
+- Area(s): console, member
+- Type: feat + schema
+- What changed: feed posts (plain text + photo), staff roles post, owner/admin pin, archive never deletes ([[decisions#ADR-026]]); console Feed; member Feed tab
+- Files: supabase/migrations/20261211020000_feed.sql, supabase/tests/024_feed.test.sql, src/features/feed/**, src/areas/console/feed/**, src/areas/member/feed/**, src/features/coaches/components/BookTabs.tsx, src/app/**, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 1 table, 3 RPCs, 1 private + 1 public helper, 1 bucket, 3 storage policies; see [[schema]]
+- Tests: pgTAP 16 new (583 total), Vitest 3 new (265 total), E2E post → member reads it, markup stays text, with axe
+- Skills run: engineering:code-review, design:accessibility-review (via axe + manual), design:ux-copy (manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 46a05f5 feat(feed) (local; push after Bryan's OK on who can post)
+- Issues: none new
+- Follow-ups: delete removed photos from storage
+
+## 2026-12-11 05:10 — Company dashboard and reports (session 024)
+- Feature: [[reports-and-dashboards]] · Session: [[2026-12-11-company-dashboard-and-reports]] · Prompt: [[session-024-company-dashboard-and-reports]]
+- Area(s): console, shared
+- Type: feat + schema
+- What changed: per-club report functions with role checks, money only for owner/admin ([[decisions#ADR-027]]); console dashboard; Reports page with range, CSV export (formula-safe) and print; side menu scrolls
+- Files: supabase/migrations/20261211030000_reports.sql, supabase/tests/025_reports.test.sql, src/features/reports/**, src/areas/console/ConsoleHomePage.tsx, src/areas/console/reports/**, src/app/shell/{nav,layouts,ConsoleShell}.ts(x), src/app/routes.tsx, src/index.css, e2e/companies.spec.ts
+- Schema/RLS: 4 RPCs, 3 private helpers; no new tables; see [[schema]]
+- Tests: pgTAP 19 new (602 total), Vitest 7 new (272 total), E2E dashboard + CSV export with axe
+- Skills run: engineering:code-review (2 fixed, 1 tracked), design:accessibility-review (axe + manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: 6a8087f feat(reports) (local; push after Bryan's OK on who sees revenue)
+- Issues: opened [[issues#ISS-022]]
+- Follow-ups: payments report per method; platform dashboard (025)
+
+## 2026-12-11 06:30 — Platform dashboard and audit log viewer (session 025)
+- Feature: [[reports-and-dashboards]], [[audit-log]] · Session: [[2026-12-11-platform-dashboard-and-audit-viewer]] · Prompt: [[session-025-platform-dashboard-and-audit-viewer]]
+- Area(s): admin, console
+- Type: feat + schema
+- What changed: super-admin platform figures; audit log viewer for super admin (all) and club owner/admin (own club), names and typed text hidden ([[decisions#ADR-028]]); milestone [[tech-debt]] list
+- Files: supabase/migrations/20261211040000_platform_reports.sql, supabase/tests/026_platform_reports.test.sql, src/features/{audit,platform}/**, src/areas/admin/{AdminHomePage,AuditLogPage}.tsx, src/areas/console/settings/{AuditLogSettingsPage,ConsoleSettingsLayout}.tsx, src/app/routes.tsx, e2e/companies.spec.ts
+- Schema/RLS: 2 RPCs; no new tables; see [[schema]]
+- Tests: pgTAP 13 new (615 total), Vitest 3 new (275 total), E2E audit filters + owner view with axe
+- Skills run: engineering:code-review, design:accessibility-review (axe + manual), engineering:tech-debt, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: d0d0b07 feat(platform) (pushed)
+- Issues: none new
+- Follow-ups: tech-debt phase 1 with session 026
+
+## 2026-12-11 12:30 — Backups: download, Google Drive and schedule (session 026)
+- Feature: [[backups]] · Session: [[2026-12-11-backups]] · Prompt: [[session-026-backups]]
+- Area(s): admin, shared
+- Type: feat + schema + security
+- What changed: super-admin backups, downloaded or sent to Google Drive, for all companies or one; data-only files locked with a passphrase; secrets in Vault; pg_cron schedule (daily 03:00 Asia/Manila, keep 14); history; restore script and runbook ([[decisions#ADR-029]])
+- Files: supabase/migrations/20261211050000_backups.sql, supabase/tests/027_backups.test.sql, supabase/functions/{backup-export,backup-run,google-drive-connect,google-drive-callback,_backup}/**, supabase/functions/_shared/{backup-*,google-drive,backups.test}.ts, src/features/backups/**, src/areas/admin/BackupsPage.tsx, scripts/restore-backup.mjs, README.md, supabase/config.toml, e2e/companies.spec.ts
+- Schema/RLS: 2 tables + 1 private table, 6 admin RPCs, 9 service RPCs, Vault secrets, 1 cron job; see [[schema]]
+- Tests: pgTAP 20 new, Vitest 12 new (287 total), E2E downloads + history with axe light/dark; restore dry run
+- Skills run: engineering:code-review (manual checklist), design:accessibility-review (axe + manual), design:ux-copy (manual), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (pgTAP saw a passphrase left by E2E) → fixed → pass (10/10)
+- Commit: 57f0929 feat(backups) (pushed)
+- Issues: none new; tech-debt row 12 (in-memory backup)
+- Follow-ups: connect a real Google account on staging; deploy-checklist
+
+## 2026-12-11 16:30 — Company quick links (small change)
+- Feature: [[super-admin-companies]] · Session: n/a (Bryan's request in the thread)
+- Area(s): admin
+- Type: feat
+- What changed: "Links" button per company on `/admin/companies` with copyable member app (`/c/<slug>`) and staff console (`/app/<slug>`) links; signed-out visitors sign in first and land in that club
+- Files: src/features/companies/components/CompanyLinksDialog.tsx, src/features/companies/links.ts, src/areas/admin/CompaniesPage.tsx (+ test)
+- Schema/RLS: none
+- Tests: Vitest 1 new
+- Skills run: code-review (manual), accessibility-review (labelled copy fields, dialog focus via Radix), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: see git log (pushed on feat/backups, PR 12)
+- Issues: platform subscriptions questions asked (plans, recording payments, due reminders, auto-suspend) → [[issues#ISS-005]]
+- Follow-ups: subscriptions session after Bryan's answers
+
+## 2026-12-11 17:30 — Platform subscriptions (session 027)
+- Feature: [[super-admin-companies]] · Session: [[2026-12-11-platform-subscriptions]]
+- Area(s): admin, console, shared
+- Type: feat + schema
+- What changed: platform plans; one plan per company; super admin records payments (plan price from the DB, paid until + one cycle, immutable); reminders to owners/admins 7/1/0/−1 days + console banner; overdue list with Suspend/Reactivate; auto-suspend switch (off, grace 7) ([[decisions#ADR-030]])
+- Files: supabase/migrations/20261211060000_platform_subscriptions.sql, supabase/tests/028_platform_subscriptions.test.sql, supabase/tests/015_notifications.test.sql, src/features/subscriptions/**, src/areas/admin/SubscriptionsPage.tsx (+ test), src/features/notifications/**, src/app/shell/{layouts,nav}.ts(x), src/app/routes.tsx, src/test/setup.ts, e2e/companies.spec.ts
+- Schema/RLS: 3 tables, 2 enums, 2 columns on notifications + 1 on organizations, 6 RPCs, 1 private job, 1 cron job, `get_my_notifications` replaced; see [[schema]]
+- Tests: pgTAP 29 new, Vitest 6 new, E2E plan → payment with axe
+- Skills run: code-review (manual checklist: tenancy, money from DB, immutability, RLS), accessibility-review (labels, status text + icon, banner role=status, axe), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (old notifications column test, E2E cleanup FK, audit count scope; one axe mid-animation flake) → fixed → pass (10/10)
+- Commit: see git log on feat/platform-subscriptions (pushed)
+- Issues: [[issues#ISS-005]] partly resolved
+- Follow-ups: plan limits; email reminders after ISS-008; online payment after ISS-001
+

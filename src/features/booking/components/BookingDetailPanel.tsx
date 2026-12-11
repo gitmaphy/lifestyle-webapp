@@ -5,6 +5,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { SidePanel } from '@/components/ui/side-panel'
 import { formatSlotLabel } from '@/lib/slots'
 import { formatInTimeZone } from 'date-fns-tz'
+import { useCurrentOrg } from '@/features/auth/current-org'
+import { PaymentSection } from '@/features/payments/components/PaymentSection'
+import { usePaymentConfirm } from '@/features/payments/components/PaymentConfirmDialog'
 import { slotKey } from '../grid'
 import { useCancelBooking, useMoveBooking } from '../hooks'
 import type { StaffSlot } from '../staff-api'
@@ -28,6 +31,8 @@ export function BookingDetailPanel({
   const [problem, setProblem] = useState<string | null>(null)
   const move = useMoveBooking()
   const cancel = useCancelBooking()
+  const org = useCurrentOrg()
+  const pay = usePaymentConfirm(org.orgId)
 
   function close() {
     setTarget('')
@@ -67,7 +72,7 @@ export function BookingDetailPanel({
   return (
     <>
       <SidePanel
-        open={!confirming}
+        open={!confirming && !pay.open}
         onOpenChange={(open) => {
           if (!open && !busy) close()
         }}
@@ -100,6 +105,13 @@ export function BookingDetailPanel({
               {problem}
             </p>
           ) : null}
+          <PaymentSection
+            orgId={org.orgId}
+            timeZone={timeZone}
+            subject={{ kind: 'booking', id: bookingId }}
+            what={`${who}, ${slot.resourceName}, ${day}, ${time}`}
+            onRequest={pay.ask}
+          />
           <section aria-labelledby="move-heading" className="flex flex-col gap-3">
             <h3 id="move-heading" className="font-semibold">
               Move to another time
@@ -140,6 +152,7 @@ export function BookingDetailPanel({
           </section>
         </div>
       </SidePanel>
+      {pay.dialog}
       <ConfirmDialog
         open={confirming}
         onOpenChange={(open) => {

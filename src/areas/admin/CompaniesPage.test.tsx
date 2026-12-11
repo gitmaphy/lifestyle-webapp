@@ -153,4 +153,18 @@ describe('CompaniesPage', () => {
     expect(within(panel).getByLabelText('Tennis')).toBeChecked()
     expect(within(panel).getByLabelText('Gym')).not.toBeChecked()
   })
+
+  it('shows copyable member and staff links for a company', async () => {
+    companies.listCompanies.mockResolvedValue([company({})])
+    renderApp('/admin/companies')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Links for Club A' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Links for Club A' })
+    expect(within(dialog).getByLabelText('Member app')).toHaveValue(
+      `${window.location.origin}/c/club-a`,
+    )
+    expect(within(dialog).getByLabelText('Staff console')).toHaveValue(
+      `${window.location.origin}/app/club-a`,
+    )
+  })
 })

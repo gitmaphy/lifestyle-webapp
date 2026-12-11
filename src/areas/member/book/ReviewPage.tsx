@@ -10,6 +10,8 @@ import { describeBookingError } from '@/features/booking/errors'
 import { formatDayHeading, slotKey } from '@/features/booking/grid'
 import { useCreateBooking } from '@/features/booking/hooks'
 import { useSelection, type SelectedSlot } from '@/features/booking/selection'
+import { formatHours } from '@/features/memberships/format'
+import { useMyEntitlements } from '@/features/memberships/hooks'
 import { formatMoney } from '@/lib/money'
 import { formatSlotLabel } from '@/lib/slots'
 
@@ -27,6 +29,12 @@ export function ReviewPage() {
   const byDate = new Map<string, SelectedSlot[]>()
   for (const item of items) byDate.set(item.date, [...(byDate.get(item.date) ?? []), item])
   const total = items.reduce((sum, s) => sum + (s.price ?? 0), 0)
+  // Free court hours are taken off by the database when the booking is confirmed.
+  const mine = useMyEntitlements(org.orgId)
+  const freeLeft =
+    mine.data?.status === 'active'
+      ? mine.data.sports.reduce((sum, s) => sum + Math.max(s.freeMinutes - s.usedMinutes, 0), 0)
+      : 0
 
   function confirm() {
     // No optimistic booking, and one request at a time (CLAUDE.md §6.4).
@@ -131,10 +139,17 @@ export function ReviewPage() {
           </div>
         ))}
         <div className="flex items-center justify-between border-t border-border px-4 py-3">
-          <p className="font-semibold">Total</p>
+          <p className="font-semibold">{freeLeft > 0 ? 'Total before free hours' : 'Total'}</p>
           <p className="text-lg font-semibold tabular-nums">{formatMoney(total, org.currency)}</p>
         </div>
       </section>
+
+      {freeLeft > 0 ? (
+        <p className="rounded-panel border border-border bg-surface px-4 py-3 text-sm">
+          You have {formatHours(freeLeft)} of free court time left this month. It’s taken off when
+          you confirm, and My bookings shows what you pay.
+        </p>
+      ) : null}
 
       <div className="flex gap-3 rounded-panel border border-border bg-surface px-4 py-3">
         <Store aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />

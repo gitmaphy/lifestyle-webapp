@@ -22,12 +22,15 @@ updated: 2026-12-09
 - Multi-day booking all-or-nothing vs partial; pending hold time (10 min?); cancellation cut-off and refunds.
 - 2026-12-09 (session 011) defaults built, waiting for Bryan: confirmed straight away (pay at club, holds once online payment exists); all or nothing; members cancel up to the cut-off, staff any time, no refunds; daily limit counts all courts and sports; owner/admin/staff book for members.
 - 2026-12-10: Bryan said "ok" and asked to start session 013; built on these defaults, still to be confirmed explicitly.
+- 2026-12-10 (session 018): pay at the club confirmed; bookings stay confirmed with no pending hold; refunds recorded by owner/admin (no automatic refund on cancel).
 ### ISS-005
 - **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - How companies pay the platform (plans, limits) and whether support impersonation with write access is needed.
+- **Partly resolved 2026-12-11** (Bryan "ok"): subscriptions built in session 027 ([[decisions#ADR-030]]): plans, hand-recorded payments, reminders, optional auto-suspend. Still open: plan limits (courts, users per plan) and write impersonation.
 ### ISS-006
 - **Type:** question · **Severity:** medium · **Feature:** [[memberships]]
 - Plan types (monthly, annual, punch card, day pass) and entitlements (free court hours, class credits).
+- **Resolved 2026-12-10** (Bryan "ok"): built in session 016 ([[decisions#ADR-020]]), commit a0c1e64. Class credits later.
 ### ISS-007
 - **Type:** question · **Severity:** low · **Feature:** [[auth-and-roles]]
 - Member self-signup per company or invite/staff-created only; waivers needed?
@@ -73,17 +76,37 @@ updated: 2026-12-09
 ### ISS-017
 - **Type:** question · **Severity:** medium · **Feature:** [[pricing-and-hours]]
 - **Found:** 2026-12-09 in [[2026-12-09-hours-and-prices]]
-- [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — built: anyone with an active role at the club (plan-based once memberships exist); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
+- [Confirm] (1) part-of-day boundaries — built Early Morning < 8:00, Morning < 12:00, Afternoon < 17:00, Evening after; (2) who pays the member price — since session 016: only people with an active membership (Bryan "ok" 2026-12-10); (3) open time with no price — built: can't be booked; (4) booking across peak/off-peak — built: each minute at its own rate.
 
 ### ISS-018
 - **Type:** question · **Severity:** medium · **Feature:** [[court-booking]]
 - **Found:** 2026-12-10 in [[2026-12-10-staff-calendar]]
 - [Confirm] walk-ins: built — name only; non-member price (unpriced time not bookable); only staff see the name; usual rules except the member daily limit.
 
+### ISS-019
+- **Type:** question · **Severity:** low · **Feature:** [[notifications]]
+- **Found:** 2026-12-10 in [[2026-12-10-in-app-notifications]]
+- [Confirm] reminders: built 2 hours before the start, only for bookings made at least 2 hours ahead; members also get a notification for their own cancellations.
+
+### ISS-021
+- **Type:** gap · **Severity:** medium · **Feature:** [[classes-and-open-plays]]
+- **Found:** 2026-12-11 in [[2026-12-11-classes-and-waitlists]]
+- Session prices are shown and paid at the club, but staff can't record that payment in the app yet (payments link to bookings or memberships). Needs a payment subject for session places, or sessions as booking groups. [Confirm] before building.
+
+### ISS-022
+- **Type:** risk · **Severity:** low · **Feature:** [[reports-and-dashboards]]
+- **Found:** 2026-12-11 in [[2026-12-11-company-dashboard-and-reports]]
+- `report_today` works out "owed" across every reservation up to today, so it slows as history grows. Limit to a window (e.g. 90 days) or keep a running balance when clubs have a lot of history.
+
 ## In progress
 _none_
 
 ## Resolved
+### ISS-020
+- **Type:** risk · **Severity:** low · **Feature:** [[design-system-and-theme]]
+- **Found:** 2026-12-10 in [[2026-12-10-free-hours-and-membership-page]]
+- Five member tabs are tight on a 375px phone ("My bookings" beside "Membership"). Consider shorter labels.
+
 ### ISS-014
 - **Type:** risk · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - **Found:** 2026-12-09 in [[2026-12-09-audit-log-core]]

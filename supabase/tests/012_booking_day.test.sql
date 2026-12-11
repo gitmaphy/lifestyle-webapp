@@ -33,6 +33,15 @@ insert into public.resource_blocks (org_id, resource_id, during, reason) values
    tstzrange((((now() at time zone 'Asia/Manila')::date + 2) + time '07:00') at time zone 'Asia/Manila',
              (((now() at time zone 'Asia/Manila')::date + 2) + time '08:00') at time zone 'Asia/Manila'), 'Repairs');
 
+-- Session 016: the member price needs an active membership; every 'member' gets one.
+insert into public.membership_plans (org_id, name, kind, price, currency)
+  select distinct m.org_id, 'Test plan', 'annual'::public.membership_plan_kind, 0, 'PHP'
+  from public.org_members m where m.role = 'member';
+insert into public.memberships (org_id, user_id, plan_id, starts_on, ends_on, price, currency)
+  select m.org_id, m.user_id, p.id, current_date - 30, current_date + 300, 0, 'PHP'
+  from public.org_members m join public.membership_plans p on p.org_id = m.org_id and p.name = 'Test plan'
+  where m.role = 'member';
+
 create function pg_temp.act_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
     json_build_object('sub', p_user, 'role', 'authenticated', 'aal', 'aal1')::text, true);

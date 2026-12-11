@@ -1,6 +1,10 @@
 import { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router'
 import { AdminHomePage } from '@/areas/admin/AdminHomePage'
+import { BackupsPage } from '@/areas/admin/BackupsPage'
+import { SubscriptionsPage } from '@/areas/admin/SubscriptionsPage'
+import { AdminAuditLogPage } from '@/areas/admin/AuditLogPage'
+import { AuditLogSettingsPage } from '@/areas/console/settings/AuditLogSettingsPage'
 import { CompaniesPage } from '@/areas/admin/CompaniesPage'
 import { CompanyUsersPage } from '@/areas/admin/CompanyUsersPage'
 import { ConsoleHomePage } from '@/areas/console/ConsoleHomePage'
@@ -10,9 +14,20 @@ import { BookingRulesSettingsPage } from '@/areas/console/settings/BookingRulesS
 import { ConsoleSettingsLayout } from '@/areas/console/settings/ConsoleSettingsLayout'
 import { GeneralSettingsPage } from '@/areas/console/settings/GeneralSettingsPage'
 import { StaffSettingsPage } from '@/areas/console/settings/StaffSettingsPage'
+import { MembersPage } from '@/areas/console/members/MembersPage'
+import { PlansPage } from '@/areas/console/members/PlansPage'
 import { StaffBookingsPage } from '@/areas/console/bookings/StaffBookingsPage'
+import { CheckInPage } from '@/areas/console/check-in/CheckInPage'
+import { SessionsPage } from '@/areas/console/sessions/SessionsPage'
+import { FeedPage } from '@/areas/console/feed/FeedPage'
+import { ReportsPage } from '@/areas/console/reports/ReportsPage'
+import { MemberFeedPage } from '@/areas/member/feed/FeedPage'
+import { OpenPlaysPage } from '@/areas/member/open-plays/OpenPlaysPage'
+import { CoachesPage as ConsoleCoachesPage } from '@/areas/console/coaches/CoachesPage'
+import { CoachesPage as MemberCoachesPage } from '@/areas/member/coaches/CoachesPage'
 import { BookPage } from '@/areas/member/book/BookPage'
 import { ReviewPage } from '@/areas/member/book/ReviewPage'
+import { MembershipPage } from '@/areas/member/membership/MembershipPage'
 import { MyBookingsPage } from '@/areas/member/bookings/MyBookingsPage'
 import { MemberHomePage } from '@/areas/member/MemberHomePage'
 import { ComingSoonPage } from '@/components/layout/coming-soon'
@@ -101,7 +116,9 @@ export const routes: RouteObject[] = [
                   { index: true, element: <AdminHomePage /> },
                   { path: 'companies', element: <CompaniesPage /> },
                   { path: 'companies/:orgId/users', element: <CompanyUsersPage /> },
-                  { path: 'audit-log', element: soonPage('Audit log') },
+                  { path: 'audit-log', element: <AdminAuditLogPage /> },
+                  { path: 'subscriptions', element: <SubscriptionsPage /> },
+                  { path: 'backups', element: <BackupsPage /> },
                   { path: '*', element: soonPage('Page not found') },
                 ],
               },
@@ -116,9 +133,15 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: soonPage('Bookings') },
+                  { path: 'check-in', element: <CheckInPage /> },
+                  { path: 'coaches', element: <ConsoleCoachesPage /> },
+                  { path: 'sessions', element: <SessionsPage /> },
+                  { path: 'feed', element: <FeedPage /> },
+                  { path: 'reports', element: <ReportsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
-                  { path: 'members', element: soonPage('Members') },
+                  { path: 'members', element: <MembersPage /> },
+                  { path: 'members/plans', element: <PlansPage /> },
                   {
                     path: 'settings',
                     element: <ConsoleSettingsLayout />,
@@ -126,6 +149,7 @@ export const routes: RouteObject[] = [
                       { index: true, element: <GeneralSettingsPage /> },
                       { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
+                      { path: 'audit-log', element: <AuditLogSettingsPage /> },
                     ],
                   },
                   { path: '*', element: soonPage('Page not found') },
@@ -142,9 +166,15 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <ConsoleHomePage /> },
                   { path: 'bookings', element: <StaffBookingsPage /> },
+                  { path: 'check-in', element: <CheckInPage /> },
+                  { path: 'coaches', element: <ConsoleCoachesPage /> },
+                  { path: 'sessions', element: <SessionsPage /> },
+                  { path: 'feed', element: <FeedPage /> },
+                  { path: 'reports', element: <ReportsPage /> },
                   { path: 'facilities/:facilityType', element: <FacilityFeaturePage /> },
                   { path: 'facilities/:facilityType/:facilityId', element: <FacilityDetailPage /> },
-                  { path: 'members', element: soonPage('Members') },
+                  { path: 'members', element: <MembersPage /> },
+                  { path: 'members/plans', element: <PlansPage /> },
                   {
                     path: 'settings',
                     element: <ConsoleSettingsLayout />,
@@ -152,6 +182,7 @@ export const routes: RouteObject[] = [
                       { index: true, element: <GeneralSettingsPage /> },
                       { path: 'booking', element: <BookingRulesSettingsPage /> },
                       { path: 'staff', element: <StaffSettingsPage /> },
+                      { path: 'audit-log', element: <AuditLogSettingsPage /> },
                     ],
                   },
                   { path: '*', element: soonPage('Page not found') },
@@ -169,7 +200,11 @@ export const routes: RouteObject[] = [
                   { index: true, element: <MemberHomePage /> },
                   { path: 'book', element: <BookPage /> },
                   { path: 'book/review', element: <ReviewPage /> },
+                  { path: 'coaches', element: <MemberCoachesPage /> },
+                  { path: 'open-plays', element: <OpenPlaysPage /> },
+                  { path: 'feed', element: <MemberFeedPage /> },
                   { path: 'bookings', element: <MyBookingsPage /> },
+                  { path: 'membership', element: <MembershipPage /> },
                   { path: 'profile', element: soonPage('Profile') },
                   { path: '*', element: soonPage('Page not found') },
                 ],

@@ -3,7 +3,7 @@ type: session-prompt
 feature: notifications
 session: "015"
 milestone: M3
-status: planned
+status: done
 branch: feat/notifications-in-app
 depends-on: ["013"]
 tags: [type/session-prompt, feature/notifications, status/planned]
@@ -57,6 +57,6 @@ No PII in previews; aria-live for new items.
 - [[issues#ISS-008]] provider
 
 ## Runs
-_Link the dated session note(s) here._
+- [[2026-12-10-in-app-notifications]]
 
 ← [[session-014-staff-calendar]] · [[session-plan]] · [[session-016-plans-and-memberships]] →

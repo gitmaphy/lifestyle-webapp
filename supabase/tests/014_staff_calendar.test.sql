@@ -29,6 +29,15 @@ insert into public.price_rules (org_id, facility_id, weekdays, start_time, end_t
   ('df000000-0000-0000-0000-00000000000a', 'ef000000-0000-0000-0000-000000000001', '{1,2,3,4,5,6,7}', '06:00', '22:00', 'member', 265),
   ('df000000-0000-0000-0000-00000000000a', 'ef000000-0000-0000-0000-000000000001', '{1,2,3,4,5,6,7}', '06:00', '22:00', 'non_member', 400);
 
+-- Session 016: the member price needs an active membership; every 'member' gets one.
+insert into public.membership_plans (org_id, name, kind, price, currency)
+  select distinct m.org_id, 'Test plan', 'annual'::public.membership_plan_kind, 0, 'PHP'
+  from public.org_members m where m.role = 'member';
+insert into public.memberships (org_id, user_id, plan_id, starts_on, ends_on, price, currency)
+  select m.org_id, m.user_id, p.id, current_date - 30, current_date + 300, 0, 'PHP'
+  from public.org_members m join public.membership_plans p on p.org_id = m.org_id and p.name = 'Test plan'
+  where m.role = 'member';
+
 create function pg_temp.act_as(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
     json_build_object('sub', p_user, 'role', 'authenticated', 'aal', 'aal1')::text, true);

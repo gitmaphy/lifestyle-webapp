@@ -2,11 +2,11 @@
 type: feature
 feature: memberships
 area: [console, member]
-status: planned
+status: in-progress
 milestone: M4
-tags: [feature/memberships, status/planned]
+tags: [feature/memberships, status/in-progress]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 # memberships
 
@@ -14,14 +14,16 @@ updated: 2026-12-03
 Membership plans, member subscriptions and entitlements per feature.
 
 ## Scope
-- [ ] Plans CRUD
-- [ ] Assign / renew / freeze / cancel
-- [ ] Entitlements (free court hours, class credits)
-- [ ] Member view of plan and usage
-- [ ] Expiry reminders
+- [x] Plans CRUD (session 016)
+- [x] Assign / renew / freeze / cancel (session 016)
+- [x] Entitlements: free court hours (session 017); class credits later
+- [x] Member view of plan and usage (session 017)
+- [x] Expiry reminders (session 017)
 
 ## Routes / screens
-_TBD when planned._
+- `/app/:orgSlug/members`: members and their membership, side panel
+- `/app/:orgSlug/members/plans`: membership plans
+- `/c/:orgSlug/membership`: the member's plan, free hours left, visits
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -38,6 +40,7 @@ _Define with `testing-strategy` before building._
 - [[session-017-member-membership-and-entitlements]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-10-plans-and-memberships]] (session 016)
+- [[2026-12-10-free-hours-and-membership-page]] (session 017)
 
 Back to [[Home]] · [[roadmap]]

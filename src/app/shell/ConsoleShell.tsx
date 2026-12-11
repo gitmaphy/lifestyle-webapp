@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -107,6 +107,7 @@ export function ConsoleShell({
   orgName,
   orgOptions = [],
   banner,
+  notifications,
   children,
 }: {
   areaLabel: string
@@ -115,6 +116,8 @@ export function ConsoleShell({
   orgOptions?: OrgSwitcherOption[]
   /** Strip above the page content, e.g. the read-only support view notice. */
   banner?: ReactNode
+  /** Notifications bell (club console only). */
+  notifications?: ReactNode
   children?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(readRailExpanded)
@@ -146,7 +149,14 @@ export function ConsoleShell({
             <Logo />
             {expanded ? <span className="text-sm font-semibold">Lifestyle Club</span> : null}
           </div>
-          <ul className={cn('flex flex-1 flex-col gap-1', expanded && 'w-full')}>
+          {/* Scrolls when the menu is taller than the window, so every item stays reachable. The
+              padding keeps focus rings inside the scroll area. */}
+          <ul
+            className={cn(
+              '-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1 py-0.5',
+              expanded && 'w-full',
+            )}
+          >
             {nav.map((item) => (
               <li key={item.to}>
                 <RailLink item={item} expanded={expanded} />
@@ -240,10 +250,7 @@ export function ConsoleShell({
                 setPaletteOpen(true)
               }}
             />
-            {/* Notifications arrive in session 015; the bell is a placeholder with no unread dot. */}
-            <Button variant="ghost" size="icon" aria-label="Notifications (none)">
-              <Bell aria-hidden="true" />
-            </Button>
+            {notifications}
             <ThemeToggle />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border sm:block" />
             <UserMenu />

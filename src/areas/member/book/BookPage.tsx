@@ -1,8 +1,9 @@
 import { CalendarX2, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { NavLink, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { AppPage } from '@/components/layout/page'
+import { BookTabs } from '@/features/coaches/components/BookTabs'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { useCurrentOrg } from '@/features/auth/current-org'
 import type { DaySlot } from '@/features/booking/api'
@@ -99,19 +100,7 @@ export function BookPage() {
 
   return (
     <AppPage title="Book a court">
-      <nav aria-label="Booking" className="border-b border-border">
-        <ul className="flex gap-6">
-          <li>
-            <NavLink
-              to={`/c/${org.slug}/book`}
-              end
-              className="-mb-px inline-flex min-h-11 items-center border-b-2 border-primary px-1 font-semibold text-foreground"
-            >
-              Book
-            </NavLink>
-          </li>
-        </ul>
-      </nav>
+      <BookTabs orgId={org.orgId} slug={org.slug} today={clubToday(org.timezone)} />
 
       {settings.data?.multiDayEnabled ? (
         <div className="rounded-panel border border-primary/30 bg-primary-soft px-4 py-3">

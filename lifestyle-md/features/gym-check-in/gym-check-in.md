@@ -2,11 +2,11 @@
 type: feature
 feature: gym-check-in
 area: [console]
-status: planned
+status: done
 milestone: M4
-tags: [feature/gym-check-in, status/planned]
+tags: [feature/gym-check-in, status/done]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 # gym-check-in
 
@@ -14,12 +14,12 @@ updated: 2026-12-03
 Gym access and front-desk check-in against active memberships.
 
 ## Scope
-- [ ] Member lookup / QR code [Confirm]
-- [ ] Check-in validates active membership
-- [ ] Check-in log + today count
+- [x] Member lookup by name or email (QR later [Confirm])
+- [x] Check-in validates active membership with the gym; punch card uses a visit; once a day
+- [x] Check-in log + today count
 
 ## Routes / screens
-_TBD when planned._
+- `/app/:orgSlug/check-in` (console, phone-first; support view read-only)
 
 ## Tables / RPCs / RLS
 See [[schema]].
@@ -35,6 +35,6 @@ _Define with `testing-strategy` before building._
 - [[session-020-front-desk-check-in]]
 
 ### Work sessions
-_none yet_
+- [[2026-12-10-front-desk-check-in]] (session 020)
 
 Back to [[Home]] · [[roadmap]]
