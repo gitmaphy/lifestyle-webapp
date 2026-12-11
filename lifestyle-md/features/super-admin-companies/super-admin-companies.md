@@ -54,3 +54,6 @@ Back to [[Home]] · [[roadmap]]
 ## Session 027 — Platform subscriptions (done 2026-12-11)
 - Route `/admin/subscriptions`; tables `platform_plans`, `platform_payments`, `platform_billing_settings`; console banner for owners/admins. See [[2026-12-11-platform-subscriptions]] and [[decisions#ADR-030]].
 - Quick member/staff links per company on `/admin/companies`.
+
+## Club user management and limits (done 2026-12-11)
+- Owners/admins add people, change roles and remove access on `/app/:orgSlug/settings/staff` (never owners or themselves); super admin sets max coaches, courts and areas, lesson types in the company editor. See [[2026-12-11-club-user-management]] and [[decisions#ADR-031]].

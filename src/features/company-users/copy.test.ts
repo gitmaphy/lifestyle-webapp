@@ -13,5 +13,15 @@ describe('company users copy', () => {
     )
     expect(memberChangeErrorMessage({ code: '42501' }, 5)).toMatch(/permission/)
     expect(memberChangeErrorMessage(new Error('x'), 5)).toMatch(/Couldn’t save/)
+    expect(
+      memberChangeErrorMessage({ code: '42501', hint: 'owner_role_super_admin_only' }, 5),
+    ).toMatch(/Only the platform admin/)
+    expect(memberChangeErrorMessage({ code: '42501', hint: 'own_membership' }, 5)).toMatch(
+      /your own role/,
+    )
+  })
+
+  it('explains that only the platform admin adds owners', () => {
+    expect(addUserErrorMessage('owner_not_allowed', 5)).toMatch(/Only the platform admin/)
   })
 })

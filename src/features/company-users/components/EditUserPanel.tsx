@@ -8,18 +8,25 @@ import type { OrgRole, OrgUser } from '../api'
 import { memberChangeErrorMessage, roleLabel, statusLabel } from '../copy'
 import { useSetMemberRole, useSetMemberStatus } from '../hooks'
 
-/** Super admin → change a person's role, or deactivate / reactivate them (ADR-005). */
+/**
+ * Change a person's role, or remove / restore their access: the super admin, or the club's
+ * owner/admin for people who aren't owners (ADR-031; the database enforces the same rules).
+ */
 export function EditUserPanel({
   orgId,
   user,
   maxUsers,
+  allowOwner = true,
   onClose,
 }: {
   orgId: string
   user: OrgUser
   maxUsers: number | null
+  /** false on the club side: the owner role is not offered. */
+  allowOwner?: boolean
   onClose: () => void
 }) {
+  const roles = allowOwner ? ORG_ROLES : ORG_ROLES.filter((r) => r !== 'owner')
   const roleId = useId()
   const setRole = useSetMemberRole(orgId)
   const setStatus = useSetMemberStatus(orgId)
@@ -78,7 +85,7 @@ export function EditUserPanel({
             }}
             className="min-h-11 flex-1 rounded-control border border-border-strong bg-surface px-3 text-base"
           >
-            {ORG_ROLES.map((r) => (
+            {roles.map((r) => (
               <option key={r} value={r}>
                 {roleLabel(r)}
               </option>

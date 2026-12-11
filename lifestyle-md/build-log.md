@@ -441,3 +441,17 @@ updated: 2026-12-02
 - Commit: see git log on feat/platform-subscriptions (pushed)
 - Issues: none; write access for the super admin stays [Confirm] (ISS-005)
 - Follow-ups: none
+
+## 2026-12-11 19:30 — Club owners manage their people; coach, court and lesson limits
+- Feature: [[super-admin-companies]] · Session: [[2026-12-11-club-user-management]]
+- Area(s): console, admin, shared
+- Type: feat + schema + security
+- What changed: owner/admin of an active club add people, change roles, remove/restore access (never owners, never themselves) via the same Edge Function and RPCs; super admin sets max coaches, courts and areas, lesson types; triggers enforce them; console Staff & roles shows limits and manages people ([[decisions#ADR-031]])
+- Files: supabase/migrations/20261211070000_club_user_management.sql, supabase/tests/{006,029}_*.test.sql, supabase/functions/{_shared/add-org-user*,admin-add-org-user/index}.ts, src/areas/console/settings/StaffSettingsPage.tsx, src/features/company-users/**, src/features/companies/**, src/lib/limit-errors.ts, src/features/{coaches,facilities}/api.ts, e2e/companies.spec.ts, CLAUDE.md §2.7/§5.4/§5.5/§7.1
+- Schema/RLS: 3 columns, 3 triggers, 4 private + 1 public function, 5 RPCs replaced; table RLS unchanged; see [[schema]]
+- Tests: pgTAP 26 new (029) + 006 updated; Vitest staff page 3, limits, handler, form; E2E owner add at a full club with axe
+- Skills run: code-review (manual checklist: tenancy, owner escalation, self-change, suspended club, limit races), accessibility-review (labels, list, alerts, axe), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (duplicate E2E variable) → fixed → pass (10/10)
+- Commit: see git log on feat/club-user-management (local; push after Bryan's ok)
+- Issues: [[issues#ISS-016]] note
+- Follow-ups: owner MFA [Confirm]

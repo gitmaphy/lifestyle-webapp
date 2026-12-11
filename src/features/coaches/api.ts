@@ -1,3 +1,4 @@
+import { limitReachedMessage } from '@/lib/limit-errors'
 import { getSupabase } from '@/lib/supabase'
 
 export type AvailabilityWindow = { weekday: number; start: string; end: string }
@@ -192,6 +193,8 @@ export async function getMyLessons(orgId: string, from: string): Promise<CoachLe
 
 /** Set-up errors (owner/admin panels). */
 export function describeCoachError(error: unknown): string {
+  const limit = limitReachedMessage(error)
+  if (limit) return limit
   const code = read(error, 'code')
   const message = read(error, 'message')
   if (code === '42501') return 'Only the club’s owner or admins can change coaches and lessons.'

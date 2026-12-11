@@ -1,4 +1,4 @@
-// Edge Function: the super admin adds a user to a company (session 007, ADR-012).
+// Edge Function: the super admin, or a club owner/admin, adds a person to a club (ADR-012, ADR-031).
 // Deno entry only: all logic lives in ../_shared/add-org-user.ts (unit-tested with Vitest).
 import { createClient } from '@supabase/supabase-js'
 import { handleAddOrgUser, type DbError } from '../_shared/add-org-user.ts'
@@ -13,7 +13,7 @@ const ALLOWED_ORIGINS = (
   .split(',')
   .map((o) => o.trim())
 
-// 30 users per super admin per 10 minutes.
+// 30 people per caller per 10 minutes.
 const RATE_MAX = 30
 const RATE_WINDOW_SECONDS = 600
 
@@ -70,9 +70,14 @@ Deno.serve(async (req) => {
   try {
     const result = await handleAddOrgUser(body, {
       callerId: userData.user?.id ?? null,
-      checkCanAdd: async (orgId) =>
+      checkCanAdd: async (orgId, role) =>
         asDbError(
-          (await asCaller.rpc('admin_check_can_add_org_member', { p_org_id: orgId })).error,
+          (
+            await asCaller.rpc('admin_check_can_add_org_member', {
+              p_org_id: orgId,
+              p_role: role,
+            })
+          ).error,
         ),
       addMember: async ({ orgId, userId, role, fullName }) =>
         asDbError(

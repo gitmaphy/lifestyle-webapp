@@ -5,6 +5,15 @@ export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/
 
 export const MAX_USERS_LIMIT = 100_000
 
+/** Empty (no limit) or a whole number from 1 to 100,000. */
+const limitField = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= MAX_USERS_LIMIT),
+    'Enter a whole number from 1 to 100,000, or leave it empty for no limit.',
+  )
+
 /** Company create/edit form. Mirrors the checks in admin_upsert_company and the table. */
 export const companyFormSchema = z.object({
   name: z
@@ -20,19 +29,16 @@ export const companyFormSchema = z.object({
       'Use 3 to 48 lowercase letters, numbers or hyphens. Start and end with a letter or number.',
     ),
   timezone: z.string().min(1, 'Choose a time zone.'),
-  maxUsers: z
-    .string()
-    .trim()
-    .refine(
-      (v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= MAX_USERS_LIMIT),
-      'Enter a whole number from 1 to 100,000, or leave it empty for no limit.',
-    ),
+  maxUsers: limitField,
+  maxCoaches: limitField,
+  maxCourts: limitField,
+  maxLessonTypes: limitField,
   features: z.array(z.string()),
 })
 
 export type CompanyFormValues = z.infer<typeof companyFormSchema>
 
-/** Empty or a number: empty means no limit (ISS-009 default). */
+/** Empty or a number: empty means no limit (ISS-009 default). Used for every limit. */
 export function parseMaxUsers(value: string): number | null {
   const trimmed = value.trim()
   return trimmed === '' ? null : Number(trimmed)

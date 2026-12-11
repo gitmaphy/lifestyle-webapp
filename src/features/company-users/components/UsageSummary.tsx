@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import type { OrgUsage } from '../api'
 
 /** "12 of 20 users" as text, with a bar that only repeats it visually (never colour alone). */
-export function UsageSummary({ usage }: { usage: OrgUsage }) {
+export function UsageSummary({ usage, noun = 'users' }: { usage: OrgUsage; noun?: string }) {
   const full = usage.max !== null && usage.used >= usage.max
   const percent = usage.max === null ? 0 : Math.min(100, Math.round((usage.used / usage.max) * 100))
   return (
@@ -10,10 +10,10 @@ export function UsageSummary({ usage }: { usage: OrgUsage }) {
       <p className="text-sm">
         <span className="tabular text-base font-semibold">{usage.used}</span>{' '}
         {usage.max === null ? (
-          <>users · no limit</>
+          <>{noun} · no limit</>
         ) : (
           <>
-            of <span className="tabular">{usage.max}</span> users
+            of <span className="tabular">{usage.max}</span> {noun}
             {full ? <span className="ml-2 font-medium text-warning">Limit reached</span> : null}
           </>
         )}

@@ -71,7 +71,7 @@ updated: 2026-12-09
 ### ISS-016
 - **Type:** question · **Severity:** medium · **Feature:** [[super-admin-companies]]
 - **Found:** 2026-12-09 in [[2026-12-09-company-users-and-support]]
-- The super admin can change the last owner's role or remove their access, leaving a club with no owner. Should the database refuse that? Default built: allowed (super admin only).
+- The super admin can change the last owner's role or remove their access, leaving a club with no owner. Should the database refuse that? Default built: allowed (super admin only). 2026-12-11 ([[decisions#ADR-031]]): club owners/admins can't touch owners at all, so only the super admin can still do this.
 
 ### ISS-017
 - **Type:** question · **Severity:** medium · **Feature:** [[pricing-and-hours]]

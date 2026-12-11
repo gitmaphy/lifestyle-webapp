@@ -107,7 +107,7 @@ export function CoachPanel({
               Person
             </label>
             <p id="coach-user-help" className="text-sm text-muted-foreground">
-              People with the coach role. Ask the platform admin to add a new coach.
+              People with the coach role. Add a new coach under Settings → Staff & roles first.
             </p>
             <select
               id="coach-user"

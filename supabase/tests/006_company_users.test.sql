@@ -1,5 +1,6 @@
--- Session 007: only the super admin adds and manages company users; the limit holds; reading
--- company users needs a company role or a logged support visit; service helpers are private.
+-- Session 007 (updated by ADR-031): the super admin manages company users; owners have club-side
+-- limits (see 029); the limit holds; reading company users needs a company role or a logged
+-- support visit; service helpers are private.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(29);
@@ -30,21 +31,21 @@ language sql as $$
   set local role authenticated;
 $$;
 
------------------------------------------------------------------- owner: no user management
+------------------------------------------------------------------ owner: club-side limits (ADR-031)
 select pg_temp.act_as('c6000000-0000-0000-0000-000000000002');
 select throws_ok($$insert into public.org_members (org_id, user_id, role)
   values ('d6000000-0000-0000-0000-00000000000a', 'c6000000-0000-0000-0000-000000000005', 'staff')$$,
   '42501', null, 'owner cannot insert into org_members directly (regression)');
 select throws_ok($$select public.admin_add_org_member('d6000000-0000-0000-0000-00000000000a',
-  'c6000000-0000-0000-0000-000000000005', 'staff')$$, '42501', null,
-  'owner cannot add a user through the RPC');
+  'c6000000-0000-0000-0000-000000000005', 'owner')$$, '42501', null,
+  'owner cannot add another owner');
 select throws_ok($$select public.admin_set_org_member_role('d6000000-0000-0000-0000-00000000000a',
-  'c6000000-0000-0000-0000-000000000004', 'admin')$$, '42501', null, 'owner cannot change roles');
+  'c6000000-0000-0000-0000-000000000002', 'admin')$$, '42501', null, 'owner cannot change their own role');
 select throws_ok($$select public.admin_set_org_member_status('d6000000-0000-0000-0000-00000000000a',
-  'c6000000-0000-0000-0000-000000000004', 'inactive')$$, '42501', null,
-  'owner cannot deactivate users');
-select throws_ok($$select public.admin_check_can_add_org_member('d6000000-0000-0000-0000-00000000000a')$$,
-  '42501', null, 'owner cannot use the pre-check');
+  'c6000000-0000-0000-0000-000000000002', 'inactive')$$, '42501', null,
+  'owner cannot remove their own access');
+select lives_ok($$select public.admin_check_can_add_org_member('d6000000-0000-0000-0000-00000000000a', 'member')$$,
+  'owner can use the pre-check for their own club');
 select is((select count(*)::int from public.org_users('d6000000-0000-0000-0000-00000000000a')), 3,
   'owner reads their company''s users');
 select ok((select bool_and(email is null) from public.org_users('d6000000-0000-0000-0000-00000000000a')),

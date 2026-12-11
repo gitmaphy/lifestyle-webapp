@@ -198,3 +198,12 @@ Platform-global (no `org_id`, super admin only): [[decisions#ADR-029]].
 - `notifications` + `due_on date`, `days_left smallint`; kind `subscription_due`; one per person, company, due date and step (unique index).
 - RPCs (super admin, MFA): `admin_upsert_platform_plan`, `admin_set_company_plan`, `admin_record_platform_payment` (returns new paid_until), `admin_save_billing_settings`, `admin_billing_overview`. Owner/admin: `get_my_subscription(org_id)`. `get_my_notifications` replaced (adds due_on, days_left; subscription rows only while still owner/admin).
 - Cron `platform-billing-tick` daily 01:00 UTC → `private.platform_billing_tick()` (reminders at 7, 1, 0, −1 days; auto-suspend when on).
+
+## Club user management and limits (2026-12-11)
+[[decisions#ADR-031]]. Migration `20261211070000_club_user_management.sql`.
+- `organizations.max_coaches`, `max_courts` (all active resources), `max_lesson_types`: integer 1–100,000 or null (no limit); written only by `admin_upsert_company` (new trailing params `p_max_coaches`, `p_max_courts`, `p_max_lesson_types`).
+- Triggers `coaches_enforce_limit`, `resources_enforce_limit`, `lesson_types_enforce_limit` → `private.enforce_org_item_limit(kind)`: on a new or restored active row, lock the company row and refuse at the limit (`P0001`, hint `org_coach_limit_reached` / `org_court_limit_reached` / `org_lesson_type_limit_reached`). Counts via `private.org_item_count`.
+- `org_limits(org_id)` → (kind users|coaches|courts|lesson_types, used, max): owner/admin or super admin.
+- `admin_list_companies()` adds max/used for coaches, courts, lesson types.
+- `private.require_org_user_manager(org_id)`: super admin (MFA) → true; owner/admin of an active club → false; else 42501 (hint `org_inactive` when suspended). `private.check_club_side_change`: club side can't touch owners (hint `owner_role_super_admin_only`) or their own row (hint `own_membership`).
+- `admin_add_org_member`, `admin_set_org_member_role`, `admin_set_org_member_status` replaced to use them; `admin_check_can_add_org_member(org_id, role default null)` replaces the one-argument version. `org_members` table RLS unchanged (direct writes super admin only).

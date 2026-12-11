@@ -23,3 +23,4 @@ updated: 2026-12-03
 ## M7 — Operations
 - [x] [[backups]] (session 026, free plans only)
 - [x] Platform subscriptions (session 027, [[super-admin-companies]]): plans, payments, reminders, auto-suspend switch
+- [x] Club owners manage their people; limits for coaches, courts and lesson types (2026-12-11, [[decisions#ADR-031]])

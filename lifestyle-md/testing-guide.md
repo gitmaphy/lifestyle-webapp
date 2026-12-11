@@ -67,7 +67,8 @@ Tick each line. ✗ = should be refused or hidden.
 Set Club A up in this order:
 - [ ] **Settings → General:** club name, brand colour (a too-light colour is darkened automatically), logo upload. The colour shows in the console and member app. Locale (time zone, currency) is read-only. (008)
 - [ ] **Settings → Booking rules:** advance window, cancel cut-off, daily max hours, multi-day booking on/off. (008)
-- [ ] **Settings → Staff & roles:** read-only list with "users used / max"; no way to add people (super admin only). (007)
+- [ ] **Settings → Staff & roles:** Club limits (people, coaches, courts and areas, lesson types). **Add person** offers every role but Owner; Edit shows for everyone except owners and yourself. Add a coach here first, then set them up under Coaches. (ADR-031)
+- [ ] **Limits:** as super admin, set Max coaches to 1 on Club A (Companies → Edit). As the owner, adding a second coach shows the coach limit message. Same for courts and lesson types. (ADR-031)
 - [ ] **Facilities** (Tennis / Pickleball): add a facility with 2–4 courts (surface, indoor/outdoor); block a court for maintenance; archive and restore a court. (009)
 - [ ] **Pricing & hours:** opening hours per day, slot length, prices per hour (member / non-member, peak). Times with no price show a warning and can't be booked. (010)
 - [ ] **Membership plans:** create monthly / annual / day pass / punch card; pick sports and free court hours. (016)

@@ -15,6 +15,13 @@ export type Company = {
   /** null = no limit. */
   maxUsers: number | null
   usersUsed: number
+  /** Limits set by the super admin (ADR-031); null = no limit. */
+  maxCoaches: number | null
+  coachesUsed: number
+  maxCourts: number | null
+  courtsUsed: number
+  maxLessonTypes: number | null
+  lessonTypesUsed: number
   enabledFeatures: string[]
   /** Edit-conflict token: changes whenever the company or its features change. */
   version: string
@@ -28,6 +35,9 @@ export type CompanyInput = {
   timezone: string
   currency: string
   maxUsers: number | null
+  maxCoaches: number | null
+  maxCourts: number | null
+  maxLessonTypes: number | null
   features: string[]
   /** The version the form was loaded from; the save is refused if the company changed since. */
   expectedVersion: string | null
@@ -51,6 +61,12 @@ export async function listCompanies(): Promise<Company[]> {
     currency: row.currency,
     maxUsers: (row.max_users as number | null) ?? null,
     usersUsed: row.users_used,
+    maxCoaches: (row.max_coaches as number | null) ?? null,
+    coachesUsed: row.coaches_used,
+    maxCourts: (row.max_courts as number | null) ?? null,
+    courtsUsed: row.courts_used,
+    maxLessonTypes: (row.max_lesson_types as number | null) ?? null,
+    lessonTypesUsed: row.lesson_types_used,
     enabledFeatures: row.enabled_features,
     version: row.version,
   }))
@@ -65,11 +81,19 @@ export async function listTimezones(): Promise<string[]> {
 
 type UpsertArgs = Omit<
   Functions['admin_upsert_company']['Args'],
-  'p_org_id' | 'p_max_users' | 'p_expected_version'
+  | 'p_org_id'
+  | 'p_max_users'
+  | 'p_expected_version'
+  | 'p_max_coaches'
+  | 'p_max_courts'
+  | 'p_max_lesson_types'
 > & {
   p_org_id: string | null
   p_max_users: number | null
   p_expected_version: string | null
+  p_max_coaches: number | null
+  p_max_courts: number | null
+  p_max_lesson_types: number | null
 }
 
 export async function upsertCompany(input: CompanyInput): Promise<string> {
@@ -82,9 +106,12 @@ export async function upsertCompany(input: CompanyInput): Promise<string> {
     p_max_users: input.maxUsers,
     p_features: input.features,
     p_expected_version: input.expectedVersion,
+    p_max_coaches: input.maxCoaches,
+    p_max_courts: input.maxCourts,
+    p_max_lesson_types: input.maxLessonTypes,
   }
   // The generator can't express nullable arguments; the function accepts null for these
-  // (null id = create, null max users = no limit, null version = no conflict check).
+  // (null id = create, null limits = no limit, null version = no conflict check).
   const { data, error } = await getSupabase().rpc(
     'admin_upsert_company',
     args as Functions['admin_upsert_company']['Args'],
@@ -101,7 +128,8 @@ export async function setCompanyStatus(id: string, status: CompanyStatus): Promi
   if (error) throw error
 }
 
-export type CompanyErrorField = 'slug' | 'timezone' | 'maxUsers' | 'name'
+export type CompanyErrorField =
+  'slug' | 'timezone' | 'maxUsers' | 'maxCoaches' | 'maxCourts' | 'maxLessonTypes' | 'name'
 
 /** Turns a database error into a message for the form, never showing raw details. */
 export function describeCompanyError(error: unknown): {
@@ -133,6 +161,10 @@ export function describeCompanyError(error: unknown): {
       return { message: 'Some details weren’t accepted. Check the form and try again.' }
     case '23514':
       if (text.includes('max_users')) return { field: 'maxUsers', message: 'Enter 1 or more.' }
+      if (text.includes('max_coaches')) return { field: 'maxCoaches', message: 'Enter 1 or more.' }
+      if (text.includes('max_courts')) return { field: 'maxCourts', message: 'Enter 1 or more.' }
+      if (text.includes('max_lesson_types'))
+        return { field: 'maxLessonTypes', message: 'Enter 1 or more.' }
       if (text.includes('slug'))
         return { field: 'slug', message: 'Use lowercase letters, numbers or hyphens.' }
       return { message: 'Some details weren’t accepted. Check the form and try again.' }

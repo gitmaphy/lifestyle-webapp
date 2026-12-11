@@ -1161,6 +1161,9 @@ export type Database = {
           created_at: string
           currency: string
           id: string
+          max_coaches: number | null
+          max_courts: number | null
+          max_lesson_types: number | null
           max_users: number | null
           name: string
           paid_until: string | null
@@ -1175,6 +1178,9 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          max_coaches?: number | null
+          max_courts?: number | null
+          max_lesson_types?: number | null
           max_users?: number | null
           name: string
           paid_until?: string | null
@@ -1189,6 +1195,9 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          max_coaches?: number | null
+          max_courts?: number | null
+          max_lesson_types?: number | null
           max_users?: number | null
           name?: string
           paid_until?: string | null
@@ -1706,7 +1715,10 @@ export type Database = {
         }[]
       }
       admin_check_can_add_org_member: {
-        Args: { p_org_id: string }
+        Args: {
+          p_org_id: string
+          p_role?: Database["public"]["Enums"]["org_role"]
+        }
         Returns: undefined
       }
       admin_disconnect_drive: { Args: never; Returns: undefined }
@@ -1732,10 +1744,16 @@ export type Database = {
       admin_list_companies: {
         Args: never
         Returns: {
+          coaches_used: number
+          courts_used: number
           created_at: string
           currency: string
           enabled_features: string[]
           id: string
+          lesson_types_used: number
+          max_coaches: number
+          max_courts: number
+          max_lesson_types: number
           max_users: number
           name: string
           paid_until: string
@@ -1825,6 +1843,9 @@ export type Database = {
           p_currency: string
           p_expected_version?: string
           p_features: string[]
+          p_max_coaches?: number
+          p_max_courts?: number
+          p_max_lesson_types?: number
           p_max_users: number
           p_name: string
           p_org_id: string
@@ -2176,6 +2197,14 @@ export type Database = {
         Returns: boolean
       }
       org_is_active: { Args: { p_org_id: string }; Returns: boolean }
+      org_limits: {
+        Args: { p_org_id: string }
+        Returns: {
+          kind: string
+          max: number
+          used: number
+        }[]
+      }
       org_role: {
         Args: { p_org_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
