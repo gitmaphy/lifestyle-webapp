@@ -398,3 +398,17 @@ updated: 2026-12-02
 - Commit: 57f0929 feat(backups) (pushed)
 - Issues: none new; tech-debt row 12 (in-memory backup)
 - Follow-ups: connect a real Google account on staging; deploy-checklist
+
+## 2026-12-11 16:30 — Company quick links (small change)
+- Feature: [[super-admin-companies]] · Session: n/a (Bryan's request in the thread)
+- Area(s): admin
+- Type: feat
+- What changed: "Links" button per company on `/admin/companies` with copyable member app (`/c/<slug>`) and staff console (`/app/<slug>`) links; signed-out visitors sign in first and land in that club
+- Files: src/features/companies/components/CompanyLinksDialog.tsx, src/features/companies/links.ts, src/areas/admin/CompaniesPage.tsx (+ test)
+- Schema/RLS: none
+- Tests: Vitest 1 new
+- Skills run: code-review (manual), accessibility-review (labelled copy fields, dialog focus via Radix), pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: pass (10/10)
+- Commit: see git log (pushed on feat/backups, PR 12)
+- Issues: platform subscriptions questions asked (plans, recording payments, due reminders, auto-suspend) → [[issues#ISS-005]]
+- Follow-ups: subscriptions session after Bryan's answers

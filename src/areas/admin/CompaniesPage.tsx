@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import type { Company, CompanyStatus } from '@/features/companies/api'
+import { CompanyLinksButton } from '@/features/companies/components/CompanyLinksDialog'
 import { CompanyFormPanel } from '@/features/companies/components/CompanyFormPanel'
 import { CompanyStatusBadge } from '@/features/companies/components/CompanyStatusBadge'
 import { companyStatusLabel } from '@/features/companies/status'
@@ -203,6 +204,7 @@ export function CompaniesPage() {
               emptyDescription="Try another name or status."
               rowActions={(c) => (
                 <div className="flex flex-wrap justify-end gap-1">
+                  <CompanyLinksButton name={c.name} slug={c.slug} />
                   <Link
                     to={`/admin/companies/${c.id}/users`}
                     aria-label={`Users of ${c.name}`}
