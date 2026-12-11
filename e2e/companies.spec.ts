@@ -10,6 +10,7 @@ import {
   supportVisitsFor,
 } from './support/local-db'
 import { totp } from './support/totp'
+import { decryptBackup } from '../supabase/functions/_shared/backup-crypto'
 
 // Seeded local test accounts (supabase/seed.sql). Test-only password, local stack only.
 const PASSWORD = 'LocalOnly-Test1'
@@ -967,6 +968,67 @@ test.describe('super admin companies', () => {
     await expect(owner.getByText('Courts 1 to 4 are ready.')).toHaveCount(0)
     await expectNoAxeViolations(owner)
     await owner.context().close()
+  })
+
+  test('backups: set a passphrase, download one company and all companies, see the history', async ({
+    page,
+  }) => {
+    await signInSuperAdmin(page, '/admin/backups')
+    await expect(page.getByRole('heading', { level: 1, name: 'Backups' })).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    const passphrase = 'e2e backup passphrase'
+    await page.getByLabel(/^(New passphrase|Passphrase)$/).fill(passphrase)
+    await page.getByLabel('Type it again').fill(passphrase)
+    await page.getByRole('button', { name: 'Save changes' }).first().click()
+    await expect(page.getByText('Passphrase saved')).toBeVisible()
+
+    const now = page.getByRole('region', { name: 'Back up now' })
+    await now.getByLabel('Companies').selectOption({ label: name })
+    const [oneFile] = await Promise.all([
+      page.waitForEvent('download'),
+      now.getByRole('button', { name: 'Download backup' }).click(),
+    ])
+    expect(oneFile.suggestedFilename().startsWith(`lifestyle-backup_${slug}_`)).toBe(true)
+    expect(oneFile.suggestedFilename()).toMatch(/_\d{8}T\d{6}Z\.lcbackup$/)
+    const chunks: Buffer[] = []
+    for await (const chunk of await oneFile.createReadStream()) chunks.push(chunk as Buffer)
+    const bytes = new Uint8Array(Buffer.concat(chunks))
+    // Locked with the passphrase: no readable data in the file.
+    expect(Buffer.from(bytes).toString('latin1')).not.toContain(slug)
+    const doc = JSON.parse(await decryptBackup(bytes, passphrase)) as {
+      manifest: { scope: { slug: string | null } }
+      tables: { bookings: { org_id: string }[]; platform_admins?: unknown }
+    }
+    expect(doc.manifest.scope.slug).toBe(slug)
+    expect(doc.tables.platform_admins).toBeUndefined()
+    const bookings = doc.tables.bookings
+    expect(bookings.length).toBeGreaterThan(0)
+    expect(new Set(bookings.map((b) => b.org_id)).size).toBe(1)
+
+    await now.getByLabel('Companies').selectOption({ label: 'All companies' })
+    const [allFile] = await Promise.all([
+      page.waitForEvent('download'),
+      now.getByRole('button', { name: 'Download backup' }).click(),
+    ])
+    expect(allFile.suggestedFilename()).toContain('lifestyle-backup_all-companies_')
+
+    const history = page.getByRole('table', { name: 'Backup history' })
+    await expect(history.getByRole('row').filter({ hasText: name })).toContainText('Done')
+    await expect(
+      history.getByRole('row').filter({ hasText: 'All companies' }).first(),
+    ).toContainText('Done')
+    // Drive isn't connected yet, so Drive backups and the schedule stay off.
+    await expect(now.getByRole('button', { name: 'Back up to Google Drive' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Connect Google Drive' })).toBeDisabled()
+    await expectNoAxeViolations(page)
+
+    await page.getByRole('button', { name: 'Theme' }).click()
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expectNoAxeViolations(page)
+    await page.getByRole('button', { name: 'Theme' }).click()
+    await page.getByRole('menuitemradio', { name: 'Light' }).click()
   })
 
   test('the companies list works on a 360px phone', async ({ page }) => {

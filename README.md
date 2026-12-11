@@ -39,6 +39,23 @@ Never put the `service_role` key in any `VITE_` variable or anywhere in the repo
 | `npm run db:test`             | pgTAP database tests                                                 |
 | `npm run pre-push-gatekeeper` | Every quality gate; must pass before any commit is handed over       |
 
+## Backups and restore
+
+The super admin makes backups at `/admin/backups` (session 026): a download now, or Google Drive
+on a schedule (pg_cron + pg_net call the `backup-run` Edge Function). Files are data only, locked
+with the backup passphrase (AES-256-GCM, key from PBKDF2), and named `lifestyle-backup_<company or all-companies>_<UTC time>.lcbackup`.
+
+To restore:
+
+1. Create a fresh Supabase **staging** project and apply the migrations (`supabase db push`).
+2. `node scripts/restore-backup.mjs <file.lcbackup> [--org <slug>] [--out restore.sql]` — asks for the passphrase and writes `restore.sql` (`--org` keeps one company from an all-companies file).
+3. Run `restore.sql` on staging (`psql "$STAGING_DB_URL" -f restore.sql`). It runs in one transaction; any error changes nothing. Check clubs, bookings and payments.
+4. Only then run it on production. Sign-ins come back without passwords: people use "Forgot password".
+
+Hosted set-up: set the Edge Function secrets `ALLOWED_ORIGINS` and `FUNCTIONS_PUBLIC_URL`
+(`https://<project>.supabase.co/functions/v1`), deploy the four backup functions, then follow the
+page's Step 1 and Step 2 for Google Drive.
+
 ## Git workflow
 
 Claude works on feature branches and commits locally. Bryan pushes and opens every PR.
