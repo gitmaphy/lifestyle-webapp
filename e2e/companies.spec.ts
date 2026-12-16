@@ -117,6 +117,8 @@ test.describe('super admin companies', () => {
     await expect(page).toHaveURL(/\/admin\/companies$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Companies' })).toBeVisible()
     await expect(page.getByRole('table', { name: 'Companies' })).toBeVisible()
+    // The button fades in from disabled once the feature list loads; check colours after.
+    await expect(page.getByRole('button', { name: 'New company' })).toBeEnabled()
     await expectNoAxeViolations(page)
 
     // Create the company with Tennis only.
