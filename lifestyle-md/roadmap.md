@@ -2,7 +2,7 @@
 type: roadmap
 tags: [core]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-17
 ---
 # Roadmap
 > Proposed order [Confirm]. Status mirrors each feature note. Session-by-session build order: [[session-plan]].
@@ -21,6 +21,6 @@ updated: 2026-12-03
 - [x] [[reports-and-dashboards]] (sessions 024–025)
 
 ## M7 — Operations
-- [x] [[backups]] (session 026, free plans only)
+- [x] [[backups]] (sessions 026 and 029, free plans only)
 - [x] Platform subscriptions (session 027, [[super-admin-companies]]): plans, payments, reminders, auto-suspend switch
 - [x] Club owners manage their people; limits for coaches, courts and lesson types (2026-12-11, [[decisions#ADR-031]])

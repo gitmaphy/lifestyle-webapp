@@ -8,23 +8,27 @@ import { encryptBackup } from './backup-crypto.ts'
 
 export const BACKUP_FORMAT_VERSION = 1
 
-type Scope = 'platform' | 'org' | 'org_self' | 'members' | 'catalogue'
+type Scope = 'platform' | 'org' | 'org_self' | 'members' | 'catalogue' | 'org_plans'
 
-/** Table, its ordering key for stable paging, and how a company backup filters it. */
+/**
+ * Table, its ordering key for stable paging (unique, comma-separated when it takes several
+ * columns), and how a company backup filters it. Every public table must be here or in
+ * NOT_BACKED_UP: a unit test compares both lists with the migrations.
+ */
 export const BACKUP_TABLES: readonly { table: string; order: string; scope: Scope }[] = [
   { table: 'facility_types', order: 'key', scope: 'catalogue' },
   { table: 'organizations', order: 'id', scope: 'org_self' },
   { table: 'profiles', order: 'id', scope: 'members' },
   { table: 'platform_admins', order: 'user_id', scope: 'platform' },
-  { table: 'org_members', order: 'user_id', scope: 'org' },
-  { table: 'org_features', order: 'facility_type', scope: 'org' },
+  { table: 'org_members', order: 'org_id,user_id', scope: 'org' },
+  { table: 'org_features', order: 'org_id,facility_type', scope: 'org' },
   { table: 'org_settings', order: 'org_id', scope: 'org' },
   { table: 'facilities', order: 'id', scope: 'org' },
   { table: 'resources', order: 'id', scope: 'org' },
   { table: 'operating_hours', order: 'id', scope: 'org' },
   { table: 'price_rules', order: 'id', scope: 'org' },
   { table: 'membership_plans', order: 'id', scope: 'org' },
-  { table: 'membership_plan_features', order: 'plan_id', scope: 'org' },
+  { table: 'membership_plan_features', order: 'plan_id,facility_type', scope: 'org' },
   { table: 'memberships', order: 'id', scope: 'org' },
   { table: 'coaches', order: 'id', scope: 'org' },
   { table: 'coach_availability', order: 'id', scope: 'org' },
@@ -41,7 +45,14 @@ export const BACKUP_TABLES: readonly { table: string; order: string; scope: Scop
   { table: 'feed_posts', order: 'id', scope: 'org' },
   { table: 'notifications', order: 'id', scope: 'org' },
   { table: 'audit_log', order: 'id', scope: 'org' },
+  { table: 'platform_billing_settings', order: 'id', scope: 'platform' },
+  { table: 'platform_payments', order: 'id', scope: 'org' },
+  // After organizations and platform_payments: a company backup keeps only the plans they name.
+  { table: 'platform_plans', order: 'id', scope: 'org_plans' },
 ]
+
+/** This server's own backup set-up and history: never part of a backup. */
+export const NOT_BACKED_UP: readonly string[] = ['backup_settings', 'backup_runs']
 
 export const PAGE_SIZE = 1000
 
@@ -85,6 +96,15 @@ async function readAll(
   }
 }
 
+/** The platform plans a company is on or has paid for. */
+function planIds(tables: Record<string, Row[]>): string[] {
+  const ids = [
+    ...(tables.organizations ?? []).map((o) => o.platform_plan_id),
+    ...(tables.platform_payments ?? []).map((p) => p.plan_id),
+  ]
+  return [...new Set(ids.filter((id) => typeof id === 'string'))]
+}
+
 /** Reads every table for the scope and returns the JSON document and its manifest. */
 export async function buildBackup(
   deps: ExportDeps,
@@ -100,6 +120,7 @@ export async function buildBackup(
       if (t.scope === 'org') filter = { column: 'org_id', values: [orgId] }
       if (t.scope === 'org_self') filter = { column: 'id', values: [orgId] }
       if (t.scope === 'members') filter = { column: 'id', values: userIds }
+      if (t.scope === 'org_plans') filter = { column: 'id', values: planIds(tables) }
     }
     if (filter?.values.length === 0) {
       tables[t.table] = []

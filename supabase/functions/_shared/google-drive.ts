@@ -67,7 +67,7 @@ export async function exchangeCode(
     verifier: string
     redirectUri: string
   },
-): Promise<string> {
+): Promise<{ refreshToken: string; accessToken: string | null }> {
   const data = await tokenRequest(fetcher, {
     client_id: p.clientId,
     client_secret: p.clientSecret,
@@ -77,7 +77,10 @@ export async function exchangeCode(
     redirect_uri: p.redirectUri,
   })
   if (typeof data.refresh_token !== 'string') throw new Error('no_refresh_token')
-  return data.refresh_token
+  return {
+    refreshToken: data.refresh_token,
+    accessToken: typeof data.access_token === 'string' ? data.access_token : null,
+  }
 }
 
 export async function accessToken(
@@ -131,6 +134,28 @@ export class Drive {
     const data = await this.call(`https://www.googleapis.com/drive/v3/files?${params.toString()}`)
     const files = field(data, 'files')
     return Array.isArray(files) ? (files as DriveFile[]) : []
+  }
+
+  /** The connected account's address, shown to the super admin. `drive.file` is enough for this. */
+  async accountEmail(): Promise<string | null> {
+    const data = await this.call(
+      'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',
+    )
+    const email = field(field(data, 'user'), 'emailAddress')
+    return typeof email === 'string' ? email : null
+  }
+
+  /** False when the folder was deleted or moved to the trash in Drive. */
+  async folderExists(id: string): Promise<boolean> {
+    try {
+      const data = await this.call(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=trashed`,
+      )
+      return field(data, 'trashed') !== true
+    } catch (e) {
+      if (e instanceof Error && e.message === 'drive_404') return false
+      throw e
+    }
   }
 
   /** Finds a folder the app created (by name, inside `parent` if given) or creates it. */

@@ -17,6 +17,7 @@ export type DbError = { code?: string; hint?: string | null } | null
 
 export type DriveLike = {
   folder: (name: string, parent?: string) => Promise<string>
+  folderExists: (id: string) => Promise<boolean>
   upload: (folderId: string, name: string, bytes: Uint8Array<ArrayBuffer>) => Promise<string>
   backups: (folderId: string) => Promise<DriveFile[]>
   trash: (id: string) => Promise<void>
@@ -66,7 +67,7 @@ export async function backupToDrive(
 ): Promise<ExportResult> {
   const settings = await deps.driveSettings()
   let folderId = settings.folderId
-  if (!folderId) {
+  if (!folderId || !(await drive.folderExists(folderId))) {
     folderId = await drive.folder(settings.folderName)
     await deps.saveFolderId(folderId)
   }
@@ -115,11 +116,15 @@ export async function handleBackupExport(
   if (!parsed.success) return fail(400, 'invalid_input')
   const { orgId, target } = parsed.data
   if (!deps.passphrase) return fail(409, 'no_passphrase')
-  const drive = target === 'drive' ? await deps.openDrive() : null
-  if (target === 'drive' && !drive) return fail(409, 'drive_not_connected')
 
+  // The run is recorded before Google is called, so an expired sign-in shows in the history.
   const runId = await deps.startRun('manual', target, orgId)
   try {
+    const drive = target === 'drive' ? await deps.openDrive() : null
+    if (target === 'drive' && !drive) {
+      await deps.finishRun(runId, { ok: false, error: 'drive_not_connected' })
+      return fail(409, 'drive_not_connected')
+    }
     const result = drive ? await backupToDrive(deps, drive, orgId) : await exportBackup(deps, orgId)
     if (!result.ok) {
       await deps.finishRun(runId, { ok: false, error: result.error })
@@ -163,10 +168,15 @@ export async function handleScheduledRun(
 ): Promise<{ status: 200 | 401 | 409 | 500; body: { error?: string; fileName?: string } }> {
   if (!deps.cronSecret || !sameSecret(given, deps.cronSecret))
     return { status: 401, body: { error: 'unauthorized' } }
-  const drive = await deps.openDrive()
-  if (!drive || !deps.passphrase) return { status: 409, body: { error: 'not_ready' } }
+  // The run is recorded first: a scheduled backup that can't start must show in the history.
   const runId = await deps.startRun('scheduled', 'drive', deps.scopeOrgId)
   try {
+    const drive = deps.passphrase ? await deps.openDrive() : null
+    if (!drive) {
+      const error = deps.passphrase ? 'drive_not_connected' : 'no_passphrase'
+      await deps.finishRun(runId, { ok: false, error })
+      return { status: 409, body: { error } }
+    }
     const result = await backupToDrive(deps, drive, deps.scopeOrgId)
     if (!result.ok) {
       await deps.finishRun(runId, { ok: false, error: result.error })

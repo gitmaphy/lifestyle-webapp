@@ -3,7 +3,7 @@ type: runbook
 status: planned
 tags: [type/runbook, area/shared]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-17
 ---
 # Deploy checklist: first production launch (v1)
 **Date:** 2026-12-11 · **Deployer:** Bryan · Free plans: Vercel Hobby + Supabase Free · See [[issues#ISS-010]], [[decisions#ADR-029]]
@@ -11,7 +11,7 @@ updated: 2026-12-11
 Do every step on **staging first**, then repeat on production. Steps marked 🔒 Bryan does himself (accounts, keys, merges).
 
 ## 0. Code ready
-- [ ] 🔒 Merge the stack into `main` in order (main currently stops at session 014): 015 `feat/notifications-in-app` → 016 `feat/memberships-plans` → 017 `feat/memberships-entitlements` → 018 `feat/payments-pay-at-club` → 020 `feat/gym-check-in` (includes 021 via PR #9) → 022 `feat/classes-open-plays` → 023 `feat/feed` → 024 `feat/reports-company` → 025 `feat/reports-platform` → 026 `feat/backups`.
+- [ ] 🔒 Merge what is left into `main` in order (main holds sessions 001–027, checked 2026-12-17): `feat/club-user-management` → `feat/backups-drive-parity`.
 - [ ] On the final `main`: `npm ci && npm run db:reset && npm run pre-push-gatekeeper` passes 10/10.
 - [ ] Decide the open [Confirm] items that change production behaviour, or accept the built defaults: ISS-001 (payments stay pay-at-club), ISS-004 booking rules, ISS-009 seat counting, ISS-013 audit retention, ISS-016 last owner, owner MFA, RA 10173 privacy notice.
 
@@ -50,7 +50,7 @@ Do every step on **staging first**, then repeat on production. Steps marked 🔒
 - [ ] Front desk: walk-in booking, record payment, gym check-in.
 - [ ] Cross-company: a second club's owner cannot see Club A anywhere.
 - [ ] Suspend Club A → member sees the "temporarily unavailable" page; reactivate → everything is back.
-- [ ] 🔒 Backups: set the passphrase (store it in your password manager), download one company and all companies, run `scripts/restore-backup.mjs` on the file and load `restore.sql` into a **second, empty** staging project. Then Google Drive Step 1 + 2 with your Google Cloud OAuth client, back up to Drive, turn on the schedule and check the next morning's run in History.
+- [ ] 🔒 Backups: set the passphrase (store it in your password manager), download one company and all companies, run `scripts/restore-backup.mjs` on the file and load `restore.sql` into a **second, empty** staging project. Then Google Drive Step 1 + 2 with your Google Cloud OAuth client (publishing status **In production**, or Google ends the sign-in after 7 days), back up to Drive, turn on the schedule and check the next morning's run in History.
 
 ## 7. Production
 - [ ] Repeat sections 2–5 on `lifestyle-prod` (no test data, no seed).

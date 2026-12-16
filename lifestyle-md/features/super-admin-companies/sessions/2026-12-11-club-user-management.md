@@ -18,7 +18,7 @@ Bryan: move adding people and coaches to the club owner, and let the super admin
 - Tests: pgTAP 029 (26) + 006 updated; Vitest staff page (3), limit messages, handler, company form; E2E owner adds at a full club → limit message.
 
 ## Decisions
-Defaults posted to Bryan (five points); built on them, waiting for his "ok" before push. "Lessons" read as lesson types.
+Defaults posted to Bryan (five points); built on them, approved by Bryan on 2026-12-17. "Lessons" read as lesson types.
 
 ## Problems
 None.

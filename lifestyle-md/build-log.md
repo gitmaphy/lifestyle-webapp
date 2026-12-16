@@ -455,3 +455,17 @@ updated: 2026-12-02
 - Commit: see git log on feat/club-user-management (local; push after Bryan's ok)
 - Issues: [[issues#ISS-016]] note
 - Follow-ups: owner MFA [Confirm]
+
+## 2026-12-17 04:15 — Backups brought level with the hotel app (session 029)
+- Feature: [[backups]] · Session: [[2026-12-17-backups-parity]]
+- Area(s): admin, shared
+- Type: fix + schema
+- What changed: subscriptions added to backups and restore; failed scheduled runs recorded, 3 tries per slot, page notice; connected account, folder link, Reconnect; new client ID drops the old sign-in; set-up steps say "In production" ([[decisions#ADR-032]])
+- Files: supabase/migrations/20261217000000_backups_parity.sql, supabase/tests/030_backups_parity.test.sql, supabase/functions/{_shared,_backup,google-drive-callback}/**, scripts/restore-backup.mjs, src/areas/admin/BackupsPage.tsx (+ test), src/features/backups/**, e2e/companies.spec.ts
+- Schema/RLS: 1 column, 1 private function, 1 trigger replaced (address kept out of the audit log), 5 functions replaced; RLS unchanged; see [[schema]]
+- Tests: pgTAP 17 new (707 total), Vitest 313 total, E2E checks the all-companies file; trial restore of three files
+- Skills run: engineering:code-review, design:accessibility-review, pre-push-gatekeeper:pre-push-gatekeeper
+- Gatekeeper: fail (axe measured a card mid-fade) → fixed the wait → pass (10/10)
+- Commit: 01cdff6 fix(backups) (local — Bryan pushes)
+- Issues: opened [[issues#ISS-023]]
+- Follow-ups: real Google account on staging

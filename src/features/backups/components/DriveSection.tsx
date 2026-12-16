@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -122,7 +123,11 @@ function SetupPanel({ settings }: { settings: BackupSettings }) {
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
             <li>In Google Cloud Console, create or choose a project.</li>
             <li>Enable the Google Drive API.</li>
-            <li>Set up the OAuth consent screen (External, add yourself as a test user).</li>
+            <li>Set up the OAuth consent screen (External).</li>
+            <li>
+              Publish the app: set the publishing status to <strong>In production</strong>. While
+              it’s in Testing, Google ends the sign-in after 7 days and scheduled backups stop.
+            </li>
             <li>Create an OAuth client ID of type Web application.</li>
             <li>Add the redirect URI above, then copy the client ID and secret here.</li>
           </ol>
@@ -172,6 +177,24 @@ function ConnectPanel({ settings }: { settings: BackupSettings }) {
             <span className="rounded-full bg-success-soft px-3 py-1 text-sm font-medium text-success">
               Connected
             </span>
+            {settings.driveAccountEmail ? (
+              <span className="text-sm break-all">{settings.driveAccountEmail}</span>
+            ) : null}
+            {settings.driveFolderId ? (
+              <a
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                href={`https://drive.google.com/drive/folders/${encodeURIComponent(settings.driveFolderId)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open folder in Drive
+                <ExternalLink aria-hidden="true" className="size-4" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : null}
+            <Button variant="outline" disabled={connecting} onClick={() => void connect()}>
+              {connecting ? 'Opening Google…' : 'Reconnect'}
+            </Button>
             <Button
               variant="outline"
               onClick={() => {

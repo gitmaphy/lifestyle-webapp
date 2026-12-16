@@ -103,6 +103,7 @@ export type Database = {
       }
       backup_settings: {
         Row: {
+          drive_account_email: string | null
           drive_connected: boolean
           drive_folder_id: string | null
           folder_name: string
@@ -120,6 +121,7 @@ export type Database = {
           weekday: number
         }
         Insert: {
+          drive_account_email?: string | null
           drive_connected?: boolean
           drive_folder_id?: string | null
           folder_name?: string
@@ -137,6 +139,7 @@ export type Database = {
           weekday?: number
         }
         Update: {
+          drive_account_email?: string | null
           drive_connected?: boolean
           drive_folder_id?: string | null
           folder_name?: string
@@ -1725,7 +1728,9 @@ export type Database = {
       admin_get_backup_settings: {
         Args: never
         Returns: {
+          drive_account_email: string
           drive_connected: boolean
+          drive_folder_id: string
           folder_name: string
           frequency: string
           google_client_id: string
@@ -2390,6 +2395,7 @@ export type Database = {
       service_backup_settings: {
         Args: never
         Returns: {
+          drive_account_email: string | null
           drive_connected: boolean
           drive_folder_id: string | null
           folder_name: string
@@ -2422,7 +2428,7 @@ export type Database = {
         }[]
       }
       service_drive_connected: {
-        Args: { p_by: string; p_refresh_token: string }
+        Args: { p_by: string; p_email?: string; p_refresh_token: string }
         Returns: undefined
       }
       service_drive_folder: {

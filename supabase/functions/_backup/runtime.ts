@@ -80,7 +80,8 @@ export async function runDeps(service: SupabaseClient, by: string | null): Promi
     now: () => new Date(),
     passphrase: await secret(service, 'backup_passphrase'),
     readPage: async (table, order, filter, from, to) => {
-      let query = service.from(table).select('*').order(order).range(from, to)
+      let query = service.from(table).select('*').range(from, to)
+      for (const column of order.split(',')) query = query.order(column)
       if (filter) query = query.in(filter.column, filter.values)
       const { data, error } = await query
       if (error) throw new Error('read_failed')

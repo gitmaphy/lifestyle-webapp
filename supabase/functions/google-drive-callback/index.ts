@@ -1,7 +1,7 @@
 // Edge Function: Google sends the browser back here after consent (ADR-029). The one-time
 // state proves the request started from the super admin's "Connect" within 10 minutes; the
 // code is exchanged with PKCE and the refresh token goes straight into Vault.
-import { exchangeCode } from '../_shared/google-drive.ts'
+import { Drive, exchangeCode } from '../_shared/google-drive.ts'
 import {
   ALLOWED_ORIGINS,
   DRIVE_REDIRECT_URI,
@@ -44,16 +44,21 @@ Deno.serve(async (req) => {
     const s = await settings(service)
     const clientSecret = await secret(service, 'google_client_secret')
     if (!s.google_client_id || !clientSecret) return back(returnTo, 'failed')
-    const refreshToken = await exchangeCode(fetch, {
+    const { refreshToken, accessToken } = await exchangeCode(fetch, {
       clientId: s.google_client_id,
       clientSecret,
       code,
       verifier: row.code_verifier,
       redirectUri: DRIVE_REDIRECT_URI,
     })
+    // Only a label on the page: connecting still works if Google doesn't return it.
+    const email = accessToken
+      ? await new Drive(fetch, accessToken).accountEmail().catch(() => null)
+      : null
     const { error } = await service.rpc('service_drive_connected', {
       p_refresh_token: refreshToken,
       p_by: row.created_by,
+      p_email: email,
     })
     return back(returnTo, error ? 'failed' : 'connected')
   } catch {

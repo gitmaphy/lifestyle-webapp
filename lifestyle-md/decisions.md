@@ -142,6 +142,12 @@ updated: 2026-12-03
 - Decision: payments attach to a reservation's payment group or a membership. The amount owed = active bookings in the payment group (or the membership price unless cancelled) minus payments plus refunds; `record_payment` only accepts exactly that amount (the screen's figure is checked, never trusted) and locks the reservation/membership row so two desks can't both record it. Refunds lock the payment row and are capped at what is left. Rows are immutable by trigger (even for the database owner) except when the company itself is deleted. A staff move puts the new group in the old group's payment group so a paid reservation stays paid. Bookings remain confirmed at once (no pending holds) until online payment exists.
 - Consequences: corrections are refunds plus a new payment; cancelling after paying shows "refund due" for owner/admin to act on; online checkout (019) can add provider payments as more rows of the same table.
 
+## ADR-032
+**2026-12-17 — Backups: every table covered by a test, failures always recorded, connected account shown**
+- Context: session 029; Bryan asked for the same Google backup as his Hotel Management System. Extends [[decisions#ADR-029]].
+- Decision: a unit test compares the backup list with the migrations, so a new table must be backed up or left out on purpose. A run is recorded before Google is called, and a slot gets up to 3 tries. The connected address comes from Drive's own `about` call, so the scope stays `drive.file`; it is super-admin only and kept out of the audit log. A new client ID drops the old sign-in. The Google app must be published ("In production"): in Testing, Google ends the sign-in after 7 days.
+- Consequences: backup files made before this change lack the subscription tables; take a new one after deploying.
+
 ## ADR-029
 **2026-12-11 — Backups: encrypted data-only files, super admin only, Drive via the app's own OAuth client, schedule by pg_cron**
 - Context: session 026; Supabase Free has no downloadable backups or PITR (CLAUDE.md §7.7). Bryan's answers (2026-12-11): passphrase yes, super admin only, daily 03:00 Asia/Manila keep 14, data only.
