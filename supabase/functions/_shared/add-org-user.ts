@@ -1,9 +1,9 @@
 /**
- * Add a user to a company (session 007, ADR-005 / ADR-012). Runtime-agnostic: the Deno Edge
+ * Add a user to a company (session 007, ADR-012; club owners and admins too since ADR-031). Runtime-agnostic: the Deno Edge
  * Function wires real dependencies; the web app reuses the schema; Vitest tests the handler.
  *
- * Every permission check happens in Postgres with the caller's own JWT (super admin + MFA,
- * user limit, audit actor). The service role only looks up / invites the account and counts
+ * Every permission check happens in Postgres with the caller's own JWT (super admin + MFA, or
+ * owner/admin of an active club who may not add owners; user limit; audit actor). The service role only looks up / invites the account and counts
  * calls for the rate limit. No personal data is logged.
  */
 import { z } from 'zod'
@@ -34,6 +34,7 @@ export type AddOrgUserErrorCode =
   | 'invalid_input'
   | 'not_signed_in'
   | 'forbidden'
+  | 'owner_not_allowed'
   | 'unknown_company'
   | 'org_user_limit_reached'
   | 'already_member'
@@ -52,7 +53,7 @@ export type AddOrgUserDeps = {
   /** The caller's user id from their verified JWT, or null when the token is missing/invalid. */
   callerId: string | null
   /** RPCs run with the caller's JWT. */
-  checkCanAdd: (orgId: string) => Promise<DbError>
+  checkCanAdd: (orgId: string, role: OrgRole) => Promise<DbError>
   addMember: (input: {
     orgId: string
     userId: string
@@ -73,6 +74,7 @@ function fail(
 }
 
 function fromDbError(error: NonNullable<DbError>): AddOrgUserResult {
+  if (error.hint === 'owner_role_super_admin_only') return fail(403, 'owner_not_allowed')
   if (error.code === '42501') return fail(403, 'forbidden')
   if (error.code === 'P0002') return fail(404, 'unknown_company')
   if (error.hint === 'org_user_limit_reached') return fail(409, 'org_user_limit_reached')
@@ -96,7 +98,7 @@ export async function handleAddOrgUser(
   }
 
   // Permission and free seat next, so nobody is invited into a company they can't join.
-  const check = await deps.checkCanAdd(input.orgId)
+  const check = await deps.checkCanAdd(input.orgId, input.role)
   if (check) return fromDbError(check)
 
   let userId = await deps.findUserIdByEmail(input.email)

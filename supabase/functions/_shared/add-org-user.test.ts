@@ -43,12 +43,26 @@ describe('handleAddOrgUser', () => {
     expect(d.checkCanAdd).not.toHaveBeenCalled()
   })
 
-  it('returns 403 for a caller who is not the super admin, before any lookup or invite', async () => {
+  it('returns 403 for a caller who cannot manage the club, before any lookup or invite', async () => {
     const d = deps({ checkCanAdd: vi.fn(() => Promise.resolve({ code: '42501' })) })
     expect(await handleAddOrgUser(valid, d)).toEqual({ status: 403, body: { error: 'forbidden' } })
     expect(d.findUserIdByEmail).not.toHaveBeenCalled()
     expect(d.inviteUser).not.toHaveBeenCalled()
     expect(d.addMember).not.toHaveBeenCalled()
+  })
+
+  it('refuses the owner role for club callers before any invite, and passes the role on', async () => {
+    const d = deps({
+      checkCanAdd: vi.fn(() =>
+        Promise.resolve({ code: '42501', hint: 'owner_role_super_admin_only' }),
+      ),
+    })
+    expect(await handleAddOrgUser({ ...valid, role: 'owner' }, d)).toEqual({
+      status: 403,
+      body: { error: 'owner_not_allowed' },
+    })
+    expect(d.checkCanAdd).toHaveBeenCalledWith(valid.orgId, 'owner')
+    expect(d.inviteUser).not.toHaveBeenCalled()
   })
 
   it('returns 409 with a friendly code when the company is full (pre-check)', async () => {

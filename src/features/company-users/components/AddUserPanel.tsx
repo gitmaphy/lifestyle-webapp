@@ -19,20 +19,25 @@ type FormValues = z.input<typeof formSchema>
 const FORM_ID = 'add-user-form'
 
 /**
- * Super admin → add a person to a company (ADR-005). New people get an invite email to set
- * their password; people who already have an account are added straight away.
+ * Add a person to a club: the super admin, or the club's owner/admin (ADR-031). New people get
+ * an invite email to set their password; people who already have an account are added straight
+ * away. Only the super admin may pick the owner role (the database enforces it too).
  */
 export function AddUserPanel({
   orgId,
   companyName,
   maxUsers,
+  allowOwner = true,
   onClose,
 }: {
   orgId: string
   companyName: string
   maxUsers: number | null
+  /** false on the club side: the owner role is not offered. */
+  allowOwner?: boolean
   onClose: () => void
 }) {
+  const roles = allowOwner ? ORG_ROLES : ORG_ROLES.filter((r) => r !== 'owner')
   const add = useAddOrgUser(orgId)
   const [formError, setFormError] = useState<string | null>(null)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -134,7 +139,7 @@ export function AddUserPanel({
               className="min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base"
               {...form.register('role')}
             >
-              {ORG_ROLES.map((role) => (
+              {roles.map((role) => (
                 <option key={role} value={role}>
                   {roleLabel(role)}
                 </option>

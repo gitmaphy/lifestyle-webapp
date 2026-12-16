@@ -174,13 +174,23 @@ test.describe('super admin companies', () => {
     ).toBeVisible()
     await expect(owner.getByText('This feature isn’t turned on for your club')).toBeVisible()
 
-    // The owner sees their team and usage, read-only: no way to add people.
+    // ADR-031: the owner manages their team within the limits; owners are platform-admin only.
     await owner.goto(`/app/${slug}/settings/staff`)
     await expect(owner.getByRole('heading', { level: 1, name: 'Staff & roles' })).toBeVisible()
     await expect(owner.getByText('E2E Member')).toBeVisible()
-    await expect(owner.getByText(/2\s*of\s*2 users/)).toBeVisible()
-    await expect(owner.getByRole('button', { name: /add/i })).toHaveCount(0)
+    await expect(owner.getByText(/2\s*of\s*2 people/)).toBeVisible()
     await expectNoAxeViolations(owner)
+    await owner.getByRole('button', { name: 'Add person' }).first().click()
+    const ownerAddPanel = owner.getByRole('dialog', { name: 'Add a person' })
+    await expect(ownerAddPanel.getByRole('option', { name: 'Owner' })).toHaveCount(0)
+    await ownerAddPanel.getByLabel('Full name').fill('E2E Extra')
+    await ownerAddPanel.getByLabel('Email').fill('e2e-extra@example.test')
+    await ownerAddPanel.getByRole('button', { name: 'Add person' }).click()
+    // The club is full (2 of 2), so the database refuses before any invite is sent.
+    await expect(ownerAddPanel.getByRole('alert')).toContainText('reached its 2-user limit')
+    await expectNoAxeViolations(owner)
+    await ownerAddPanel.getByRole('button', { name: 'Cancel' }).click()
+    await owner.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).click()
 
     // Session 008: the owner brands the club; the member app picks it up.
     await owner.goto(`/app/${slug}/settings`)

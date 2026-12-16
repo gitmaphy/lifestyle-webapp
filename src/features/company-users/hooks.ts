@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AddOrgUserInput } from '../../../supabase/functions/_shared/add-org-user'
 import {
   addOrgUser,
+  getOrgLimits,
   getOrgUsage,
   listOrgUsers,
   logSupportView,
@@ -15,6 +16,7 @@ export const orgUserKeys = {
   all: ['org-users'] as const,
   list: (orgId: string) => ['org-users', orgId, 'list'] as const,
   usage: (orgId: string) => ['org-users', orgId, 'usage'] as const,
+  limits: (orgId: string) => ['org-users', orgId, 'limits'] as const,
   visit: (orgId: string) => ['org-users', orgId, 'support-visit'] as const,
 }
 
@@ -55,12 +57,21 @@ export function useOrgUsage(orgId: string, enabled = true) {
   })
 }
 
+export function useOrgLimits(orgId: string, enabled = true) {
+  return useQuery({
+    queryKey: orgUserKeys.limits(orgId),
+    queryFn: () => getOrgLimits(orgId),
+    enabled,
+  })
+}
+
 function useInvalidateOrg(orgId: string) {
   const queryClient = useQueryClient()
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: orgUserKeys.list(orgId) }),
       queryClient.invalidateQueries({ queryKey: orgUserKeys.usage(orgId) }),
+      queryClient.invalidateQueries({ queryKey: orgUserKeys.limits(orgId) }),
       queryClient.invalidateQueries({ queryKey: ['admin', 'companies'] }),
     ])
 }

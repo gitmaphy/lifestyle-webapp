@@ -28,7 +28,7 @@ export function statusLabel(status: MemberStatus): string {
 export function limitMessage(max: number | null): string {
   return max === null
     ? 'This company has reached its user limit.'
-    : `This company has reached its ${String(max)}-user limit. Remove someone’s access, or raise the limit in the company’s settings.`
+    : `This company has reached its ${String(max)}-user limit. Remove someone’s access first. The platform admin can raise the limit.`
 }
 
 /** Message for each error the add-user function can return. */
@@ -41,9 +41,11 @@ export function addUserErrorMessage(
       return limitMessage(max)
     case 'already_member':
       return 'This person is already in this company. If their access was removed, restore it from their row.'
+    case 'owner_not_allowed':
+      return 'Only the platform admin can add an owner. Choose another role.'
     case 'forbidden':
     case 'not_signed_in':
-      return 'You don’t have permission to add users. Sign in again with two-step sign-in, then try again.'
+      return 'You don’t have permission to add people to this club. If the club is suspended, people can’t be added until it’s active again.'
     case 'unknown_company':
       return 'This company no longer exists. Go back to the company list.'
     case 'rate_limited':
@@ -65,8 +67,13 @@ export function memberChangeErrorMessage(error: unknown, max: number | null): st
   const code =
     typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
   if (hint === 'org_user_limit_reached') return limitMessage(max)
+  if (hint === 'owner_role_super_admin_only')
+    return 'Only the platform admin can add or change an owner.'
+  if (hint === 'own_membership') return 'You can’t change your own role or access.'
+  if (hint === 'org_inactive')
+    return 'This club is suspended, so people can’t be changed right now.'
   if (code === '42501')
-    return 'You don’t have permission to do this. Sign in again with two-step sign-in, then try again.'
+    return 'You don’t have permission to do this. Sign in again, then try again.'
   if (code === 'P0002') return 'This person is no longer in this company. Refresh the list.'
   return 'Couldn’t save the change. Check your connection and try again.'
 }

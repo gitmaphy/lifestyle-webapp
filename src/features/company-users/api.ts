@@ -47,6 +47,25 @@ export async function getOrgUsage(orgId: string): Promise<OrgUsage> {
   return { used: row.users_used, max }
 }
 
+export type LimitKind = 'users' | 'coaches' | 'courts' | 'lesson_types'
+export type OrgLimit = { kind: LimitKind; used: number; max: number | null }
+
+function isLimitKind(value: string): value is LimitKind {
+  return ['users', 'coaches', 'courts', 'lesson_types'].includes(value)
+}
+
+/** Used / limit for people, coaches, courts and lesson types (owner/admin or super admin). */
+export async function getOrgLimits(orgId: string): Promise<OrgLimit[]> {
+  const { data, error } = await getSupabase().rpc('org_limits', { p_org_id: orgId })
+  if (error) throw error
+  return data.flatMap((row) =>
+    isLimitKind(row.kind)
+      ? // Generated types mark max non-null; null means no limit.
+        [{ kind: row.kind, used: row.used, max: (row.max as number | null) ?? null }]
+      : [],
+  )
+}
+
 /** Records a support visit (ADR-011). Needed before the super admin can see company people. */
 export async function logSupportView(orgId: string, reason: string): Promise<void> {
   const { error } = await getSupabase().rpc('log_support_view', {

@@ -7,6 +7,12 @@ updated: 2026-12-03
 # Decisions
 > Short ADR-style entries. Template: [[tpl-decision]].
 
+## ADR-031
+**2026-12-11 — Club owners and admins manage their people; super admin sets more limits**
+- Context: Bryan asked to move adding people (and coaches) to the club owner, with limits set by the super admin for people, coaches, lessons and courts. Replaces item 1 of [[decisions#ADR-005]] (only super admin adds users); items 2 and 3 (user limit, features) stay.
+- Decision: the add-person Edge Function and the member RPCs accept the super admin (MFA) or an owner/admin of an active club (`private.require_org_user_manager`). Club-side callers can't give or change the owner role, can't change an owner's role or access, and can't change their own row (`private.check_club_side_change`); the pre-check gets the role so no invite is sent for a refused owner. Table RLS on `org_members` stays super-admin only. New nullable limits `max_coaches`, `max_courts` (all active resources), `max_lesson_types`, written only in `admin_upsert_company`; triggers lock the company row and refuse a new or restored active row at the limit (hints `org_<kind>_limit_reached`); `org_limits()` shows used / max to owner/admin and the super admin.
+- Consequences: a club can't take itself over (owners stay with the super admin), which also covers [[issues#ISS-016]] from the club side. Owners have no MFA yet ([Confirm], CLAUDE.md §7.1); account-exists is visible to a club owner adding an email that already has an account (rate limited, 30 per 10 min). Lowering a limit removes nothing.
+
 ## ADR-030
 **2026-12-11 — Platform subscriptions: plans, hand-recorded payments, reminders, optional auto-suspend**
 - Context: session 027; Bryan said "ok" to the four defaults ([[issues#ISS-005]]).
@@ -35,7 +41,7 @@ updated: 2026-12-03
 ## ADR-005
 **2026-12-03 — Super admin controls company users, user limits and enabled features**
 - Context: Bryan sells the platform per company; seat limits and feature access are part of what a company pays for, so clubs must not be able to grow past them on their own.
-- Decision: (1) only `super_admin` creates `org_members` rows (no self-signup, no owner invites); (2) `organizations.max_users` set by `super_admin`, enforced by a DB trigger that locks the org row and rejects inserts/reactivations over the limit; (3) `org_features(org_id, facility_type, enabled)` written by `super_admin` only, checked by `org_feature_enabled()` in RLS and booking/check-in RPCs; disabled features are hidden in the UI and blocked in the DB, never deleted.
+- Decision: (1) [changed by [[decisions#ADR-031]]: owner/admin also add people, never owners] only `super_admin` creates `org_members` rows (no self-signup, no owner invites); (2) `organizations.max_users` set by `super_admin`, enforced by a DB trigger that locks the org row and rejects inserts/reactivations over the limit; (3) `org_features(org_id, facility_type, enabled)` written by `super_admin` only, checked by `org_feature_enabled()` in RLS and booking/check-in RPCs; disabled features are hidden in the UI and blocked in the DB, never deleted.
 - Consequence: company consoles show users read-only with usage "x / max"; every feature table's RLS carries a feature check; pgTAP must cover owner-cannot-add-user, limit under concurrency, and disabled-feature denial. Open details in [[issues#ISS-009]]. See `CLAUDE.md` §2.7.
 
 ## ADR-006

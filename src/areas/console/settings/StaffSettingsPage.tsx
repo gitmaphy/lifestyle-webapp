@@ -1,52 +1,88 @@
-import { Users } from 'lucide-react'
+import { Pencil, UserPlus, Users } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Panel, SettingsPage, SettingsSection } from '@/components/ui/settings'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
+import { useSession } from '@/features/auth/auth-context'
 import { useCurrentOrg } from '@/features/auth/current-org'
+import type { OrgUser } from '@/features/company-users/api'
+import { AddUserPanel } from '@/features/company-users/components/AddUserPanel'
+import { ClubLimits } from '@/features/company-users/components/ClubLimits'
+import { EditUserPanel } from '@/features/company-users/components/EditUserPanel'
 import { OrgUsersTable } from '@/features/company-users/components/OrgUsersTable'
-import { UsageSummary } from '@/features/company-users/components/UsageSummary'
-import { useOrgUsage, useOrgUsers } from '@/features/company-users/hooks'
+import { useOrgLimits, useOrgUsers } from '@/features/company-users/hooks'
 import { useIsSupportView } from '@/features/support/support-context'
 import { usePageTitle } from '@/hooks/use-page-title'
 
+type PanelState = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; userId: string }
+
 /**
- * Staff & roles: a read-only list of the club's people (ADR-005: only the platform team adds,
- * removes or changes people). Owners and admins also see how many of their users are used.
+ * Staff & roles (ADR-031): the club's owner and admins add people, change roles and remove or
+ * restore access, within the limits the platform admin set. Owners are added and changed only by
+ * the platform admin, and nobody edits their own row here. The support view stays read-only.
  */
 export function StaffSettingsPage() {
   usePageTitle('Staff & roles')
   const org = useCurrentOrg()
+  const session = useSession()
   const support = useIsSupportView()
-  const seesUsage = support || org.role === 'owner' || org.role === 'admin'
+  const isManager = org.role === 'owner' || org.role === 'admin'
+  const canManage = isManager && !support && org.status === 'active'
   const users = useOrgUsers(org.orgId)
-  const usage = useOrgUsage(org.orgId, seesUsage)
+  const limits = useOrgLimits(org.orgId, support || isManager)
+  const [panel, setPanel] = useState<PanelState>({ mode: 'closed' })
+
+  const maxUsers = limits.data?.find((l) => l.kind === 'users')?.max ?? null
+  const editable = (u: OrgUser) => u.role !== 'owner' && u.userId !== session.user.id
+  const editing =
+    panel.mode === 'edit' ? users.data?.find((u) => u.userId === panel.userId) : undefined
+  const openAdd = () => {
+    setPanel({ mode: 'add' })
+  }
 
   return (
     <SettingsPage title="Staff & roles" subtitle="Who works at your club and what they can do.">
-      {seesUsage ? (
+      {support || isManager ? (
         <SettingsSection
-          title="Users"
-          description="Everyone added to your club counts toward its limit."
+          title="Club limits"
+          description="Set by the platform admin. Ask them if you need more."
         >
           <Panel>
-            <div className="px-4 py-4 sm:px-6">
-              {usage.isPending ? (
-                <Skeleton className="h-10 w-full" />
-              ) : usage.isError ? (
+            {limits.isPending ? (
+              <div className="px-4 py-4 sm:px-6">
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : limits.isError ? (
+              <div className="px-4 py-4 sm:px-6">
                 <ErrorState
-                  message="Couldn’t load your user limit."
-                  onRetry={() => void usage.refetch()}
+                  message="Couldn’t load your club’s limits."
+                  onRetry={() => void limits.refetch()}
                 />
-              ) : (
-                <UsageSummary usage={usage.data} />
-              )}
-            </div>
+              </div>
+            ) : (
+              <ClubLimits limits={limits.data} />
+            )}
           </Panel>
         </SettingsSection>
       ) : null}
       <SettingsSection
         title="Team"
-        description="To add, remove or change someone, contact the platform team."
+        description={
+          canManage
+            ? 'Add staff, coaches and members, or change their role. Only the platform admin adds or changes owners.'
+            : isManager && !support
+              ? 'Your club is suspended, so people can’t be changed right now.'
+              : 'Your club’s owner or admins add, remove or change people.'
+        }
       >
+        {canManage ? (
+          <div>
+            <Button onClick={openAdd}>
+              <UserPlus aria-hidden="true" />
+              Add person
+            </Button>
+          </div>
+        ) : null}
         <Panel>
           <div className="p-4 sm:p-6">
             {users.isPending ? (
@@ -61,14 +97,60 @@ export function StaffSettingsPage() {
               <EmptyState
                 icon={<Users />}
                 title="No one here yet"
-                description="The platform team adds your staff, coaches and members."
+                description="Add your staff, coaches and members to get started."
+                {...(canManage ? { action: <Button onClick={openAdd}>Add person</Button> } : {})}
               />
             ) : (
-              <OrgUsersTable users={users.data} showEmail={support} />
+              <OrgUsersTable
+                users={users.data}
+                showEmail={support}
+                {...(canManage
+                  ? {
+                      rowActions: (u: OrgUser) =>
+                        editable(u) ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Edit ${u.fullName ?? 'person'}`}
+                            onClick={() => {
+                              setPanel({ mode: 'edit', userId: u.userId })
+                            }}
+                          >
+                            <Pencil aria-hidden="true" />
+                            Edit
+                          </Button>
+                        ) : null,
+                    }
+                  : {})}
+              />
             )}
           </div>
         </Panel>
       </SettingsSection>
+
+      {canManage && panel.mode === 'add' ? (
+        <AddUserPanel
+          orgId={org.orgId}
+          companyName={org.name}
+          maxUsers={maxUsers}
+          allowOwner={false}
+          onClose={() => {
+            setPanel({ mode: 'closed' })
+          }}
+        />
+      ) : null}
+      {canManage && editing && editable(editing) ? (
+        <EditUserPanel
+          key={editing.userId}
+          orgId={org.orgId}
+          user={editing}
+          maxUsers={maxUsers}
+          allowOwner={false}
+          onClose={() => {
+            setPanel({ mode: 'closed' })
+          }}
+        />
+      ) : null}
     </SettingsPage>
   )
 }

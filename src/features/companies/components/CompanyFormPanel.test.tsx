@@ -33,6 +33,12 @@ const clubA: Company = {
   currency: 'PHP',
   maxUsers: 20,
   usersUsed: 12,
+  maxCoaches: null,
+  coachesUsed: 0,
+  maxCourts: null,
+  courtsUsed: 0,
+  maxLessonTypes: null,
+  lessonTypesUsed: 0,
   enabledFeatures: ['tennis'],
   version: '2026-12-09T00:00:00+00:00',
 }
@@ -98,6 +104,9 @@ describe('CompanyFormPanel — create', () => {
       timezone: 'Asia/Manila',
       currency: 'PHP',
       maxUsers: null,
+      maxCoaches: null,
+      maxCourts: null,
+      maxLessonTypes: null,
       features: ['tennis'],
       expectedVersion: null,
     })
@@ -132,6 +141,18 @@ describe('CompanyFormPanel — create', () => {
 })
 
 describe('CompanyFormPanel — edit', () => {
+  it('saves the coach, court and lesson type limits with the company', async () => {
+    api.upsertCompany.mockResolvedValue('org-a')
+    renderPanel(clubA)
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText(/Max coaches/), '3')
+    await user.type(screen.getByLabelText(/Max courts and areas/), '6')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(api.upsertCompany).toHaveBeenCalledWith(
+      expect.objectContaining({ maxCoaches: 3, maxCourts: 6, maxLessonTypes: null }),
+    )
+  })
+
   it('keeps the web address fixed and warns when the limit drops below current users', async () => {
     renderPanel(clubA)
     const user = userEvent.setup()

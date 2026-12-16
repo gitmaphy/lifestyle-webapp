@@ -1,4 +1,5 @@
 import type { ResourceAttributes } from '@/features/facility-types/config'
+import { limitReachedMessage } from '@/lib/limit-errors'
 import { getSupabase } from '@/lib/supabase'
 
 /**
@@ -241,6 +242,8 @@ export class FacilityAccessError extends Error {
 }
 
 export function describeFacilityError(error: unknown): string {
+  const limit = limitReachedMessage(error)
+  if (limit) return limit
   if (error instanceof FacilityAccessError)
     return 'You can’t change this. Only the club’s owner or admins can, while the feature is turned on.'
   const code =

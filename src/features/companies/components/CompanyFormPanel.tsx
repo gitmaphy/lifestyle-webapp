@@ -23,18 +23,27 @@ function timezoneOptions(allowed: readonly string[], current: string): string[] 
   return allowed.includes(current) ? [...allowed] : [current, ...allowed]
 }
 
+/** Help under a limit field: what is in use now, and that empty means no limit. */
+function usageHint(used: number | undefined, noun: string): string {
+  const now = used === undefined ? '' : `${String(used)} ${noun} in use now. `
+  return `${now}Leave empty for no limit. Lowering it removes nothing.`
+}
+
 function defaultsFor(company: Company | null): CompanyFormValues {
   return {
     name: company?.name ?? '',
     slug: company?.slug ?? '',
     timezone: company?.timezone ?? DEFAULT_TIMEZONE,
     maxUsers: company?.maxUsers == null ? '' : String(company.maxUsers),
+    maxCoaches: company?.maxCoaches == null ? '' : String(company.maxCoaches),
+    maxCourts: company?.maxCourts == null ? '' : String(company.maxCourts),
+    maxLessonTypes: company?.maxLessonTypes == null ? '' : String(company.maxLessonTypes),
     features: company?.enabledFeatures ?? [],
   }
 }
 
 /**
- * Create or edit a company in a side panel (CLAUDE.md §6.1). Name, time zone, max users and
+ * Create or edit a company in a side panel (CLAUDE.md §6.1). Name, time zone, limits and
  * features save together in one database transaction. Web address and currency are fixed once
  * the company exists. Lifecycle actions (suspend, archive) sit in the panel's danger zone.
  * The parent re-mounts it (via `key`) for each company, so the form always starts fresh.
@@ -119,6 +128,9 @@ export function CompanyFormPanel({
         timezone: values.timezone,
         currency: company?.currency ?? DEFAULT_CURRENCY,
         maxUsers: parseMaxUsers(values.maxUsers),
+        maxCoaches: parseMaxUsers(values.maxCoaches),
+        maxCourts: parseMaxUsers(values.maxCourts),
+        maxLessonTypes: parseMaxUsers(values.maxLessonTypes),
         features: values.features,
         expectedVersion: loadedVersion.current,
       })
@@ -271,6 +283,31 @@ export function CompanyFormPanel({
               </p>
             ) : null}
           </div>
+
+          <FormField
+            label="Max coaches"
+            hint={usageHint(company?.coachesUsed, 'coaches')}
+            inputMode="numeric"
+            autoComplete="off"
+            error={errors.maxCoaches?.message}
+            {...form.register('maxCoaches')}
+          />
+          <FormField
+            label="Max courts and areas"
+            hint={usageHint(company?.courtsUsed, 'courts and areas')}
+            inputMode="numeric"
+            autoComplete="off"
+            error={errors.maxCourts?.message}
+            {...form.register('maxCourts')}
+          />
+          <FormField
+            label="Max lesson types"
+            hint={usageHint(company?.lessonTypesUsed, 'lesson types')}
+            inputMode="numeric"
+            autoComplete="off"
+            error={errors.maxLessonTypes?.message}
+            {...form.register('maxLessonTypes')}
+          />
 
           <fieldset aria-describedby={featuresHelpId} className="flex flex-col gap-2">
             <legend className="text-sm font-medium">Features</legend>

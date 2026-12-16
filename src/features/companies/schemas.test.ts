@@ -15,6 +15,9 @@ describe('companyFormSchema', () => {
     slug: 'club-a',
     timezone: 'Asia/Manila',
     maxUsers: '',
+    maxCoaches: '',
+    maxCourts: '',
+    maxLessonTypes: '',
     features: [],
   }
 

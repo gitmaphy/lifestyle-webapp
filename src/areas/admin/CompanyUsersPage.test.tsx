@@ -36,6 +36,7 @@ vi.mock('@/features/company-users/api', async (importOriginal) => {
     ...actual,
     listOrgUsers: vi.fn(),
     getOrgUsage: vi.fn(),
+    getOrgLimits: vi.fn(),
     logSupportView: vi.fn(),
     addOrgUser: vi.fn(),
     setMemberRole: vi.fn(),
@@ -60,6 +61,12 @@ const clubA: Company = {
   currency: 'PHP',
   maxUsers: 3,
   usersUsed: 2,
+  maxCoaches: null,
+  coachesUsed: 0,
+  maxCourts: null,
+  courtsUsed: 0,
+  maxLessonTypes: null,
+  lessonTypesUsed: 0,
   enabledFeatures: ['tennis'],
   version: '2026-12-09T00:00:00+00:00',
 }
@@ -95,6 +102,12 @@ beforeEach(() => {
   users.logSupportView.mockResolvedValue()
   users.listOrgUsers.mockResolvedValue(people)
   users.getOrgUsage.mockResolvedValue({ used: 2, max: 3 })
+  users.getOrgLimits.mockResolvedValue([
+    { kind: 'users', used: 2, max: 3 },
+    { kind: 'coaches', used: 0, max: 2 },
+    { kind: 'courts', used: 4, max: null },
+    { kind: 'lesson_types', used: 0, max: null },
+  ])
 })
 
 describe('CompanyUsersPage', () => {
@@ -177,31 +190,57 @@ describe('Support view', () => {
   })
 })
 
+function asClubRole(role: 'owner' | 'admin' | 'staff') {
+  auth.isPlatformAdmin.mockResolvedValue(false)
+  auth.getAssuranceLevel.mockResolvedValue({ current: 'aal1', next: 'aal1' })
+  auth.getSession.mockResolvedValue(fakeSession('u1'))
+  auth.fetchMyOrgs.mockResolvedValue([
+    {
+      orgId: 'org-a',
+      slug: 'club-a',
+      name: 'Club A',
+      status: 'active',
+      timezone: 'Asia/Manila',
+      currency: 'PHP',
+      role,
+      enabledFeatures: ['tennis'],
+    },
+  ])
+  users.listOrgUsers.mockResolvedValue(people.map((p) => ({ ...p, email: null })))
+}
+
 describe('Club console → Staff & roles', () => {
-  it('shows the owner a read-only list with usage and no way to add people', async () => {
-    auth.isPlatformAdmin.mockResolvedValue(false)
-    auth.getAssuranceLevel.mockResolvedValue({ current: 'aal1', next: 'aal1' })
-    auth.fetchMyOrgs.mockResolvedValue([
-      {
-        orgId: 'org-a',
-        slug: 'club-a',
-        name: 'Club A',
-        status: 'active',
-        timezone: 'Asia/Manila',
-        currency: 'PHP',
-        role: 'owner',
-        enabledFeatures: ['tennis'],
-      },
-    ])
-    users.listOrgUsers.mockResolvedValue(people.map((p) => ({ ...p, email: null })))
+  it('lets the owner add people, without the owner role, and shows the club limits', async () => {
+    asClubRole('owner')
     renderApp('/app/club-a/settings/staff')
     expect(await screen.findByText('Member 1')).toBeVisible()
-    expect(await screen.findByText(/of/, { selector: 'p' })).toHaveTextContent('2 of 3 users')
-    expect(
-      screen.getByText('To add, remove or change someone, contact the platform team.'),
-    ).toBeVisible()
-    expect(screen.queryByRole('button', { name: /add/i })).not.toBeInTheDocument()
-    expect(screen.queryByText('member1@example.test')).not.toBeInTheDocument()
+    const paragraph = (text: string) => (_: string, el: Element | null) =>
+      el?.tagName === 'P' && el.textContent === text
+    expect(await screen.findByText(paragraph('2 of 3 people'))).toBeVisible()
+    expect(screen.getByText(paragraph('4 courts and areas · no limit'))).toBeVisible()
+    const user = userEvent.setup()
+    const [addButton] = screen.getAllByRole('button', { name: 'Add person' })
+    if (!addButton) throw new Error('Add person button not found')
+    await user.click(addButton)
+    const role = await screen.findByLabelText('Role')
+    expect(within(role).queryByRole('option', { name: 'Owner' })).not.toBeInTheDocument()
+    expect(within(role).getByRole('option', { name: 'Coach' })).toBeInTheDocument()
     expect(users.logSupportView).not.toHaveBeenCalled()
+  })
+
+  it('lets the owner edit others but not themselves or another owner', async () => {
+    asClubRole('owner')
+    renderApp('/app/club-a/settings/staff')
+    expect(await screen.findByRole('button', { name: 'Edit Member 1' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Edit Owner 1' })).not.toBeInTheDocument()
+  })
+
+  it('shows front desk a read-only list without limits', async () => {
+    asClubRole('staff')
+    renderApp('/app/club-a/settings/staff')
+    expect(await screen.findByText('Member 1')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /add/i })).not.toBeInTheDocument()
+    expect(screen.queryByText('Club limits')).not.toBeInTheDocument()
+    expect(users.getOrgLimits).not.toHaveBeenCalled()
   })
 })
