@@ -90,11 +90,18 @@ function keepOrg(doc, slug) {
   const members = new Set(
     (doc.tables.org_members ?? []).filter((m) => m.org_id === org.id).map((m) => m.user_id),
   )
+  const plans = new Set([
+    org.platform_plan_id,
+    ...(doc.tables.platform_payments ?? [])
+      .filter((p) => p.org_id === org.id)
+      .map((p) => p.plan_id),
+  ])
   const tables = {}
   for (const [name, rows] of Object.entries(doc.tables)) {
-    if (name === 'platform_admins') continue
+    if (name === 'platform_admins' || name === 'platform_billing_settings') continue
     if (name === 'facility_types') tables[name] = rows
     else if (name === 'organizations') tables[name] = [org]
+    else if (name === 'platform_plans') tables[name] = rows.filter((r) => plans.has(r.id))
     else if (name === 'profiles') tables[name] = rows.filter((r) => members.has(r.id))
     else tables[name] = rows.filter((r) => r.org_id === org.id)
   }
@@ -127,6 +134,8 @@ const lines = [
 for (const [name, rows] of Object.entries(doc.tables)) {
   if (rows.length === 0) continue
   const table = `public.${ident(name)}`
+  // One row that the migrations already created: replace it, or "do nothing" would keep defaults.
+  if (name === 'platform_billing_settings') lines.push(`delete from ${table};`)
   const override = name === 'audit_log' ? ' overriding system value' : ''
   lines.push(
     `insert into ${table}${override} select * from jsonb_populate_recordset(null::${table}, ${literal(rows)}) on conflict do nothing;`,

@@ -22,6 +22,10 @@ export type BackupSettings = {
   runUrl: string | null
   hasPassphrase: boolean
   hasClientSecret: boolean
+  /** The connected Google account, when Google told us. */
+  driveAccountEmail: string | null
+  /** Set after the first backup to Drive. */
+  driveFolderId: string | null
 }
 
 export type BackupRun = {
@@ -72,6 +76,8 @@ export async function getBackupSettings(): Promise<BackupSettings> {
     runUrl: r.run_url,
     hasPassphrase: r.has_passphrase,
     hasClientSecret: r.has_client_secret,
+    driveAccountEmail: r.drive_account_email,
+    driveFolderId: r.drive_folder_id,
   }
 }
 
@@ -253,6 +259,7 @@ export function runErrorLabel(code: string | null): string {
   if (code === 'no_passphrase') return 'No passphrase set'
   if (code.startsWith('token_') || code === 'no_access_token')
     return 'Google sign-in expired. Reconnect Drive.'
+  if (code === 'drive_not_connected') return 'Google Drive isn’t connected'
   if (code.startsWith('drive_')) return 'Google Drive refused the upload'
   return 'Unexpected error'
 }

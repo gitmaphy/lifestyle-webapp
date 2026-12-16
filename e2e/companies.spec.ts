@@ -22,10 +22,17 @@ async function signIn(page: Page, email: string) {
 }
 
 async function expectNoAxeViolations(page: Page) {
-  // Let entrance fades finish so colours are measured as people see them.
-  await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== 'running'),
-  )
+  // Let entrance fades finish so colours are measured as people see them. Cards start their
+  // fade a moment after they load, so wait until nothing has moved for 300 ms.
+  await page.evaluate(async () => {
+    let quietSince = performance.now()
+    while (performance.now() - quietSince < 300) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      if (document.getAnimations().some((animation) => animation.playState === 'running')) {
+        quietSince = performance.now()
+      }
+    }
+  })
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     // Toasts stacked behind the front one are hidden by fading out; axe can catch them
@@ -1024,6 +1031,16 @@ test.describe('super admin companies', () => {
       now.getByRole('button', { name: 'Download backup' }).click(),
     ])
     expect(allFile.suggestedFilename()).toContain('lifestyle-backup_all-companies_')
+    const allChunks: Buffer[] = []
+    for await (const chunk of await allFile.createReadStream()) allChunks.push(chunk as Buffer)
+    const allDoc = JSON.parse(
+      await decryptBackup(new Uint8Array(Buffer.concat(allChunks)), passphrase),
+    ) as { tables: Record<string, unknown[]> }
+    // Platform subscriptions are in the all-companies file (session 029).
+    expect(allDoc.tables.platform_billing_settings).toHaveLength(1)
+    expect(Object.keys(allDoc.tables)).toEqual(
+      expect.arrayContaining(['platform_plans', 'platform_payments']),
+    )
 
     const history = page.getByRole('table', { name: 'Backup history' })
     await expect(history.getByRole('row').filter({ hasText: name })).toContainText('Done')

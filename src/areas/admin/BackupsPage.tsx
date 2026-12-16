@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -7,7 +8,8 @@ import { BackupNowSection } from '@/features/backups/components/BackupNowSection
 import { DriveSection } from '@/features/backups/components/DriveSection'
 import { HistorySection } from '@/features/backups/components/HistorySection'
 import { ScheduleSection } from '@/features/backups/components/ScheduleSection'
-import { useBackupSettings } from '@/features/backups/hooks'
+import { runErrorLabel } from '@/features/backups/api'
+import { useBackupRuns, useBackupSettings } from '@/features/backups/hooks'
 import { useCompanies, useTimezones } from '@/features/companies/hooks'
 import { usePageTitle } from '@/hooks/use-page-title'
 
@@ -21,6 +23,21 @@ function useDriveResult() {
     else toast.error('Google Drive wasn’t connected. Try again, and use the same Google account.')
     setParams({}, { replace: true })
   }, [result, setParams])
+}
+
+/** Says so at the top of the page when the latest scheduled backup failed. */
+function FailedScheduleNotice() {
+  const latest = useBackupRuns().data?.find((r) => r.kind === 'scheduled' && r.status !== 'running')
+  if (latest?.status !== 'failed') return null
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-panel bg-danger-soft px-4 py-3 text-sm text-danger"
+    >
+      <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>The latest scheduled backup failed: {runErrorLabel(latest.error)}</span>
+    </p>
+  )
 }
 
 function RestoreSection() {
@@ -76,6 +93,7 @@ export function BackupsPage() {
         />
       ) : (
         <>
+          <FailedScheduleNotice />
           <BackupNowSection settings={settings.data} companies={companies.data} />
           <DriveSection settings={settings.data} />
           <ScheduleSection

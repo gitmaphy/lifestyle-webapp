@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { BackupFileError, decryptBackup, encryptBackup } from './backup-crypto.ts'
-import { buildBackup, type ExportDeps, type Filter, type Row } from './backup-export.ts'
+import {
+  BACKUP_TABLES,
+  buildBackup,
+  NOT_BACKED_UP,
+  type ExportDeps,
+  type Filter,
+  type Row,
+} from './backup-export.ts'
 import {
   backupToDrive,
   handleBackupExport,
@@ -9,6 +16,7 @@ import {
   sameSecret,
   type RunDeps,
 } from './backup-handlers.ts'
+import { Drive } from './google-drive.ts'
 import { isDue, latestSlot, pickExpired } from './backup-schedule.ts'
 
 const ORG_A = '0a000000-0000-0000-0000-00000000000a'
@@ -20,9 +28,17 @@ function fakeDb(): ExportDeps & { calls: { table: string; filter: Filter }[] } {
   const rowsFor = (table: string): Row[] => {
     if (table === 'organizations')
       return [
-        { id: ORG_A, slug: 'club-a' },
-        { id: ORG_B, slug: 'club-b' },
+        { id: ORG_A, slug: 'club-a', platform_plan_id: 'plan-now' },
+        { id: ORG_B, slug: 'club-b', platform_plan_id: 'plan-b' },
       ]
+    if (table === 'platform_payments')
+      return [
+        { id: 'pay-a', org_id: ORG_A, plan_id: 'plan-before' },
+        { id: 'pay-b', org_id: ORG_B, plan_id: 'plan-b' },
+      ]
+    if (table === 'platform_plans')
+      return [{ id: 'plan-now' }, { id: 'plan-before' }, { id: 'plan-b' }]
+    if (table === 'platform_billing_settings') return [{ id: true, grace_days: 10 }]
     if (table === 'profiles') return [{ id: 'u1' }, { id: 'u2' }]
     if (table === 'facility_types') return [{ key: 'tennis' }]
     if (table === 'platform_admins') return [{ user_id: 'u9' }]
@@ -61,6 +77,36 @@ describe('backup file encryption', () => {
 })
 
 describe('backup document', () => {
+  it('covers every public table in the migrations', () => {
+    const files = import.meta.glob<string>('../../migrations/*.sql', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    })
+    const sql = Object.values(files).join('\n')
+    const created = [...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/gi)].map(
+      (m) => m[1],
+    )
+    expect(created.length).toBeGreaterThan(30)
+    // A new table fails here until it is backed up, or left out on purpose.
+    expect(created.sort()).toEqual([...BACKUP_TABLES.map((t) => t.table), ...NOT_BACKED_UP].sort())
+  })
+  it('includes subscriptions, and only the plans a company uses in its own file', async () => {
+    const all = await buildBackup(fakeDb(), null)
+    expect(all.manifest.tables).toMatchObject({
+      platform_plans: 3,
+      platform_payments: 2,
+      platform_billing_settings: 1,
+    })
+    const one = JSON.parse((await buildBackup(fakeDb(), ORG_A)).json) as {
+      tables: Record<string, Row[]>
+    }
+    expect(one.tables.platform_payments).toEqual([
+      { id: 'pay-a', org_id: ORG_A, plan_id: 'plan-before' },
+    ])
+    expect(one.tables.platform_plans).toEqual([{ id: 'plan-now' }, { id: 'plan-before' }])
+    expect(one.tables.platform_billing_settings).toBeUndefined()
+  })
   it('a company backup holds only that company and no platform tables', async () => {
     const db = fakeDb()
     const { json, manifest } = await buildBackup(db, ORG_A)
@@ -68,7 +114,9 @@ describe('backup document', () => {
     expect(manifest.scope).toEqual({ orgId: ORG_A, slug: 'club-a' })
     expect(doc.tables.platform_admins).toBeUndefined()
     expect(doc.tables.bookings).toEqual([{ id: 'bookings-1', org_id: ORG_A }])
-    expect(doc.tables.organizations).toEqual([{ id: ORG_A, slug: 'club-a' }])
+    expect(doc.tables.organizations).toEqual([
+      { id: ORG_A, slug: 'club-a', platform_plan_id: 'plan-now' },
+    ])
     expect(doc.tables.profiles).toEqual([{ id: 'u1' }])
     expect(manifest.tables.payments).toBe(1)
     expect(manifest.users).toBe(1)
@@ -174,6 +222,7 @@ describe('Google Drive backups', () => {
     const trashed: string[] = []
     const drive = {
       folder: vi.fn((name: string) => Promise.resolve(`f-${name}`)),
+      folderExists: () => Promise.resolve(true),
       upload: (folder: string, name: string) => {
         uploads.push(`${folder}/${name}`)
         return Promise.resolve('new')
@@ -214,6 +263,63 @@ describe('Google Drive backups', () => {
     ).toBe(401)
     expect(sameSecret('abc', 'abc')).toBe(true)
     expect(sameSecret('', '')).toBe(false)
+  })
+  it('a backup that can’t start is recorded with its reason', async () => {
+    const cron = { cronSecret: 'abc', scopeOrgId: null }
+    const expired = runDeps({ openDrive: () => Promise.reject(new Error('token_400')) })
+    expect((await handleScheduledRun('abc', { ...expired, ...cron })).status).toBe(500)
+    expect(expired.finished).toEqual([{ ok: false, error: 'token_400' }])
+
+    const notConnected = runDeps()
+    expect((await handleScheduledRun('abc', { ...notConnected, ...cron })).status).toBe(409)
+    expect(notConnected.finished).toEqual([{ ok: false, error: 'drive_not_connected' }])
+
+    const noPassphrase = runDeps({ passphrase: null })
+    await handleScheduledRun('abc', { ...noPassphrase, ...cron })
+    expect(noPassphrase.finished).toEqual([{ ok: false, error: 'no_passphrase' }])
+
+    const byHand = runDeps({ openDrive: () => Promise.reject(new Error('token_400')) })
+    await handleBackupExport(
+      { orgId: null, target: 'drive' },
+      { ...byHand, callerId: 'super', checkSuperAdmin: () => Promise.resolve(null) },
+    )
+    expect(byHand.finished).toEqual([{ ok: false, error: 'token_400' }])
+  })
+  it('makes the folder again when it was deleted in Drive', async () => {
+    const uploads: string[] = []
+    const saved: string[] = []
+    await backupToDrive(
+      runDeps({
+        saveFolderId: (id) => {
+          saved.push(id)
+          return Promise.resolve()
+        },
+      }),
+      {
+        folder: () => Promise.resolve('f-new'),
+        folderExists: () => Promise.resolve(false),
+        upload: (folder) => {
+          uploads.push(folder)
+          return Promise.resolve('id')
+        },
+        backups: () => Promise.resolve([]),
+        trash: () => Promise.resolve(),
+      },
+      null,
+    )
+    expect(saved).toEqual(['f-new'])
+    expect(uploads).toEqual(['f-new'])
+  }, 20_000)
+  it('reads the account address and spots a trashed or missing folder', async () => {
+    const drive = (status: number, body: unknown) =>
+      new Drive(() => Promise.resolve(new Response(JSON.stringify(body), { status })), 't')
+    await expect(
+      drive(200, { user: { emailAddress: 'owner@example.test' } }).accountEmail(),
+    ).resolves.toBe('owner@example.test')
+    await expect(drive(200, { trashed: false }).folderExists('f')).resolves.toBe(true)
+    await expect(drive(200, { trashed: true }).folderExists('f')).resolves.toBe(false)
+    await expect(drive(404, {}).folderExists('f')).resolves.toBe(false)
+    await expect(drive(403, {}).folderExists('f')).rejects.toThrow('drive_403')
   })
   it('history reasons are short codes, never messages', () => {
     expect(reason(new Error('drive_403'))).toBe('drive_403')
