@@ -98,6 +98,11 @@ updated: 2026-12-09
 - **Found:** 2026-12-11 in [[2026-12-11-company-dashboard-and-reports]]
 - `report_today` works out "owed" across every reservation up to today, so it slows as history grows. Limit to a window (e.g. 90 days) or keep a running balance when clubs have a lot of history.
 
+### ISS-023
+- **Type:** question · **Severity:** medium · **Feature:** [[backups]]
+- **Found:** 2026-12-17 in [[2026-12-17-backups-parity]]
+- The hotel app has a second backup layer: a daily GitHub Actions `pg_dump` (schema, roles and data) to the same Drive folder. Not built here. It needs the production database address and the passphrase stored as GitHub secrets. [Confirm] once production exists ([[issues#ISS-010]]).
+
 ## In progress
 _none_
 
